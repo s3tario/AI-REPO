@@ -13,10 +13,31 @@ Config.AssistantName = "Pip"
 -- 0 = not set up yet; nobody owns it (except in Studio, see below).
 ---------------------------------------------------------------------------
 Config.GamePasses = {
+	-- Roles
 	Taskman = 0, -- lets you volunteer to host and judge an episode
 	Pip = 0, -- lets you volunteer to be the assistant
 	CustomGame = 0, -- party leaders can pick the Taskman/Pip and the task list
+	-- Cosmetics and perks (none of these affect scoring)
+	VIP = 0, -- gold nametag, [VIP] chat tag, first pick of a contestant seat when the server is full
+	MiniPip = 0, -- a tiny Pip robot that follows you around
+	HatRack = 0, -- choose from six hats
+	Showboat = 0, -- gold sparkle trail + confetti burst when you win a task
+	GoldenSeat = 0, -- your studio armchair and nameplate turn gold
 }
+
+-- Hats in the Hat Rack pass (built from parts in Systems/Cosmetics).
+Config.Hats = {
+	{ id = "cowboy", name = "Cowboy Hat" },
+	{ id = "top_hat", name = "Top Hat" },
+	{ id = "cap", name = "Ball Cap" },
+	{ id = "propeller", name = "Propeller Beanie" },
+	{ id = "chef", name = "Chef's Hat" },
+	{ id = "party", name = "Party Hat" },
+}
+
+-- Lifetime stats (task wins, points...) only count in episodes with at least
+-- this many contestants, so nobody can farm them alone in a private game.
+Config.StatsMinContestants = 2
 
 -- In Studio every pass counts as owned, so you can test every role.
 Config.StudioOwnsAllPasses = true

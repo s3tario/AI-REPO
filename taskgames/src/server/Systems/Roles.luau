@@ -17,6 +17,7 @@ local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Roles = {}
 
 local owned: { [number]: { [string]: boolean } } = {}
+Roles.onPurchased = nil :: ((Player, string) -> ())?
 local lastHosted: { [number]: number } = {}
 
 local function passId(name: string): number
@@ -49,18 +50,21 @@ function Roles.owns(player: Player, name: string): boolean
 	return cache[name]
 end
 
+-- Set by init.server so the client also gets the player's saved cosmetic choices.
+Roles.getCosmetics = nil :: ((Player) -> { [string]: any }?)?
+
 function Roles.sendState(player: Player)
+	local owned, configured = {}, {}
+	for name, id in Config.GamePasses do
+		owned[name] = Roles.owns(player, name)
+		configured[name] = id ~= 0
+	end
 	Net.GameEvent:FireClient(player, "Passes", {
-		Taskman = Roles.owns(player, "Taskman"),
-		Pip = Roles.owns(player, "Pip"),
-		CustomGame = Roles.owns(player, "CustomGame"),
+		owned = owned,
+		configured = configured,
 		volunteerTaskman = player:GetAttribute("VolunteerTaskman") == true,
 		volunteerPip = player:GetAttribute("VolunteerPip") == true,
-		configured = {
-			Taskman = passId("Taskman") ~= 0,
-			Pip = passId("Pip") ~= 0,
-			CustomGame = passId("CustomGame") ~= 0,
-		},
+		cosmetics = Roles.getCosmetics and Roles.getCosmetics(player) or nil,
 	})
 end
 
@@ -138,6 +142,9 @@ function Roles.init()
 				owned[player.UserId] = owned[player.UserId] or {}
 				owned[player.UserId][name] = true
 				Net.GameEvent:FireClient(player, "Toast", { text = "Thanks! The " .. name .. " pass is now yours." })
+				if Roles.onPurchased then
+					Roles.onPurchased(player, name)
+				end
 			end
 		end
 		Roles.sendState(player)

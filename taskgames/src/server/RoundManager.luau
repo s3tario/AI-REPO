@@ -24,6 +24,8 @@ local Party = require(script.Parent.Systems.Party)
 local Judge = require(script.Parent.Systems.Judge)
 local Filter = require(script.Parent.Systems.Filter)
 local Studio = require(script.Parent.World.Studio)
+local Leaderboards = require(script.Parent.Systems.Leaderboards)
+local Cosmetics = require(script.Parent.Systems.Cosmetics)
 
 local RoundManager = {}
 
@@ -113,7 +115,7 @@ local function refreshSeats()
 	end
 	for i, p in cast.contestants do
 		if p.Parent then
-			Studio.setSeat(i, p.DisplayName, PlayerData.getPoints(p))
+			Studio.setSeat(i, p.DisplayName, PlayerData.getPoints(p), Roles.owns(p, "GoldenSeat"))
 		end
 	end
 	Studio.showNPC("Taskman", cast.taskman == nil)
@@ -394,12 +396,14 @@ local function runTask(def, index: number, total: number)
 	local judged = TaskRunner.isJudged(def)
 	local higher = TaskRunner.higherIsBetter(def)
 	local scores, entries = nil, nil
+	local rawScores: { [Player]: number } = {}
 	if judged then
 		local okE, e = pcall(inst.GetEntries, inst)
 		entries = okE and e or {}
 	else
 		local okS, s = pcall(inst.GetScores, inst)
 		scores = okS and s or {}
+		rawScores = table.clone(scores)
 		TaskRunner.applyClueEffects(ctx, scores, higher)
 	end
 	local notes = {}
@@ -484,6 +488,13 @@ local function runTask(def, index: number, total: number)
 		end
 	end
 
+	-- Task winners: the top points award (ties share it), before clue bonuses.
+	local topPoints = 0
+	for _, r in rows do
+		topPoints = math.max(topPoints, r.points)
+	end
+	local counts = #rows >= Config.StatsMinContestants
+
 	-- Clue bonus points
 	if clueEffect and clueEffect.type == "bonus" then
 		for _, r in rows do
@@ -495,9 +506,37 @@ local function runTask(def, index: number, total: number)
 	end
 
 	local out = {}
+	local recordLines = {}
 	for _, r in rows do
 		if r.points > 0 then
 			PlayerData.addPoints(r.player, r.points)
+		end
+		-- Lifetime stats
+		local wonTask = topPoints > 0 and r.points - (r.bonus or 0) == topPoints
+		if counts then
+			PlayerData.bump(r.player, "tasksPlayed", 1)
+			PlayerData.bump(r.player, "points", r.points)
+			if wonTask then
+				PlayerData.bump(r.player, "taskWins", 1)
+			end
+			if found[r.player] then
+				PlayerData.bump(r.player, "clues", 1)
+			end
+		end
+		if wonTask then
+			Cosmetics.celebrate(r.player)
+		end
+		-- Records and personal bests (measured tasks only, raw value before clue effects)
+		local tag = nil
+		local raw = rawScores[r.player]
+		if not judged and raw ~= nil then
+			local res = Leaderboards.submit(def, r.player, raw, #rows)
+			if res.record then
+				tag = "NEW HOUSE RECORD!"
+				table.insert(recordLines, string.format("%s set a new house record: %s!", r.player.DisplayName, TaskRunner.format(def, raw)))
+			elseif res.pb then
+				tag = "Personal best!"
+			end
 		end
 		local valueText
 		if judged then
@@ -511,6 +550,9 @@ local function runTask(def, index: number, total: number)
 		if r.bonus then
 			valueText ..= "  +" .. r.bonus .. " clue bonus"
 		end
+		if tag then
+			valueText = tag .. "  " .. valueText
+		end
 		table.insert(out, {
 			name = r.player.DisplayName,
 			userId = r.player.UserId,
@@ -519,6 +561,8 @@ local function runTask(def, index: number, total: number)
 			points = r.points,
 			total = PlayerData.getPoints(r.player),
 			foundClue = found[r.player] == true,
+			record = tag == "NEW HOUSE RECORD!",
+			pb = tag == "Personal best!",
 		})
 	end
 	table.sort(out, function(a, b)
@@ -529,6 +573,9 @@ local function runTask(def, index: number, total: number)
 	Studio.setScreen(def.title, verdict)
 	hostSays(verdict, cast.taskman and cast.taskman.DisplayName .. " (Taskman)" or nil)
 	broadcast("Results", { title = def.title, verdict = verdict, rows = out, seconds = Config.ResultsSeconds, hidden = def.hidden and def.hidden.text or nil, back = def.back })
+	for _, line in recordLines do
+		broadcast("Record", { text = line })
+	end
 	status("Results: " .. def.title, Config.ResultsSeconds)
 	task.wait(Config.ResultsSeconds)
 end
@@ -579,6 +626,10 @@ local function castEpisode(override): Cast
 	end
 	-- Too many contestants: whoever sat out most recently gets priority.
 	table.sort(contestants, function(a, b)
+		local va, vb = Roles.owns(a, "VIP"), Roles.owns(b, "VIP")
+		if va ~= vb then
+			return va
+		end
 		return (satOut[a.UserId] or 0) > (satOut[b.UserId] or 0)
 	end)
 	while #contestants > Config.MaxContestants do
@@ -692,10 +743,21 @@ local function runEpisode()
 		end
 	end
 	table.clear(championIds)
+	local counts = #standings >= Config.StatsMinContestants
+	if counts then
+		for _, row in standings do
+			PlayerData.bump(row.player, "episodes", 1)
+		end
+		if cast.taskman and cast.taskman.Parent then
+			PlayerData.bump(cast.taskman, "hosted", 1)
+		end
+	end
 	for _, row in standings do
 		if row.points == best and best > 0 then
 			championIds[row.player.UserId] = true
-			PlayerData.addWin(row.player)
+			if counts then
+				PlayerData.addWin(row.player)
+			end
 			crown(row.player)
 			table.insert(names, row.player.DisplayName)
 		end
@@ -726,7 +788,7 @@ local function onRequest(player: Player, kind: any, payload: any)
 	if type(kind) ~= "string" then
 		return
 	end
-	if Roles.handle(player, kind, payload) or Party.handle(player, kind, payload) then
+	if Roles.handle(player, kind, payload) or Party.handle(player, kind, payload) or Leaderboards.handle(player, kind, payload) or Cosmetics.handle(player, kind, payload) then
 		return
 	end
 	if kind == "JudgeSubmit" then

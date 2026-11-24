@@ -64,7 +64,16 @@ local palette = { "#1E1E1E", "#F5F5F5", "#E04B4B", "#F2C93A", "#4DB35A", "#3A78D
 local episode = { contestants = { { userId = 101, name = "Alice" }, { userId = 102, name = "Bob" } }, taskman = { userId = 103, name = "Cara" }, pip = nil }
 
 send("Status", { text = "Next episode starts in", endsAt = os.clock() + 20 })
-send("Passes", { Taskman = true, Pip = false, CustomGame = true, volunteerTaskman = true, configured = { Taskman = true, Pip = true, CustomGame = true } })
+send("Passes", { owned = { Taskman = true, Pip = false, CustomGame = true, VIP = true, MiniPip = true, HatRack = true, Showboat = false, GoldenSeat = true }, configured = {}, volunteerTaskman = true, cosmetics = { hat = "cowboy", pet = true, trail = true } })
+send("Leaderboards", { me = { wins = 2, taskWins = 9, points = 120, tasksPlayed = 30, episodes = 6, clues = 4, hosted = 1 }, boards = {
+	{ key = "TaskWins", title = "MOST TASK WINS", rows = { { userId = 101, name = "Alice", value = 9 }, { userId = 102, name = "Bob", value = 4 } } },
+	{ key = "GameWins", title = "MOST GAME WINS", rows = {} },
+}, records = {
+	{ id = "race_house_tour", title = "Open House", kind = "Race", record = "30.0 s", holder = "Alice", mine = true, pb = "30.0 s" },
+	{ id = "collect_coins", title = "Spare Change", kind = "Collect" },
+} })
+send("TaskTop", { id = "race_house_tour", title = "Open House", rows = { { place = 1, name = "Alice", value = "30.0 s", me = true } } })
+send("Record", { text = "Alice set a new house record: 30.0 s!" })
 send("Episode", episode)
 send("HostSays", { speaker = "The Taskman", text = "Welcome to my house." })
 send("Toast", { text = "Hello" })
@@ -102,7 +111,7 @@ send("JudgePanel", { title = "Paint", judged = true, seconds = 90, rows = {
 pressAll("judge panel")
 send("JudgePanel", { close = true })
 send("Results", { title = "Duck Census", verdict = "Bob wins.", rows = {
-	{ name = "Bob", userId = 102, place = 1, valueText = "12 points", points = 5, total = 5, foundClue = true },
+	{ name = "Bob", userId = 102, place = 1, valueText = "NEW HOUSE RECORD!  12 points", points = 5, total = 5, foundClue = true, record = true },
 	{ name = "Alice", userId = 101, place = 2, valueText = "Did not finish", points = 0, total = 0 },
 }, seconds = 10, hidden = "You can carry three.", back = "Check the eyebrows." })
 send("EpisodeEnd", { line = "Bob wins", champions = { "Bob" }, rows = { { name = "Bob", points = 20, place = 1 }, { name = "Alice", points = 12, place = 2 } }, seconds = 12 })
@@ -113,7 +122,7 @@ send("Catalog", { tasks = { { id = "a", title = "Alpha", kind = "Write", judged 
 local function pressIn(root, label)
 	MOCK.errors = {}
 	for _, d in root:GetDescendants() do
-		if d:IsA("GuiButton") and d.Text ~= "X" and not table.find({ "ROLES", "PARTY", "HELP" }, d.Text) then
+		if d:IsA("GuiButton") and d.Text ~= "X" and not table.find({ "ROLES", "SHOP", "PARTY", "STATS", "HELP", "MY STATS", "TOP PLAYERS", "TASK RECORDS" }, d.Text) then
 			d.Activated:Fire()
 		end
 	end
@@ -134,9 +143,14 @@ local function tab(name)
 	end
 	error("no tab " .. name)
 end
-for _, name in { "ROLES", "PARTY", "HELP" } do
+for _, name in { "ROLES", "SHOP", "PARTY", "STATS", "HELP" } do
 	tab(name)
 	pressIn(menu.Content, "menu " .. name)
+end
+tab("STATS")
+for _, view in { "MY STATS", "TOP PLAYERS", "TASK RECORDS" } do
+	tab(view)
+	pressIn(menu.Content, "stats " .. view)
 end
 -- PICK TASKS switches to the task picker
 tab("PARTY")

@@ -193,7 +193,7 @@ function Studio.results(data: { [string]: any })
 	resultsTitle.Text = data.title or "RESULTS"
 	for i, r in data.rows or {} do
 		local name = r.name .. (r.foundClue and "  (found the note)" or "")
-		row(resultsList, i, r.place, name, r.valueText or "", (r.points > 0 and "+" or "") .. r.points .. " pts", r.userId == player.UserId)
+		row(resultsList, i, r.place, name, r.valueText or "", (r.points > 0 and "+" or "") .. r.points .. " pts", r.userId == player.UserId or r.record == true)
 	end
 	local footer = {}
 	if data.back and data.back ~= "" then

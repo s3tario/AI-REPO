@@ -23,6 +23,7 @@ local FLOOR_Y = 0.5
 local screenTitle: TextLabel? = nil
 local screenBody: TextLabel? = nil
 local seatLabels: { { name: TextLabel, points: TextLabel } } = {}
+local seatChairs: { Model } = {}
 local npcs: { [string]: Model } = {}
 
 local function gambrel(parent: Instance)
@@ -212,7 +213,7 @@ local function interior(parent: Instance)
 		local x = CX + 2 + (i - 1) * 4.6
 		local base = Vector3.new(x, stageY, CZ - 20)
 		local cf = CFrame.lookAt(base, base + Vector3.new(-0.15, 0, 1))
-		Furniture.armchair(parent, cf, fabric[i])
+		seatChairs[i] = Furniture.armchair(parent, cf, fabric[i])
 		local plate = part({ Name = "Nameplate", Size = Vector3.new(3.6, 1, 0.3), CFrame = cf * CFrame.new(0, 0.6, -2.1), Color = Color3.fromRGB(30, 28, 32), Parent = parent })
 		local nameLabel = Kit.surfaceText(plate, "", Enum.NormalId.Front, GOLD)
 		local scoreHolder = part({ Name = "ScoreAnchor", Size = Vector3.new(0.2, 0.2, 0.2), CFrame = cf * CFrame.new(0, 7.5, 0), Transparency = 1, CanCollide = false, Parent = parent })
@@ -294,11 +295,23 @@ function Studio.setScreen(title: string, body: string)
 	end
 end
 
-function Studio.setSeat(index: number, name: string, points: number?)
+-- `gold` = the contestant owns the Golden Seat pass.
+function Studio.setSeat(index: number, name: string, points: number?, gold: boolean?)
 	local s = seatLabels[index]
 	if s then
-		s.name.Text = name
+		s.name.Text = (gold and "\u{2605} " or "") .. name
 		s.points.Text = points and (tostring(points) .. " pts") or ""
+	end
+	local chair = seatChairs[index]
+	if chair then
+		for _, d in chair:GetDescendants() do
+			if d:IsA("BasePart") and d.Material == Enum.Material.Fabric then
+				if d:GetAttribute("BaseColor") == nil then
+					d:SetAttribute("BaseColor", d.Color)
+				end
+				d.Color = gold and GOLD or d:GetAttribute("BaseColor")
+			end
+		end
 	end
 end
 

@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
+local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
 local Theme = require(script.Parent.Theme)
 
 local make, label = Theme.make, Theme.label
@@ -20,6 +21,9 @@ local passes: { [string]: any } = {}
 local party: { [string]: any }? = nil
 local catalog: { { id: string, title: string, kind: string, judged: boolean } }? = nil
 local friendCache: { [number]: boolean } = {}
+local stats: { [string]: any }? = nil
+local statsView = "me"
+local taskTop: { [string]: any }? = nil
 local invitePopup: Frame
 
 local function isFriend(p: Player): boolean
@@ -59,7 +63,7 @@ local function rolesTab()
 		local s = section(title, i)
 		line(s, desc, 1)
 		local buttons = buttonRow(s, 2)
-		if passes[key] then
+		if (passes.owned or {})[key] then
 			label({ Size = UDim2.fromOffset(90, 34), Font = Theme.Bold, TextSize = 14, TextColor3 = Theme.Green, Text = "OWNED", Parent = buttons })
 			if key ~= "CustomGame" then
 				local on = passes["volunteer" .. key]
@@ -239,6 +243,141 @@ local function tasksTab()
 	end
 end
 
+local function passSection(key: string, title: string, desc: string, order: number): (Frame, boolean)
+	local s = section(title, order)
+	line(s, desc, 1)
+	local owned = (passes.owned or {})[key] == true
+	if not owned then
+		local buy = Theme.button({ Size = UDim2.fromOffset(140, 34), TextSize = 15, Text = "GET PASS", BackgroundColor3 = Theme.Gold, TextColor3 = Theme.Navy, LayoutOrder = 50, Parent = s })
+		buy.Activated:Connect(function()
+			Net.Request:FireServer("BuyPass", key)
+		end)
+	end
+	return s, owned
+end
+
+local function shopTab()
+	local cos = passes.cosmetics or {}
+	local s, owned = passSection("VIP", "VIP", "A gold VIP nametag, a [VIP] tag in chat, and first pick of a contestant seat when the server is full.", 1)
+	if owned then
+		line(s, "Active. Looking good.", 2, Theme.Green)
+	end
+
+	s, owned = passSection("MiniPip", "MINI PIP", "A tiny Pip robot that hovers beside you everywhere you go.", 2)
+	if owned then
+		local on = cos.pet ~= false
+		local t = Theme.button({ Size = UDim2.fromOffset(200, 34), TextSize = 15, Text = on and "Mini Pip: ON" or "Mini Pip: OFF", BackgroundColor3 = on and Theme.Green or Theme.Navy, LayoutOrder = 2, Parent = s })
+		t.Activated:Connect(function()
+			Net.Request:FireServer("SetCosmetic", { pet = not on })
+		end)
+	end
+
+	s, owned = passSection("HatRack", "HAT RACK", "Six hats to choose from. Wear one to every episode.", 3)
+	if owned then
+		local grid = make("Frame", { Size = UDim2.new(1, 0, 0, 80), BackgroundTransparency = 1, LayoutOrder = 2, Parent = s }, { make("UIGridLayout", { CellSize = UDim2.fromOffset(150, 34), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+		local options = { { id = "none", name = "No hat" } }
+		for _, h in Config.Hats do
+			table.insert(options, h)
+		end
+		for i, h in options do
+			local on = (cos.hat or "none") == h.id
+			local b = Theme.button({ Text = h.name, TextSize = 14, BackgroundColor3 = on and Theme.Gold or Theme.Navy, TextColor3 = on and Theme.Navy or Theme.White, LayoutOrder = i, Parent = grid })
+			b.Activated:Connect(function()
+				Net.Request:FireServer("SetCosmetic", { hat = h.id })
+			end)
+		end
+	end
+
+	s, owned = passSection("Showboat", "SHOWBOAT", "A gold sparkle trail, and a burst of confetti every time you win a task.", 4)
+	if owned then
+		local on = cos.trail ~= false
+		local t = Theme.button({ Size = UDim2.fromOffset(200, 34), TextSize = 15, Text = on and "Trail: ON" or "Trail: OFF", BackgroundColor3 = on and Theme.Green or Theme.Navy, LayoutOrder = 2, Parent = s })
+		t.Activated:Connect(function()
+			Net.Request:FireServer("SetCosmetic", { trail = not on })
+		end)
+		line(s, "Confetti is always on. You earned it.", 3)
+	end
+
+	s, owned = passSection("GoldenSeat", "GOLDEN SEAT", "Your armchair in the studio barn turns gold, with a star on your nameplate.", 5)
+	if owned then
+		line(s, "Active. Sit like royalty.", 2, Theme.Green)
+	end
+	line(section("FAIR PLAY", 10), "None of these passes change your score. The Taskman can't be bought. Mostly.", 1)
+end
+
+local STAT_NAMES = {
+	{ "wins", "Game wins" },
+	{ "taskWins", "Task wins" },
+	{ "points", "Lifetime points" },
+	{ "tasksPlayed", "Tasks played" },
+	{ "episodes", "Episodes played" },
+	{ "clues", "Hidden notes found" },
+	{ "hosted", "Episodes hosted as Taskman" },
+}
+
+local function statsTab()
+	local nav = buttonRow(body, 0)
+	for _, v in { { "me", "MY STATS" }, { "top", "TOP PLAYERS" }, { "records", "TASK RECORDS" } } do
+		local on = statsView == v[1]
+		local b = Theme.button({ Size = UDim2.fromOffset(150, 34), TextSize = 14, Text = v[2], BackgroundColor3 = on and Theme.Gold or Theme.Navy, TextColor3 = on and Theme.Navy or Theme.White, Parent = nav })
+		b.Activated:Connect(function()
+			statsView = v[1]
+			render()
+		end)
+	end
+	if not stats then
+		line(section("LOADING", 1), "Fetching the leaderboards...", 1)
+		return
+	end
+	local data = stats
+	if statsView == "me" then
+		local s = section(string.upper(player.DisplayName) .. "'S STATS", 1)
+		for i, kv in STAT_NAMES do
+			local r = buttonRow(s, i)
+			label({ Size = UDim2.fromOffset(300, 30), TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Text = kv[2], Parent = r })
+			label({ Size = UDim2.fromOffset(150, 30), Font = Theme.Title, TextSize = 20, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Right, Text = tostring(data.me[kv[1]] or 0), Parent = r })
+		end
+		local records = 0
+		for _, t in data.records or {} do
+			if t.mine then
+				records += 1
+			end
+		end
+		line(s, string.format("House records held: %d", records), 20, Theme.Gold)
+		line(s, "Stats count in episodes with at least " .. Config.StatsMinContestants .. " contestants.", 21)
+	elseif statsView == "top" then
+		for i, b in data.boards or {} do
+			local s = section(b.title, i)
+			if #b.rows == 0 then
+				line(s, "Nobody yet. It could be you.", 1)
+			end
+			for j, r in b.rows do
+				local me = r.userId == player.UserId
+				label({ Size = UDim2.new(1, 0, 0, 22), TextSize = 15, TextColor3 = me and Theme.Gold or Theme.White, TextXAlignment = Enum.TextXAlignment.Left, Text = string.format("%d.  %s  -  %d", j, r.name, r.value), LayoutOrder = j, Parent = s })
+			end
+		end
+	else
+		if taskTop then
+			local s = section("TOP 10: " .. string.upper(taskTop.title), 1)
+			if #taskTop.rows == 0 then
+				line(s, "No results yet.", 1)
+			end
+			for j, r in taskTop.rows do
+				label({ Size = UDim2.new(1, 0, 0, 22), TextSize = 15, TextColor3 = r.me and Theme.Gold or Theme.White, TextXAlignment = Enum.TextXAlignment.Left, Text = string.format("%d.  %s  -  %s", r.place, r.name, r.value), LayoutOrder = j, Parent = s })
+			end
+		end
+		local s = section("HOUSE RECORDS", 2)
+		line(s, "Best result ever on every measured task. Press a task to see its top 10.", 1)
+		for i, t in data.records or {} do
+			local text = t.title .. "   " .. (t.record and ("Record: " .. t.record .. " by " .. t.holder .. (t.mine and " (you!)" or "")) or "No record yet") .. (t.pb and ("   |   Your best: " .. t.pb) or "")
+			local b = Theme.button({ Size = UDim2.new(1, 0, 0, 30), TextSize = 13, Font = Theme.Body, TextXAlignment = Enum.TextXAlignment.Left, Text = "  " .. text, BackgroundColor3 = t.mine and Color3.fromRGB(90, 72, 30) or Theme.PanelLight, LayoutOrder = 10 + i, Parent = s })
+			b.Activated:Connect(function()
+				Net.Request:FireServer("TaskTop", t.id)
+			end)
+		end
+	end
+end
+
 local function helpTab()
 	local s = section("HOW TO PLAY", 1)
 	line(s, "Each episode has five tasks. Read the task card carefully: everything you need to know is on it.", 1, Theme.White)
@@ -260,6 +399,10 @@ render = function()
 		partyTab()
 	elseif tab == "Tasks" then
 		tasksTab()
+	elseif tab == "Shop" then
+		shopTab()
+	elseif tab == "Stats" then
+		statsTab()
 	else
 		helpTab()
 	end
@@ -272,11 +415,14 @@ function Lobby.init(screen: ScreenGui)
 	local content
 	menu, content = Theme.panel(gui, "Menu", UDim2.fromOffset(560, 560), "TASKGAMES")
 	local tabs = make("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Parent = content }, { Theme.list(6, true) })
-	for i, name in { "Roles", "Party", "Help" } do
-		local b = Theme.button({ Size = UDim2.fromOffset(110, 34), Text = string.upper(name), TextSize = 15, LayoutOrder = i, Parent = tabs })
+	for i, name in { "Roles", "Shop", "Party", "Stats", "Help" } do
+		local b = Theme.button({ Size = UDim2.fromOffset(100, 34), Text = string.upper(name), TextSize = 15, LayoutOrder = i, Parent = tabs })
 		tabButtons[name] = b
 		b.Activated:Connect(function()
 			tab = name
+			if name == "Stats" then
+				Net.Request:FireServer("Leaderboards")
+			end
 			render()
 		end)
 	end
@@ -308,6 +454,20 @@ function Lobby.party(data: { [string]: any }?)
 	-- "no party" arrives as nil (or an empty table after the event router's default)
 	party = (data and data.members) and data or nil
 	if menu.Visible then
+		render()
+	end
+end
+
+function Lobby.leaderboards(data: { [string]: any })
+	stats = data
+	if menu.Visible and tab == "Stats" then
+		render()
+	end
+end
+
+function Lobby.taskTop(data: { [string]: any })
+	taskTop = data
+	if menu.Visible and tab == "Stats" then
 		render()
 	end
 end

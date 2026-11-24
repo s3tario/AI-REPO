@@ -407,6 +407,11 @@ local RaycastParams = { new = function()
 end }
 local OverlapParams = RaycastParams
 
+local ColorSequence = { new = function(...)
+	return { ... }
+end }
+local NumberSequence = ColorSequence
+
 local NumberRange = { new = function(a, b)
 	return { Min = a, Max = b or a }
 end }
@@ -947,14 +952,62 @@ function methods.UserOwnsGamePassAsync()
 	return false
 end
 function methods.PromptGamePassPurchase() end
-function methods.GetDataStore()
+local function memoryStore(ordered)
+	local data = {}
 	return {
-		GetAsync = function()
-			return nil
+		GetAsync = function(_, k)
+			return data[k]
 		end,
-		SetAsync = function() end,
+		SetAsync = function(_, k, v)
+			if ordered then
+				assert(type(v) == "number" and v == math.floor(v), "OrderedDataStore values must be integers")
+			end
+			data[k] = v
+		end,
+		UpdateAsync = function(_, k, fn)
+			local v = fn(data[k])
+			if v ~= nil then
+				if ordered then
+					assert(type(v) == "number" and v == math.floor(v), "OrderedDataStore values must be integers")
+				end
+				data[k] = v
+			end
+			return data[k]
+		end,
+		GetSortedAsync = function(_, ascending, pageSize)
+			assert(type(ascending) == "boolean" and type(pageSize) == "number", "GetSortedAsync(ascending, pageSize)")
+			local list = {}
+			for k, v in data do
+				table.insert(list, { key = k, value = v })
+			end
+			table.sort(list, function(a, b)
+				if ascending then
+					return a.value < b.value
+				end
+				return a.value > b.value
+			end)
+			while #list > pageSize do
+				table.remove(list)
+			end
+			return { GetCurrentPage = function()
+				return list
+			end, IsFinished = true }
+		end,
 	}
 end
+MOCK.stores = {}
+function methods.GetDataStore(_, name)
+	MOCK.stores["ds:" .. name] = MOCK.stores["ds:" .. name] or memoryStore(false)
+	return MOCK.stores["ds:" .. name]
+end
+function methods.GetOrderedDataStore(_, name)
+	MOCK.stores["ods:" .. name] = MOCK.stores["ods:" .. name] or memoryStore(true)
+	return MOCK.stores["ods:" .. name]
+end
+function methods.GetNameFromUserIdAsync(_, id)
+	return "User" .. tostring(id)
+end
+function methods.Emit() end
 function methods.GetHashMap()
 	return {
 		GetAsync = function()
@@ -1012,7 +1065,7 @@ local camera = Instance.new("Camera", workspace)
 rawget(workspace, "_props").CurrentCamera = camera
 
 MOCK.services = { Workspace = workspace }
-for _, name in { "Players", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "RunService", "Lighting", "TweenService", "Debris", "TextService", "MarketplaceService", "DataStoreService", "MemoryStoreService", "TeleportService", "HttpService", "ContextActionService", "UserInputService", "GuiService", "SocialService", "StarterPlayer", "StarterGui", "SoundService", "CollectionService", "PhysicsService" } do
+for _, name in { "Players", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "RunService", "Lighting", "TweenService", "Debris", "TextService", "MarketplaceService", "DataStoreService", "MemoryStoreService", "TeleportService", "HttpService", "ContextActionService", "UserInputService", "GuiService", "SocialService", "StarterPlayer", "StarterGui", "SoundService", "CollectionService", "PhysicsService", "TextChatService" } do
 	local s = Instance.new(name, game)
 	s.Name = name
 	MOCK.services[name] = s

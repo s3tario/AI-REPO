@@ -6,6 +6,8 @@ A Roblox party game in the "ridiculous tasks, grumpy judge" genre, set at **the 
 - Some cards have a **clue on the back** (flip the card), some have **notes hidden** under tables, behind the sofa, in the mailbox and so on, and most have **no clues at all**. The card always states the full rules.
 - Players can be the Taskman or Pip with **gamepasses**. Otherwise an **AI judge** steps in.
 - **Parties and private games** with friends, with a **Custom Game pass** for choosing roles and tasks.
+- **Leaderboards:** lifetime stats, global top-10s (task wins, game wins, points, notes found), a house record and top 10 for every measured task, personal bests, and Wall of Fame boards in the world.
+- **Cosmetic passes** that never affect scoring: VIP, Mini Pip, Hat Rack, Showboat and Golden Seat.
 - Everything is built in code (no uploaded assets) with Future lighting, atmosphere, bloom and 2022 materials.
 
 ## Running it
@@ -21,7 +23,7 @@ Start from an empty Baseplate and delete the default baseplate. The world builds
 
 ### Before publishing
 
-1. **Gamepasses:** in the Creator Dashboard (your experience > Monetization > Passes), create three passes: *Taskman*, *Pip* and *Custom Game*. Paste their IDs into `Config.GamePasses` in `src/shared/Config.luau`.
+1. **Gamepasses:** in the Creator Dashboard (your experience > Monetization > Passes), create the eight passes listed under [Gamepasses](#gamepasses). Paste their IDs into `Config.GamePasses` in `src/shared/Config.luau`. A pass left at 0 simply shows "not set up yet".
 2. **Game Settings > Security:** turn on *Enable Studio Access to API Services*. Wins are saved with DataStores, and party settings travel with MemoryStore.
 3. **Private games** use `TeleportService:ReserveServer`, which only works in a published place. In Studio, starting a party game runs the private episode in the current server instead.
 4. Raise `Config.MinContestants` to 2 or more for public servers.
@@ -45,6 +47,40 @@ Start from an empty Baseplate and delete the default baseplate. The world builds
 | Taskman | Taskman pass + Volunteer, or chosen by a Custom Game leader | Watch any contestant, shout lines (text-filtered), set every score, give the verdict |
 | Pip | Pip pass + Volunteer, or chosen by a Custom Game leader | Watch any contestant, flag rule-breakers (the Taskman sees the flags when judging) |
 | Contestant | Everyone else (up to 5) | Do the tasks |
+
+### Gamepasses
+
+| Pass | What it does |
+| --- | --- |
+| Taskman | Volunteer to host and judge episodes |
+| Pip | Volunteer to be the assistant |
+| Custom Game | Party leaders choose the Taskman, Pip and tasks |
+| VIP | Gold nametag, a [VIP] chat tag, first pick of a contestant seat when the server is full |
+| Mini Pip | A tiny Pip robot hovers beside you |
+| Hat Rack | Choose one of six hats: cowboy hat, top hat, ball cap, propeller beanie, chef's hat, party hat |
+| Showboat | Gold sparkle trail, plus confetti every time you win a task |
+| Golden Seat | Your studio armchair turns gold, with a star on your nameplate |
+
+Players manage cosmetics in the menu's **SHOP** tab (toggle the pet and trail, pick a hat). Choices are saved.
+
+## Leaderboards and records
+
+Open the menu's **STATS** tab:
+
+- **My Stats:** game wins, task wins, lifetime points, tasks played, episodes played, hidden notes found, episodes hosted as Taskman, and how many house records you hold.
+- **Top Players:** global top 10s for task wins, game wins, lifetime points and hidden notes found. These also cycle on the two **Wall of Fame** boards, one by the front gate and one inside the barn.
+- **Task Records:** the house record (best result ever) for every measured task, who holds it, and your personal best. Press a task to see its top 10.
+
+When someone breaks a house record, the studio announces it, and the results screen marks "NEW HOUSE RECORD!" or "Personal best!".
+
+Fairness rules (in `Config`):
+
+- Lifetime stats and game wins only count in episodes with at least `StatsMinContestants` (2) contestants, so nobody can farm them alone in a private game.
+- Records for shared-resource tasks (collecting, tile claiming) also need 2 or more contestants.
+- Records use the raw measured result, before any clue multiplier or time bonus.
+- Judged tasks and quizzes have no records.
+
+Storage: player profiles live in a DataStore. The top 10s use OrderedDataStores, refreshed every 2 minutes. All house records sit in one DataStore key, so a single read gets them all. Without API access (for example in Studio), everything still works using this server's players only.
 
 ### Parties and private games
 
@@ -83,7 +119,7 @@ Everything is made from parts and Roblox materials, so the place works without u
 src/shared/            Config, Net (remotes), Quips (the AI Taskman's lines)
 src/server/
   World/               House, Interior, Furniture, Grounds, Nature, Studio, Building (walls/windows/roofs)
-  Systems/             PlayerData, Roles (gamepasses), Party, Judge, Filter, Carry
+  Systems/             PlayerData (profiles), Leaderboards, Cosmetics, Roles (gamepasses), Party, Judge, Filter, Carry
   Mechanics/           18 task mechanics (Collect, Deliver, Throw, Stack, Build, Draw, Write, Guess,
                        Timing, Race, Claim, Endure, Find, Roll, Arrange, Hide, Fill, Quiz)
   TaskList/            the 174 task definitions (plain data)
@@ -127,7 +163,7 @@ There's no Roblox in CI, so `tools/` contains a small mock of the Roblox API. It
 LUAU=/path/to/luau tools/run_tests.sh      # luau CLI: github.com/luau-lang/luau/releases
 ```
 
-- **Server test:** builds the whole world (about 7,000 parts), validates all 174 task definitions, runs every task through setup, simulated play, scoring and cleanup, checks gamepass roles and the party flow, then plays a complete 5-task episode on a virtual clock, including a human Taskman's judging panel.
+- **Server test:** builds the whole world (about 7,000 parts), validates all 174 task definitions, runs every task through setup, simulated play, scoring and cleanup, and checks gamepass roles, the party flow, records, personal bests, task top 10s, global boards and every cosmetic. It then plays a complete 5-task episode on a virtual clock, including a human Taskman's judging panel and lifetime-stat tracking.
 - **Client test:** starts the UI, sends it every kind of server event, and presses every button.
 - Regenerates `TASKS.md`.
 

@@ -311,6 +311,67 @@ for _, e in MOCK.errors do
 	fail("systems", e)
 end
 
+-- Leaderboards: records, personal bests, task top 10s, global boards
+local Leaderboards = MOCK.require(server.Systems.Leaderboards)
+local PlayerData = MOCK.require(server.Systems.PlayerData)
+local race = TaskList.byId["race_house_tour"] -- lower is better
+local r1 = Leaderboards.submit(race, players[1], 40, 3)
+local r2 = Leaderboards.submit(race, players[2], 35.5, 3)
+local r3 = Leaderboards.submit(race, players[1], 45, 3)
+local r4 = Leaderboards.submit(race, players[1], 30, 3)
+assert(r1.record and r1.pb, "first result should be a record")
+assert(r2.record and r2.pb, "faster result should be a record")
+assert(not r3.record and not r3.pb, "slower result is neither record nor PB")
+assert(r4.record and r4.pb, "Alice's 30s should retake the record")
+local collect = TaskList.byId["collect_coins"]
+assert(not Leaderboards.submit(collect, players[1], 12, 1).pb, "competitive tasks need 2+ contestants for records")
+assert(Leaderboards.submit(collect, players[1], 12, 2).record, "collect record with 2 contestants")
+local top = Leaderboards.taskTop("race_house_tour")
+assert(#top == 2 and top[1].userId == 101 and math.abs(top[1].value - 30) < 0.01 and top[2].userId == 102, "task top 10 wrong order")
+assert(PlayerData.get(players[1]).pb["race_house_tour"] == 30, "PB not stored")
+PlayerData.bump(players[2], "taskWins", 3)
+PlayerData.bump(players[1], "taskWins", 1)
+Leaderboards.refresh()
+MOCK.sentToClient = {}
+Leaderboards.handle(players[1], "Leaderboards", nil)
+Leaderboards.handle(players[1], "TaskTop", "race_house_tour")
+local lb, tt
+for _, m in MOCK.sentToClient do
+	if m.kind == "Leaderboards" then
+		lb = m.data
+	elseif m.kind == "TaskTop" then
+		tt = m.data
+	end
+end
+assert(lb and lb.boards[1].rows[1].name == "Bob" and lb.boards[1].rows[1].value == 3, "task wins board wrong")
+local recRow
+for _, r in lb.records do
+	if r.id == "race_house_tour" then
+		recRow = r
+	end
+end
+assert(recRow and recRow.record == "30.0 s" and recRow.mine and recRow.pb == "30.0 s", "record row wrong: " .. tostring(recRow and recRow.record))
+assert(tt and #tt.rows == 2 and tt.rows[1].me, "TaskTop payload wrong")
+print(string.format("Leaderboards OK: %d records listed, task-wins leader %s", #lb.records, lb.boards[1].rows[1].name))
+
+-- Cosmetics (Studio owns every pass)
+local Cosmetics = MOCK.require(server.Systems.Cosmetics)
+Cosmetics.handle(players[1], "SetCosmetic", { hat = "cowboy", pet = true, trail = true })
+local ch = players[1].Character
+assert(ch:FindFirstChild("TaskgamesHat") and ch:FindFirstChild("MiniPip") and ch.HumanoidRootPart:FindFirstChild("ShowboatTrail") and ch:FindFirstChild("VipTag"), "cosmetics not applied")
+for _, hat in Cosmetics.Hats do
+	Cosmetics.handle(players[1], "SetCosmetic", { hat = hat.id })
+	assert(ch:FindFirstChild("TaskgamesHat"), "hat " .. hat.id .. " missing")
+end
+Cosmetics.handle(players[1], "SetCosmetic", { hat = "none", pet = false, trail = false })
+assert(not ch:FindFirstChild("TaskgamesHat") and not ch:FindFirstChild("MiniPip") and not ch.HumanoidRootPart:FindFirstChild("ShowboatTrail"), "cosmetics not removed")
+Cosmetics.handle(players[1], "SetCosmetic", { hat = "sombrero" })
+assert(PlayerData.get(players[1]).cosmetics.hat == "none", "invalid hat accepted")
+Cosmetics.celebrate(players[2])
+assert(players[1]:GetAttribute("VIP") == true, "VIP attribute missing")
+MOCK.require(server.World.Studio).setSeat(1, "Alice", 3, true)
+print("Cosmetics OK")
+
 -- A whole episode on the virtual clock: Alice volunteered as Taskman, so Bob
 -- and Cara compete and Alice's judging panel times out (AI suggestions kept).
 MOCK.errors = {}
@@ -341,6 +402,11 @@ print(string.format("Episode ran %.0f virtual seconds; %d Results, points Alice=
 	os.clock() - startClock, kinds.Results or 0, Points.Alice, Points.Bob, Points.Cara, players[2].leaderstats.Wins.Value))
 if Points.Alice ~= 0 then
 	fail("episode", "the Taskman should not score points")
+end
+local bob, alice = PlayerData.get(players[2]), PlayerData.get(players[1])
+print(string.format("Lifetime after episode: Bob tasksPlayed=%d episodes=%d points=%d taskWins=%d | Alice hosted=%d", bob.tasksPlayed, bob.episodes, bob.points, bob.taskWins, alice.hosted))
+if bob.tasksPlayed ~= 5 or bob.episodes ~= 1 or alice.hosted ~= 1 then
+	fail("episode", "lifetime stats not recorded")
 end
 
 print(string.format("Warnings: %d", #MOCK.warnings))

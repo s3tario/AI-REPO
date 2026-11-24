@@ -140,6 +140,31 @@ function handlers.Catalog(d)
 	Lobby.catalog(d)
 end
 
+function handlers.Leaderboards(d)
+	Lobby.leaderboards(d)
+end
+
+function handlers.TaskTop(d)
+	Lobby.taskTop(d)
+end
+
+function handlers.Record(d)
+	Hud.splash("NEW HOUSE RECORD!", 2.5, 64)
+	Hud.toast(d.text or "", Color3.fromRGB(255, 215, 90))
+end
+
+-- VIP chat tag (works with the default TextChatService chat)
+local TextChatService = game:GetService("TextChatService")
+TextChatService.OnIncomingMessage = function(message)
+	local props = Instance.new("TextChatMessageProperties")
+	local source = message.TextSource
+	local sender = source and Players:GetPlayerByUserId(source.UserId)
+	if sender and sender:GetAttribute("VIP") then
+		props.PrefixText = "<font color='#E6B946'>[VIP]</font> " .. message.PrefixText
+	end
+	return props
+end
+
 Net.GameEvent.OnClientEvent:Connect(function(kind: string, data)
 	local h = handlers[kind]
 	if h then
