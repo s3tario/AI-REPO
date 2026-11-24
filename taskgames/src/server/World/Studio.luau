@@ -1,0 +1,326 @@
+-- The studio: a big red barn behind the house where tasks are judged.
+-- Inside: the Taskman's throne and Pip's desk on the left, contestants'
+-- armchairs on the right, a huge screen in the middle and audience benches.
+
+local Kit = require(script.Parent.Parent.Kit)
+local Places = require(script.Parent.Parent.Places)
+local Building = require(script.Parent.Building)
+local Furniture = require(script.Parent.Furniture)
+
+local part = Kit.part
+
+local Studio = {}
+
+local RED = Color3.fromRGB(150, 38, 34)
+local WHITE = Color3.fromRGB(245, 244, 238)
+local GOLD = Color3.fromRGB(214, 170, 70)
+
+local CX, CZ = 20, -160 -- barn centre
+local HALF_W, HALF_L = 23, 32 -- half width (x) and half length (z)
+local WALL_H = 16
+local FLOOR_Y = 0.5
+
+local screenTitle: TextLabel? = nil
+local screenBody: TextLabel? = nil
+local seatLabels: { { name: TextLabel, points: TextLabel } } = {}
+local npcs: { [string]: Model } = {}
+
+local function gambrel(parent: Instance)
+	-- Profile across X: eave (23,16) -> knee (14,27) -> ridge (0,32)
+	local profile = { { HALF_W + 1.2, WALL_H - 0.9 }, { 14, 27 }, { 0, 32.4 } }
+	local length = HALF_L * 2 + 3
+	for _, side in { 1, -1 } do
+		for i = 1, 2 do
+			local p1 = Vector3.new(CX + side * profile[i][1], profile[i][2], CZ)
+			local p2 = Vector3.new(CX + side * profile[i + 1][1], profile[i + 1][2], CZ)
+			local d = p2 - p1
+			local n = Vector3.new(side * math.abs(d.Y), math.abs(d.X), 0).Unit
+			local cf = CFrame.fromMatrix((p1 + p2) / 2 + n * 0.45, Vector3.zAxis, n)
+			part({ Name = "BarnRoof", Size = Vector3.new(length, 0.9, d.Magnitude + 0.6), CFrame = cf, Color = Color3.fromRGB(70, 72, 76), Material = Enum.Material.CorrodedMetal, Parent = parent })
+		end
+	end
+	part({ Name = "BarnRidge", Size = Vector3.new(1.4, 0.6, length), Position = Vector3.new(CX, 33.3, CZ), Color = Color3.fromRGB(60, 60, 64), Material = Enum.Material.Metal, Parent = parent })
+	-- Gable ends (front and back)
+	for _, z in { CZ + HALF_L, CZ - HALF_L } do
+		local face = z > CZ and 0.5 or -0.5
+		part({ Name = "GableMid", Size = Vector3.new(28, 11, 1), Position = Vector3.new(CX, WALL_H + 5.5, z - face), Color = RED, Material = Enum.Material.Wood, Parent = parent })
+		for _, side in { 1, -1 } do
+			local w = Instance.new("WedgePart")
+			w.Anchored = true
+			w.Size = Vector3.new(1, 11, 9)
+			w.CFrame = CFrame.new(CX + side * 18.5, WALL_H + 5.5, z - face) * CFrame.Angles(0, side == 1 and math.rad(-90) or math.rad(90), 0)
+			w.Color = RED
+			w.Material = Enum.Material.Wood
+			w.Parent = parent
+		end
+		Kit.triangle(parent, CFrame.new(CX, 27, z - face), 28, 5.4, 1, { Name = "GableTop", Color = RED, Material = Enum.Material.Wood })
+	end
+	-- Hay-loft door on the front gable, white X-braced
+	local loft = Vector3.new(CX, WALL_H + 5, CZ + HALF_L + 0.2)
+	part({ Name = "LoftDoor", Size = Vector3.new(7, 7, 0.3), Position = loft, Color = RED, Material = Enum.Material.Wood, Parent = parent })
+	part({ Name = "LoftTrim", Size = Vector3.new(7.6, 7.6, 0.2), Position = loft - Vector3.new(0, 0, 0.1), Color = WHITE, Parent = parent })
+	for _, a in { 45, -45 } do
+		part({ Name = "LoftBrace", Size = Vector3.new(0.5, 9.4, 0.15), CFrame = CFrame.new(loft + Vector3.new(0, 0, 0.2)) * CFrame.Angles(0, 0, math.rad(a)), Color = WHITE, CanCollide = false, Parent = parent })
+	end
+end
+
+local function slidingDoors(parent: Instance)
+	local z = CZ + HALF_L + 0.6
+	part({ Name = "DoorTrack", Size = Vector3.new(40, 0.5, 0.5), Position = Vector3.new(CX, 14.6, z + 0.2), Color = Color3.fromRGB(40, 40, 40), Material = Enum.Material.Metal, Parent = parent })
+	for _, side in { -1, 1 } do
+		local center = Vector3.new(CX + side * 13.5, 7.2, z)
+		part({ Name = "BarnDoor", Size = Vector3.new(9, 14, 0.4), Position = center, Color = RED, Material = Enum.Material.Wood, Parent = parent })
+		for _, edge in { { 0, 6.7, 9, 0.6 }, { 0, -6.7, 9, 0.6 }, { 4.2, 0, 0.6, 14 }, { -4.2, 0, 0.6, 14 } } do
+			part({ Name = "DoorTrim", Size = Vector3.new(edge[3], edge[4], 0.2), Position = center + Vector3.new(edge[1], edge[2], 0.25), Color = WHITE, CanCollide = false, Parent = parent })
+		end
+		for _, a in { 57, -57 } do
+			part({ Name = "DoorBrace", Size = Vector3.new(0.6, 15, 0.15), CFrame = CFrame.new(center + Vector3.new(0, 0, 0.3)) * CFrame.Angles(0, 0, math.rad(a)), Color = WHITE, CanCollide = false, Parent = parent })
+		end
+	end
+	-- Lantern sconces either side of the opening
+	for _, side in { -1, 1 } do
+		local l = part({ Name = "BarnLantern", Size = Vector3.new(1, 1.6, 1), Position = Vector3.new(CX + side * 10, 12, z + 0.6), Color = Color3.fromRGB(30, 30, 30), Material = Enum.Material.Metal, Parent = parent })
+		Kit.light(l, "PointLight", { Range = 16, Brightness = 1, Color = Color3.fromRGB(255, 210, 150) })
+	end
+	local sign = part({ Name = "StudioSign", Size = Vector3.new(16, 3, 0.4), Position = Vector3.new(CX, 15.6, z + 0.5), Color = Color3.fromRGB(30, 28, 32), Parent = parent })
+	Kit.surfaceText(sign, "TASKGAMES STUDIO", Enum.NormalId.Front, GOLD)
+end
+
+local function taskmanNPC(parent: Instance, cf: CFrame): Model
+	-- A large man in a navy three-piece suit and red bow tie, silver hair,
+	-- big moustache, sitting in his throne with his arms folded.
+	local m = Instance.new("Model")
+	m.Name = "TaskmanNPC"
+	local suit = Color3.fromRGB(30, 40, 70)
+	local skin = Color3.fromRGB(232, 190, 160)
+	local function b(name, size, offset, color, material)
+		return part({ Name = name, Size = size, CFrame = cf * CFrame.new(offset), Color = color, Material = material or Enum.Material.Fabric, CanCollide = false, Parent = m })
+	end
+	b("Legs", Vector3.new(3, 1.4, 3.4), Vector3.new(0, 3.2, -1.2), suit)
+	b("Shins", Vector3.new(3, 3, 1.4), Vector3.new(0, 1.6, -3), suit)
+	b("Boots", Vector3.new(3.2, 0.8, 2), Vector3.new(0, 0.4, -3.4), Color3.fromRGB(80, 45, 25), Enum.Material.Leather)
+	b("Torso", Vector3.new(4.2, 4.6, 2.4), Vector3.new(0, 6.2, 0.4), suit)
+	b("Vest", Vector3.new(2, 3.6, 0.2), Vector3.new(0, 6.4, -0.9), Color3.fromRGB(110, 100, 90))
+	b("Shirt", Vector3.new(0.8, 3.6, 0.21), Vector3.new(0, 6.6, -0.95), Color3.new(1, 1, 1))
+	b("BowTie", Vector3.new(1.4, 0.6, 0.3), Vector3.new(0, 8.1, -1.05), Color3.fromRGB(190, 30, 35), Enum.Material.SmoothPlastic)
+	b("FoldedArms", Vector3.new(4.6, 1.2, 1.4), Vector3.new(0, 5.8, -1.4), suit)
+	b("HandL", Vector3.new(1, 1, 1), Vector3.new(-1.9, 5.8, -2), skin, Enum.Material.SmoothPlastic)
+	b("HandR", Vector3.new(1, 1, 1), Vector3.new(1.9, 5.8, -2), skin, Enum.Material.SmoothPlastic)
+	local head = b("Head", Vector3.new(2.4, 2.8, 2.4), Vector3.new(0, 9.9, 0.2), skin, Enum.Material.SmoothPlastic)
+	b("Hair", Vector3.new(2.6, 1, 2.6), Vector3.new(0, 11.5, 0.4), Color3.fromRGB(205, 205, 210), Enum.Material.Sand)
+	b("Quiff", Vector3.new(1.6, 0.7, 1.2), Vector3.new(0.3, 12, -0.6), Color3.fromRGB(205, 205, 210), Enum.Material.Sand)
+	b("Moustache", Vector3.new(1.8, 0.45, 0.3), Vector3.new(0, 9.4, -1.05), Color3.fromRGB(200, 200, 205), Enum.Material.Sand)
+	for _, x in { -0.55, 0.55 } do
+		b("Eye", Vector3.new(0.35, 0.35, 0.1), Vector3.new(x, 10.3, -1.02), Color3.fromRGB(25, 25, 30), Enum.Material.SmoothPlastic)
+		b("Brow", Vector3.new(0.7, 0.22, 0.12), Vector3.new(x, 10.75, -1.04), Color3.fromRGB(60, 60, 65), Enum.Material.SmoothPlastic)
+	end
+	m.PrimaryPart = head
+	m.Parent = parent
+	Kit.billboard(head, "THE TASKMAN", Vector3.new(0, 3.2, 0), GOLD, 90)
+	return m
+end
+
+local function pipNPC(parent: Instance, base: Vector3): Model
+	local m = Instance.new("Model")
+	m.Name = "PipNPC"
+	local body = Kit.cylinder({ Name = "Body", Color = Color3.fromRGB(90, 170, 220), Material = Enum.Material.Metal, CanCollide = false, Parent = m }, base, 3.4, 2.6)
+	Kit.ball({ Name = "Head", Color = Color3.fromRGB(220, 225, 235), Material = Enum.Material.Metal, CanCollide = false, Parent = m }, base + Vector3.new(0, 4.4, 0), 2.3)
+	Kit.ball({ Name = "Eye", Color = Color3.fromRGB(80, 255, 200), Material = Enum.Material.Neon, CanCollide = false, Parent = m }, base + Vector3.new(0, 4.6, 1), 0.8)
+	part({ Name = "Antenna", Size = Vector3.new(0.18, 1.2, 0.18), Position = base + Vector3.new(0, 6.1, 0), Color = Color3.fromRGB(60, 60, 60), CanCollide = false, Parent = m })
+	Kit.ball({ Name = "AntennaTip", Color = Color3.fromRGB(255, 80, 80), Material = Enum.Material.Neon, CanCollide = false, Parent = m }, base + Vector3.new(0, 6.8, 0), 0.5)
+	part({ Name = "Clipboard", Size = Vector3.new(1.4, 1.9, 0.15), CFrame = CFrame.new(base + Vector3.new(1.4, 2.4, 1)) * CFrame.Angles(math.rad(-20), 0, 0), Color = Color3.fromRGB(150, 110, 70), Material = Enum.Material.Wood, CanCollide = false, Parent = m })
+	m.PrimaryPart = body
+	m.Parent = parent
+	Kit.billboard(body, "PIP", Vector3.new(0, 6.5, 0), Color3.fromRGB(150, 230, 255), 90)
+	return m
+end
+
+local function interior(parent: Instance)
+	-- Floor
+	part({ Name = "StudioFloor", Size = Vector3.new(HALF_W * 2 - 1, 0.5, HALF_L * 2 - 1), Position = Vector3.new(CX, 0.25, CZ), Color = Color3.fromRGB(120, 85, 55), Material = Enum.Material.WoodPlanks, Parent = parent })
+	-- Stage across the back half
+	local stageY = FLOOR_Y + 1.5
+	part({ Name = "Stage", Size = Vector3.new(HALF_W * 2 - 2, 1.5, 24), Position = Vector3.new(CX, FLOOR_Y + 0.75, CZ - 18), Color = Color3.fromRGB(40, 30, 40), Material = Enum.Material.Carpet, Parent = parent })
+	part({ Name = "StageEdge", Size = Vector3.new(HALF_W * 2 - 2, 0.4, 0.6), Position = Vector3.new(CX, stageY - 0.1, CZ - 6), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
+	for i = 0, 2 do
+		part({ Name = "StageStep", Size = Vector3.new(8, 0.5, 1.2), Position = Vector3.new(CX + (i - 1) * 16, FLOOR_Y + 0.25, CZ - 5.4), Color = Color3.fromRGB(40, 30, 40), Material = Enum.Material.Carpet, Parent = parent })
+	end
+
+	-- The big screen on the back wall
+	local screen = part({ Name = "StudioScreen", Size = Vector3.new(24, 13, 0.4), Position = Vector3.new(CX, stageY + 9.5, CZ - HALF_L + 1.2), Color = Color3.fromRGB(10, 10, 14), Parent = parent })
+	part({ Name = "ScreenFrame", Size = Vector3.new(25, 14, 0.3), Position = screen.Position - Vector3.new(0, 0, 0.2), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Back
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 30
+	gui.LightInfluence = 0
+	gui.Brightness = 1.5
+	gui.Parent = screen
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.fromScale(1, 0.3)
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.FredokaOne
+	title.TextScaled = true
+	title.TextColor3 = GOLD
+	title.Text = "TASKGAMES"
+	title.Parent = gui
+	local body = Instance.new("TextLabel")
+	body.Position = UDim2.fromScale(0.05, 0.32)
+	body.Size = UDim2.fromScale(0.9, 0.62)
+	body.BackgroundTransparency = 1
+	body.Font = Enum.Font.GothamMedium
+	body.TextScaled = true
+	body.TextWrapped = true
+	body.TextColor3 = Color3.new(1, 1, 1)
+	body.Text = "Next episode soon."
+	body.Parent = gui
+	screenTitle, screenBody = title, body
+
+	-- Taskman's throne on a dais (left), Pip's stool and desk beside it
+	local throneBase = Vector3.new(CX - 15, stageY, CZ - 20)
+	part({ Name = "Dais", Size = Vector3.new(8, 1, 7), Position = throneBase + Vector3.new(0, 0.5, 0), Color = Color3.fromRGB(110, 25, 35), Material = Enum.Material.Carpet, Parent = parent })
+	local tb = throneBase + Vector3.new(0, 1, 0)
+	local facing = CFrame.lookAt(tb, tb + Vector3.new(0.6, 0, 1))
+	local leather = Color3.fromRGB(130, 30, 30)
+	part({ Name = "ThroneSeatBase", Size = Vector3.new(5, 2.4, 4.4), CFrame = facing * CFrame.new(0, 1.2, 0), Color = leather, Material = Enum.Material.Leather, Parent = parent })
+	part({ Name = "ThroneBack", Size = Vector3.new(5, 8, 1), CFrame = facing * CFrame.new(0, 5, 2.2), Color = leather, Material = Enum.Material.Leather, Parent = parent })
+	for _, x in { -2.8, 2.8 } do
+		part({ Name = "ThroneWing", Size = Vector3.new(0.9, 3.2, 3.6), CFrame = facing * CFrame.new(x, 5.6, 0.8), Color = leather, Material = Enum.Material.Leather, Parent = parent })
+		part({ Name = "ThroneArm", Size = Vector3.new(0.9, 1.8, 4.4), CFrame = facing * CFrame.new(x, 3.1, 0), Color = leather, Material = Enum.Material.Leather, Parent = parent })
+	end
+	part({ Name = "ThroneCrest", Size = Vector3.new(5.4, 0.6, 1.2), CFrame = facing * CFrame.new(0, 9.2, 2.2), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
+	local throneSeat = Instance.new("Seat")
+	throneSeat.Name = "HostSeat"
+	throneSeat.Anchored = true
+	throneSeat.Size = Vector3.new(4, 0.6, 3.4)
+	throneSeat.CFrame = facing * CFrame.new(0, 2.6, -0.3)
+	throneSeat.Color = leather
+	throneSeat.Material = Enum.Material.Leather
+	throneSeat.Parent = parent
+	Places.add("seat_host", facing * CFrame.new(0, 3, -0.3), Vector3.new(4, 1, 4), true)
+	npcs.Taskman = taskmanNPC(parent, facing * CFrame.new(0, 2.3, -0.4))
+
+	local pipBase = Vector3.new(CX - 6, stageY, CZ - 18)
+	Furniture.table(parent, CFrame.lookAt(pipBase + Vector3.new(0, 0, -1.6), pipBase + Vector3.new(0.5, 0, 4)), 4, 2, 3, WHITE)
+	part({ Name = "DeskBell", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), Position = pipBase + Vector3.new(0.8, 3.3, -1.6), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
+	Places.add("seat_pip", CFrame.lookAt(pipBase + Vector3.new(0, 3, 0.6), pipBase + Vector3.new(0.5, 3, 6)), Vector3.new(3, 1, 3), true)
+	npcs.Pip = pipNPC(parent, pipBase + Vector3.new(0, 0, 0.8))
+
+	-- Contestants' armchairs (right), each with a nameplate and a score
+	local fabric = { Color3.fromRGB(40, 70, 110), Color3.fromRGB(50, 100, 70), Color3.fromRGB(120, 60, 100), Color3.fromRGB(150, 100, 40), Color3.fromRGB(110, 40, 40), Color3.fromRGB(60, 60, 60) }
+	for i = 1, 6 do
+		local x = CX + 2 + (i - 1) * 4.6
+		local base = Vector3.new(x, stageY, CZ - 20)
+		local cf = CFrame.lookAt(base, base + Vector3.new(-0.15, 0, 1))
+		Furniture.armchair(parent, cf, fabric[i])
+		local plate = part({ Name = "Nameplate", Size = Vector3.new(3.6, 1, 0.3), CFrame = cf * CFrame.new(0, 0.6, -2.1), Color = Color3.fromRGB(30, 28, 32), Parent = parent })
+		local nameLabel = Kit.surfaceText(plate, "", Enum.NormalId.Front, GOLD)
+		local scoreHolder = part({ Name = "ScoreAnchor", Size = Vector3.new(0.2, 0.2, 0.2), CFrame = cf * CFrame.new(0, 7.5, 0), Transparency = 1, CanCollide = false, Parent = parent })
+		local pointsLabel = Kit.billboard(scoreHolder, "", Vector3.new(0, 0, 0), Color3.new(1, 1, 1), 120)
+		seatLabels[i] = { name = nameLabel, points = pointsLabel }
+		Places.add("seat_" .. i, cf * CFrame.new(0, 3, -0.2), Vector3.new(3, 1, 3), true)
+	end
+
+	-- Audience benches facing the stage
+	for row = 0, 2 do
+		for _, side in { -1, 1 } do
+			local z = CZ + 6 + row * 6
+			part({ Name = "Bench", Size = Vector3.new(16, 0.5, 2), Position = Vector3.new(CX + side * 10, FLOOR_Y + 1.8, z), Color = Color3.fromRGB(110, 80, 55), Material = Enum.Material.Wood, Parent = parent })
+			part({ Name = "BenchBack", Size = Vector3.new(16, 2, 0.4), Position = Vector3.new(CX + side * 10, FLOOR_Y + 3, z + 1), Color = Color3.fromRGB(110, 80, 55), Material = Enum.Material.Wood, Parent = parent })
+			part({ Name = "BenchBase", Size = Vector3.new(15, 1.6, 1.4), Position = Vector3.new(CX + side * 10, FLOOR_Y + 0.8, z), Color = Color3.fromRGB(90, 65, 45), Material = Enum.Material.Wood, Parent = parent })
+		end
+	end
+	Places.add("audience", CFrame.new(CX, FLOOR_Y + 3, CZ + 12), Vector3.new(36, 1, 14), true)
+	Places.add("studio", CFrame.new(CX, stageY, CZ - 12), Vector3.new(30, 1, 8), true)
+
+	-- Hay bales and lanterns for atmosphere
+	for i = 0, 5 do
+		local side = i % 2 == 0 and -1 or 1
+		part({ Name = "HayBale", Size = Vector3.new(4, 2.4, 2.6), Position = Vector3.new(CX + side * (HALF_W - 3), FLOOR_Y + 1.2 + math.floor(i / 2) % 2 * 2.4, CZ + 20 - math.floor(i / 2) * 3), Color = Color3.fromRGB(215, 185, 100), Material = Enum.Material.Fabric, Parent = parent })
+	end
+
+	-- Rafters with string lights
+	for z = CZ - HALF_L + 4, CZ + HALF_L - 4, 8 do
+		part({ Name = "TieBeam", Size = Vector3.new(HALF_W * 2 - 1, 1, 1), Position = Vector3.new(CX, WALL_H - 0.5, z), Color = Color3.fromRGB(90, 60, 40), Material = Enum.Material.Wood, Parent = parent })
+	end
+	for _, side in { -1, 1 } do
+		for i = 0, 24 do
+			local z = CZ - HALF_L + 3 + i * 2.5
+			local x = CX + side * 8
+			local bulb = part({ Name = "StringLight", Shape = Enum.PartType.Ball, Size = Vector3.new(0.45, 0.45, 0.45), Position = Vector3.new(x, WALL_H - 1.6 - math.abs(math.sin(i * 0.65)) * 1.2, z), Color = Color3.fromRGB(255, 220, 160), Material = Enum.Material.Neon, CanCollide = false, Parent = parent })
+			if i % 5 == 0 then
+				Kit.light(bulb, "PointLight", { Range = 18, Brightness = 1, Color = Color3.fromRGB(255, 210, 160), Shadows = i % 10 == 0 })
+			end
+		end
+	end
+	-- Spotlights on the stage
+	for _, x in { CX - 15, CX, CX + 14 } do
+		local can = part({ Name = "Spotlight", Size = Vector3.new(1.4, 1.4, 2), CFrame = CFrame.lookAt(Vector3.new(x, WALL_H - 1.2, CZ - 4), Vector3.new(x, stageY, CZ - 20)), Color = Color3.fromRGB(25, 25, 25), Material = Enum.Material.Metal, Parent = parent })
+		Kit.light(can, "SpotLight", { Range = 34, Brightness = 2.2, Angle = 40, Face = Enum.NormalId.Front, Color = Color3.fromRGB(255, 240, 220), Shadows = true })
+	end
+end
+
+function Studio.build(parent: Instance)
+	local barn = Instance.new("Model")
+	barn.Name = "StudioBarn"
+	barn.Parent = parent
+
+	local y = FLOOR_Y
+	local x0, x1 = CX - HALF_W, CX + HALF_W
+	local z0, z1 = CZ - HALF_L, CZ + HALF_L
+	part({ Name = "BarnFoundation", Size = Vector3.new(HALF_W * 2 + 0.6, 0.6, HALF_L * 2 + 0.6), Position = Vector3.new(CX, 0.2, CZ), Color = Color3.fromRGB(140, 135, 128), Material = Enum.Material.Concrete, Parent = barn })
+	local opts = { style = "batten", color = RED, interior = Color3.fromRGB(150, 110, 75) }
+	Building.wall(barn, Vector3.new(x0, y, z1), Vector3.new(x1, y, z1), WALL_H, {
+		{ along = HALF_W, y = 0, w = 18, h = 14, kind = "opening" },
+	}, opts)
+	Building.wall(barn, Vector3.new(x1, y, z0), Vector3.new(x0, y, z0), WALL_H, {}, opts)
+	local sideWindows = {}
+	for i = 0, 3 do
+		table.insert(sideWindows, { along = 10 + i * 15, y = 6, w = 4, h = 5, kind = "window", shutters = false, grid = { 2, 2 } })
+	end
+	Building.wall(barn, Vector3.new(x0, y, z0), Vector3.new(x0, y, z1), WALL_H, sideWindows, opts)
+	Building.wall(barn, Vector3.new(x1, y, z1), Vector3.new(x1, y, z0), WALL_H, sideWindows, opts)
+	gambrel(barn)
+	slidingDoors(barn)
+	interior(barn)
+	Places.add("barn_yard", CFrame.new(CX, 0.3, CZ + HALF_L + 14), Vector3.new(44, 1, 16), false)
+	return barn
+end
+
+function Studio.setScreen(title: string, body: string)
+	if screenTitle and screenBody then
+		screenTitle.Text = title
+		screenBody.Text = body
+	end
+end
+
+function Studio.setSeat(index: number, name: string, points: number?)
+	local s = seatLabels[index]
+	if s then
+		s.name.Text = name
+		s.points.Text = points and (tostring(points) .. " pts") or ""
+	end
+end
+
+function Studio.clearSeats()
+	for i = 1, #seatLabels do
+		Studio.setSeat(i, "", nil)
+	end
+end
+
+-- Show or hide the AI host/assistant figures (hidden when a player has the role).
+function Studio.showNPC(role: string, visible: boolean)
+	local m = npcs[role]
+	if not m then
+		return
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Transparency = visible and (d:GetAttribute("BaseTransparency") or 0) or 1
+		elseif d:IsA("BillboardGui") then
+			d.Enabled = visible
+		end
+	end
+end
+
+return Studio

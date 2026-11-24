@@ -1,0 +1,344 @@
+-- The TASKGAMES menu: gamepasses and roles, parties and private games, help.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
+local Theme = require(script.Parent.Theme)
+
+local make, label = Theme.make, Theme.label
+local player = Players.LocalPlayer
+
+local Lobby = {}
+
+local gui: ScreenGui
+local menu: Frame
+local body: Frame
+local tabButtons: { [string]: TextButton } = {}
+local tab = "Roles"
+local passes: { [string]: any } = {}
+local party: { [string]: any }? = nil
+local catalog: { { id: string, title: string, kind: string, judged: boolean } }? = nil
+local friendCache: { [number]: boolean } = {}
+local invitePopup: Frame
+
+local function isFriend(p: Player): boolean
+	if friendCache[p.UserId] == nil then
+		local ok, result = pcall(function()
+			return player:IsFriendsWith(p.UserId)
+		end)
+		friendCache[p.UserId] = ok and result == true
+	end
+	return friendCache[p.UserId]
+end
+
+local function section(title: string, order: number): Frame
+	local f = make("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.PanelLight, LayoutOrder = order, Parent = body }, { Theme.corner(10), Theme.pad(10), Theme.list(6) })
+	label({ Size = UDim2.new(1, 0, 0, 22), Font = Theme.Title, TextSize = 18, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Left, Text = title, LayoutOrder = 0, Parent = f })
+	return f
+end
+
+local function line(parent: Instance, text: string, order: number, color: Color3?)
+	return label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 14, TextColor3 = color or Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, Text = text, LayoutOrder = order, Parent = parent })
+end
+
+local function buttonRow(parent: Instance, order: number): Frame
+	return make("Frame", { Size = UDim2.new(1, 0, 0, 38), BackgroundTransparency = 1, LayoutOrder = order, Parent = parent }, { Theme.list(6, true) })
+end
+
+local render
+
+local function rolesTab()
+	local info = {
+		{ "Taskman", "TASKMAN PASS", "Host and judge episodes: set the scores, give the verdicts, heckle from the sidelines." },
+		{ "Pip", "PIP PASS", "Be the assistant: watch any contestant and flag rule-breakers for the Taskman." },
+		{ "CustomGame", "CUSTOM GAME PASS", "Lead a private party game and choose who plays Taskman and Pip (anyone, even without a pass), which tasks, and how many." },
+	}
+	for i, row in info do
+		local key, title, desc = row[1], row[2], row[3]
+		local s = section(title, i)
+		line(s, desc, 1)
+		local buttons = buttonRow(s, 2)
+		if passes[key] then
+			label({ Size = UDim2.fromOffset(90, 34), Font = Theme.Bold, TextSize = 14, TextColor3 = Theme.Green, Text = "OWNED", Parent = buttons })
+			if key ~= "CustomGame" then
+				local on = passes["volunteer" .. key]
+				local t = Theme.button({ Size = UDim2.fromOffset(240, 34), TextSize = 15, Text = on and ("Volunteering as " .. key .. " (on)") or ("Volunteer as " .. key), BackgroundColor3 = on and Theme.Green or Theme.Navy, Parent = buttons })
+				t.Activated:Connect(function()
+					Net.Request:FireServer("SetVolunteer", { role = key, on = not on })
+				end)
+			end
+		else
+			local buy = Theme.button({ Size = UDim2.fromOffset(140, 34), TextSize = 15, Text = "GET PASS", BackgroundColor3 = Theme.Gold, TextColor3 = Theme.Navy, Parent = buttons })
+			buy.Activated:Connect(function()
+				Net.Request:FireServer("BuyPass", key)
+			end)
+		end
+	end
+	local s = section("NO PASS? NO PROBLEM", 10)
+	line(s, "Without a human Taskman, the AI Taskman judges. Without a human Pip, the AI Pip keeps watch.", 1)
+end
+
+local function partyTab()
+	if not party then
+		local s = section("PARTIES", 1)
+		line(s, "Start a party, invite friends in this server, then take everyone to a private game. Friends only.", 1)
+		local b = Theme.button({ Size = UDim2.fromOffset(180, 38), Text = "START A PARTY", LayoutOrder = 2, Parent = s })
+		b.Activated:Connect(function()
+			Net.Request:FireServer("PartyCreate")
+		end)
+		return
+	end
+	local p = party
+	local s = section(p.leaderName .. "'s PARTY (" .. #p.members .. "/" .. (p.maxSize or 6) .. ")", 1)
+	for i, m in p.members do
+		local r = buttonRow(s, i)
+		label({ Size = UDim2.fromOffset(230, 34), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Text = m.name .. (m.userId == p.leaderId and "  (leader)" or "") .. (m.taskmanPass and "  [Taskman]" or "") .. (m.pipPass and "  [Pip]" or ""), Parent = r })
+		if p.isLeader and m.userId ~= player.UserId then
+			local k = Theme.button({ Size = UDim2.fromOffset(70, 30), Text = "KICK", TextSize = 13, BackgroundColor3 = Theme.Navy, Parent = r })
+			k.Activated:Connect(function()
+				Net.Request:FireServer("PartyKick", m.userId)
+			end)
+		end
+	end
+	local controls = buttonRow(s, 50)
+	local leave = Theme.button({ Size = UDim2.fromOffset(110, 34), Text = "LEAVE", TextSize = 15, BackgroundColor3 = Theme.Navy, Parent = controls })
+	leave.Activated:Connect(function()
+		Net.Request:FireServer("PartyLeave")
+	end)
+	if p.isLeader then
+		local start = Theme.button({ Size = UDim2.fromOffset(200, 34), Text = "START PRIVATE GAME", TextSize = 15, BackgroundColor3 = Theme.Green, Parent = controls })
+		start.Activated:Connect(function()
+			Net.Request:FireServer("PartyStart")
+		end)
+
+		-- Invite friends who are in this server
+		local inv = section("INVITE FRIENDS", 2)
+		local any = false
+		for _, other in Players:GetPlayers() do
+			if other ~= player and isFriend(other) then
+				local already = false
+				for _, m in p.members do
+					if m.userId == other.UserId then
+						already = true
+					end
+				end
+				if not already then
+					any = true
+					local r = buttonRow(inv, other.UserId % 1000 + 1)
+					label({ Size = UDim2.fromOffset(230, 34), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Text = other.DisplayName, Parent = r })
+					local b = Theme.button({ Size = UDim2.fromOffset(90, 30), Text = "INVITE", TextSize = 13, Parent = r })
+					b.Activated:Connect(function()
+						Net.Request:FireServer("PartyInvite", other.UserId)
+						b.Text = "SENT"
+					end)
+				end
+			end
+		end
+		if not any then
+			line(inv, "None of your friends are in this server right now. Use Roblox's invite button to bring them here first.", 1)
+		end
+
+		-- Settings
+		local set = section("GAME SETTINGS", 3)
+		local settings = table.clone(p.settings or {})
+		local maxTasks = p.canCustomize and 10 or 5
+		local count = settings.taskCount or 5
+		local cRow = buttonRow(set, 1)
+		label({ Size = UDim2.fromOffset(150, 34), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Text = "Tasks per episode:", Parent = cRow })
+		local minus = Theme.button({ Size = UDim2.fromOffset(34, 34), Text = "-", BackgroundColor3 = Theme.Navy, Parent = cRow })
+		label({ Size = UDim2.fromOffset(40, 34), Font = Theme.Title, TextSize = 20, Text = tostring(count), Parent = cRow })
+		local plus = Theme.button({ Size = UDim2.fromOffset(34, 34), Text = "+", BackgroundColor3 = Theme.Navy, Parent = cRow })
+		local function push()
+			Net.Request:FireServer("PartySettings", settings)
+		end
+		minus.Activated:Connect(function()
+			settings.taskCount = math.max(3, count - 1)
+			push()
+		end)
+		plus.Activated:Connect(function()
+			settings.taskCount = math.min(maxTasks, count + 1)
+			push()
+		end)
+		if p.canCustomize then
+			for i, role in { "taskman", "pip" } do
+				local r = buttonRow(set, 1 + i)
+				label({ Size = UDim2.fromOffset(150, 34), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Text = role == "taskman" and "Taskman:" or "Pip:", Parent = r })
+				local options = { { "Volunteers", nil }, { "AI", "ai" } }
+				for _, m in p.members do
+					table.insert(options, { m.name, m.userId })
+				end
+				local currentValue = settings[role]
+				local idx = 1
+				for j, o in options do
+					if o[2] == currentValue then
+						idx = j
+					end
+				end
+				local pick = Theme.button({ Size = UDim2.fromOffset(200, 34), TextSize = 15, Text = options[idx][1] .. "  \u{25BC}", BackgroundColor3 = Theme.Navy, Parent = r })
+				pick.Activated:Connect(function()
+					local nextIdx = idx % #options + 1
+					settings[role] = options[nextIdx][2]
+					push()
+				end)
+			end
+			local picked = settings.tasks or {}
+			local tRow = buttonRow(set, 5)
+			label({ Size = UDim2.fromOffset(250, 34), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Text = #picked > 0 and (#picked .. " task(s) picked") or "Tasks: random", Parent = tRow })
+			local choose = Theme.button({ Size = UDim2.fromOffset(150, 34), TextSize = 15, Text = "PICK TASKS", BackgroundColor3 = Theme.Gold, TextColor3 = Theme.Navy, Parent = tRow })
+			choose.Activated:Connect(function()
+				tab = "Tasks"
+				if not catalog then
+					Net.Request:FireServer("Catalog")
+				end
+				render()
+			end)
+		else
+			line(set, "Want to choose the Taskman, Pip and the exact tasks? The party leader needs the Custom Game pass.", 10)
+		end
+	end
+end
+
+local function tasksTab()
+	if not party or not party.isLeader then
+		tab = "Party"
+		render()
+		return
+	end
+	local settings = table.clone(party.settings or {})
+	local picked = table.clone(settings.tasks or {})
+	local top = section("PICK UP TO 10 TASKS (" .. #picked .. " picked)", 0)
+	local r = buttonRow(top, 1)
+	local back = Theme.button({ Size = UDim2.fromOffset(100, 34), Text = "BACK", TextSize = 15, BackgroundColor3 = Theme.Navy, Parent = r })
+	back.Activated:Connect(function()
+		tab = "Party"
+		render()
+	end)
+	local clear = Theme.button({ Size = UDim2.fromOffset(160, 34), Text = "CLEAR (RANDOM)", TextSize = 15, BackgroundColor3 = Theme.Navy, Parent = r })
+	clear.Activated:Connect(function()
+		settings.tasks = nil
+		Net.Request:FireServer("PartySettings", settings)
+	end)
+	if not catalog then
+		line(top, "Loading the task list...", 2)
+		return
+	end
+	for i, t in catalog do
+		local on = table.find(picked, t.id) ~= nil
+		local b = Theme.button({ Size = UDim2.new(1, -8, 0, 32), TextSize = 14, Font = Theme.Body, TextXAlignment = Enum.TextXAlignment.Left, Text = (on and "  \u{2713} " or "     ") .. t.title .. "   (" .. t.kind .. (t.judged and ", judged" or "") .. ")", BackgroundColor3 = on and Theme.Green or Theme.PanelLight, LayoutOrder = 10 + i, Parent = body })
+		b.Activated:Connect(function()
+			local idx = table.find(picked, t.id)
+			if idx then
+				table.remove(picked, idx)
+			elseif #picked < 10 then
+				table.insert(picked, t.id)
+			end
+			settings.tasks = picked
+			Net.Request:FireServer("PartySettings", settings)
+		end)
+	end
+end
+
+local function helpTab()
+	local s = section("HOW TO PLAY", 1)
+	line(s, "Each episode has five tasks. Read the task card carefully: everything you need to know is on it.", 1, Theme.White)
+	line(s, "Some cards have something written on the back. FLIP THE CARD. Some tasks have notes hidden under tables, behind the sofa, in the mailbox... Look around before you rush off.", 2, Theme.White)
+	line(s, "After each task you'll go to the studio barn, where the Taskman (a player with the Taskman pass, or the AI) awards 5, 4, 3, 2 or 1 points. Most points at the end wins the crown.", 3, Theme.White)
+	local c = section("CONTROLS", 2)
+	line(c, "E: pick up / use     F: drop     1: equip throwables, then click to throw     K: hold to kick\nPaint, write, guess and build with the panel on your screen.", 1, Theme.White)
+end
+
+render = function()
+	Theme.clear(body, true)
+	for name, b in tabButtons do
+		b.BackgroundColor3 = name == tab and Theme.Gold or Theme.Navy
+		b.TextColor3 = name == tab and Theme.Navy or Theme.White
+	end
+	if tab == "Roles" then
+		rolesTab()
+	elseif tab == "Party" then
+		partyTab()
+	elseif tab == "Tasks" then
+		tasksTab()
+	else
+		helpTab()
+	end
+end
+
+function Lobby.init(screen: ScreenGui)
+	gui = screen
+	local toggle = Theme.button({ Name = "MenuButton", Position = UDim2.fromOffset(12, 70), Size = UDim2.fromOffset(140, 40), Text = "TASKGAMES", BackgroundColor3 = Theme.Navy, Parent = gui })
+	Theme.stroke(Theme.Gold, 2).Parent = toggle
+	local content
+	menu, content = Theme.panel(gui, "Menu", UDim2.fromOffset(560, 560), "TASKGAMES")
+	local tabs = make("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Parent = content }, { Theme.list(6, true) })
+	for i, name in { "Roles", "Party", "Help" } do
+		local b = Theme.button({ Size = UDim2.fromOffset(110, 34), Text = string.upper(name), TextSize = 15, LayoutOrder = i, Parent = tabs })
+		tabButtons[name] = b
+		b.Activated:Connect(function()
+			tab = name
+			render()
+		end)
+	end
+	local close = Theme.button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -40), Size = UDim2.fromOffset(36, 32), Text = "X", BackgroundColor3 = Theme.Navy, Parent = content })
+	close.Activated:Connect(function()
+		menu.Visible = false
+	end)
+	body = make("ScrollingFrame", { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 1, -44), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = content }, { Theme.list(8) })
+	toggle.Activated:Connect(function()
+		if menu.Visible then
+			menu.Visible = false
+		else
+			render()
+			Theme.pop(menu)
+		end
+	end)
+
+	invitePopup = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 90), Size = UDim2.fromOffset(380, 110), BackgroundColor3 = Theme.Panel, Visible = false, Parent = gui }, { Theme.corner(12), Theme.stroke(Theme.Gold, 2), Theme.pad(10) })
+end
+
+function Lobby.passes(data: { [string]: any })
+	passes = data
+	if menu.Visible then
+		render()
+	end
+end
+
+function Lobby.party(data: { [string]: any }?)
+	-- "no party" arrives as nil (or an empty table after the event router's default)
+	party = (data and data.members) and data or nil
+	if menu.Visible then
+		render()
+	end
+end
+
+function Lobby.catalog(data: { [string]: any })
+	catalog = data.tasks
+	table.sort(catalog :: any, function(a, b)
+		return a.title < b.title
+	end)
+	if menu.Visible then
+		render()
+	end
+end
+
+function Lobby.invite(data: { [string]: any })
+	Theme.clear(invitePopup, true)
+	label({ Size = UDim2.new(1, 0, 0, 44), TextSize = 16, Text = data.leaderName .. " invited you to their party!", Parent = invitePopup })
+	local yes = Theme.button({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(0.5, -4, 0, 40), Text = "JOIN", BackgroundColor3 = Theme.Green, Parent = invitePopup })
+	local no = Theme.button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.new(0.5, -4, 0, 40), Text = "NO THANKS", BackgroundColor3 = Theme.Navy, Parent = invitePopup })
+	yes.Activated:Connect(function()
+		Net.Request:FireServer("PartyAccept", data.leaderId)
+		invitePopup.Visible = false
+	end)
+	no.Activated:Connect(function()
+		Net.Request:FireServer("PartyDecline", data.leaderId)
+		invitePopup.Visible = false
+	end)
+	Theme.pop(invitePopup)
+	task.delay(data.seconds or 60, function()
+		invitePopup.Visible = false
+	end)
+end
+
+return Lobby

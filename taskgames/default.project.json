@@ -1,0 +1,57 @@
+{
+  "name": "Taskgames",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CharacterWalkSpeed": 16,
+        "CharacterUseJumpPower": true,
+        "CharacterJumpPower": 50
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future",
+        "ClockTime": 15.2,
+        "GeographicLatitude": 41.7,
+        "Brightness": 3,
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 1,
+        "GlobalShadows": true,
+        "ShadowSoftness": 0.25,
+        "OutdoorAmbient": [0.47, 0.47, 0.5],
+        "Ambient": [0.27, 0.27, 0.3]
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "Gravity": 196.2
+      },
+      "Terrain": {
+        "$properties": {
+          "Decoration": true,
+          "WaterColor": [0.18, 0.36, 0.38],
+          "WaterTransparency": 0.6,
+          "WaterReflectance": 0.6,
+          "WaterWaveSize": 0.1,
+          "WaterWaveSpeed": 6
+        }
+      }
+    }
+  }
+}

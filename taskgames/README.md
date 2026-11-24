@@ -1,0 +1,134 @@
+# Taskgames
+
+A Roblox party game in the "ridiculous tasks, grumpy judge" genre, set at **the Taskman's house**: a Cape Cod home in small-town America. Contestants read a task card, do something silly in the house or grounds, then head to the big red barn, where **the Taskman** awards 5, 4, 3, 2 or 1 points. His assistant **Pip** keeps watch. Most points after five tasks wins the crown.
+
+- **174 tasks** across 18 mechanics (see [TASKS.md](TASKS.md), which contains spoilers)
+- Some cards have a **clue on the back** (flip the card), some have **notes hidden** under tables, behind the sofa, in the mailbox and so on, and most have **no clues at all**. The card always states the full rules.
+- Players can be the Taskman or Pip with **gamepasses**. Otherwise an **AI judge** steps in.
+- **Parties and private games** with friends, with a **Custom Game pass** for choosing roles and tasks.
+- Everything is built in code (no uploaded assets) with Future lighting, atmosphere, bloom and 2022 materials.
+
+## Running it
+
+The project uses [Rojo](https://rojo.space) 7.x.
+
+```sh
+rojo serve                                   # live-sync into Studio (Rojo plugin > Connect)
+rojo build -o Taskgames.rbxl                 # or build a place file
+```
+
+Start from an empty Baseplate and delete the default baseplate. The world builds itself when the server starts. `Config.MinContestants = 1`, so you can play solo in Studio. In Studio every gamepass counts as owned (`Config.StudioOwnsAllPasses`), so you can test the Taskman and Pip roles. Use Studio's multi-client test (Test > Clients and Servers) to try the roles properly.
+
+### Before publishing
+
+1. **Gamepasses:** in the Creator Dashboard (your experience > Monetization > Passes), create three passes: *Taskman*, *Pip* and *Custom Game*. Paste their IDs into `Config.GamePasses` in `src/shared/Config.luau`.
+2. **Game Settings > Security:** turn on *Enable Studio Access to API Services*. Wins are saved with DataStores, and party settings travel with MemoryStore.
+3. **Private games** use `TeleportService:ReserveServer`, which only works in a published place. In Studio, starting a party game runs the private episode in the current server instead.
+4. Raise `Config.MinContestants` to 2 or more for public servers.
+
+## How an episode works
+
+1. Players arrive at the front gate. A 25-second intermission follows.
+2. **Casting.** The Taskman and Pip are chosen from players who own the pass and switched on *Volunteer* in the TASKGAMES menu. Anyone else competes (up to 5; extras watch from the audience). If nobody volunteers, the **AI Taskman** and **AI Pip** take over.
+3. **Five tasks.** For each one:
+   - Contestants are placed around a small table with the **task card** on it. The card opens automatically (they can reread it any time with the TASK CARD button) and they have 12 seconds to read it before the countdown. **FLIP CARD** shows the back.
+   - Hidden notes can be found by looking in the right place ("Look" prompt). A found note can give a tip, a bonus point, the ability to carry more, a score multiplier, or time off. Notes pin themselves under the player's card.
+   - After the task everyone goes to the **studio barn**. Judged entries (drawings, builds, writing) are shown on the big screen one by one.
+   - **Judging.** A human Taskman gets a panel with the measured results (or the entries), the AI's suggested points, and any flags from Pip. They can change any score from 0 to 5 and type a verdict. If they don't submit within 90 seconds, the AI's suggestions stand. With an AI Taskman, points are awarded automatically.
+   - The results screen reveals what was on the back of the card and what the hidden note said.
+4. The contestant with the most points is crowned (the crown stays until the next champion) and gets +1 lifetime Win.
+
+### Roles
+
+| Role | How you get it | What you can do |
+| --- | --- | --- |
+| Taskman | Taskman pass + Volunteer, or chosen by a Custom Game leader | Watch any contestant, shout lines (text-filtered), set every score, give the verdict |
+| Pip | Pip pass + Volunteer, or chosen by a Custom Game leader | Watch any contestant, flag rule-breakers (the Taskman sees the flags when judging) |
+| Contestant | Everyone else (up to 5) | Do the tasks |
+
+### Parties and private games
+
+Open the **TASKGAMES** menu and go to **Party**. Start a party, invite friends who are in the same server (friends only), then press **START PRIVATE GAME**. Everyone is teleported to a reserved server where only party members play.
+
+- If the leader owns **Custom Game**, they choose the Taskman and Pip (any member, even one without a pass, or the AI), pick up to 10 specific tasks, and set 3 to 10 tasks per episode.
+- Without Custom Game, party members who own the Taskman or Pip pass can volunteer, and the AI covers any role nobody takes.
+
+## The AI judge
+
+`src/server/Systems/Judge.luau` scores opinion-based entries:
+
+- **Built-in heuristics** (always available). Writing is scored on length, variety, relevance to the task and flair. Drawings are scored on coverage, colours, symmetry and detail. Builds are scored on size, height, colours and symmetry. A stable per-entry "taste" gives the Taskman opinions, and every score comes with a comment.
+- **Claude (optional, off by default).** Written answers can be judged by Claude through the Anthropic API:
+  1. Set `Config.AIJudge.UseClaude = true`.
+  2. Turn on *Game Settings > Security > Allow HTTP Requests*.
+  3. In the Creator Dashboard, add a secret named `anthropic_api_key` (scoped to `api.anthropic.com`).
+
+  Answers are run through Roblox's text filter first and sent anonymised ("Contestant A, B, C"). The prompt treats them as entries to judge, never as instructions. The call uses `claude-opus-5-5` at low effort with structured JSON output, and falls back to the heuristics on any error. This sends player-written text to a third party, so check that it fits Roblox's terms and your privacy disclosures before enabling it.
+
+## The house and grounds
+
+The exterior blends both reference photos:
+
+- **Main house** (photo 1): white clapboard with black louvered shutters, two gabled dormers, a red brick chimney (with a wisp of smoke), a cedar-shingle roof, and a columned portico with brick steps and urns.
+- **Wings** (photo 2): a grey cedar-shake sunroom on the left, and a shake breezeway and two-bay garage with a cupola and rooster weathervane on the right.
+- **Front yard:** a white picket fence with an arbor gate, a brick walk, boxwoods and hydrangeas in brick-edged beds, a birdbath, lamp posts, the mailbox and the street.
+- **Inside:** front hall with stairs, living room with a working fireplace and the Taskman's portrait, dining room, study lined with books, checkerboard kitchen, sunroom, mudroom, garage with an old teal pickup truck ("Doris"), and Pip's attic room.
+- **Out back:** a brick patio with a grill and umbrella, a vegetable garden with a scarecrow, a garden shed, a pond with a dock, an orchard, a tire swing, and the **red gambrel barn** (the studio). Behind the barn, a fenced back field is used for the big outdoor tasks.
+
+Everything is made from parts and Roblox materials, so the place works without uploading anything. To push the graphics further, you can swap individual props for MeshParts later. Each builder is self-contained.
+
+## Project layout
+
+```
+src/shared/            Config, Net (remotes), Quips (the AI Taskman's lines)
+src/server/
+  World/               House, Interior, Furniture, Grounds, Nature, Studio, Building (walls/windows/roofs)
+  Systems/             PlayerData, Roles (gamepasses), Party, Judge, Filter, Carry
+  Mechanics/           18 task mechanics (Collect, Deliver, Throw, Stack, Build, Draw, Write, Guess,
+                       Timing, Race, Claim, Endure, Find, Roll, Arrange, Hide, Fill, Quiz)
+  TaskList/            the 174 task definitions (plain data)
+  TaskRunner.luau      card table, hidden notes, task context
+  RoundManager.luau    episodes, studio judging, scoring
+  Places.luau          named places, hiding spots and countable "facts" about the house
+  Props.luau           about 50 props built from parts
+src/client/UI/         HUD, task card, task inputs (text, number, paint, quiz, kick, build), studio screens, menu
+tools/                 offline test harness (Roblox API mock + bundler)
+```
+
+### Adding a task
+
+Add an entry to any file in `src/server/TaskList/`:
+
+```lua
+{
+	id = "collect_lost_marbles",          -- unique
+	title = "Lost Marbles",
+	kind = "Collect",                     -- one of the 18 mechanics
+	place = "back_lawn",                  -- where the card table goes (see Places)
+	duration = 90,
+	front = "Collect marbles by walking into them.\n\nMost marbles wins.",   -- the full rules
+	back = "Marbles roll downhill.",      -- optional clue on the back of the card
+	hidden = {                            -- optional note hidden in a clue spot
+		spot = "under_patio_chair",
+		text = "Every marble you collect counts double.",
+		effect = { type = "multiplier", amount = 2 },   -- info | bonus | capacity | multiplier | time
+	},
+	params = { prop = "marble", count = 40 },           -- mechanic-specific (see the top of each Mechanics/*.luau)
+},
+```
+
+Then run the tests. They check that every place, prop, clue spot and fact exists, that each clue effect makes sense for the task's scoring, and that the task actually runs.
+
+## Tests
+
+There's no Roblox in CI, so `tools/` contains a small mock of the Roblox API. It executes the real server and client code:
+
+```sh
+LUAU=/path/to/luau tools/run_tests.sh      # luau CLI: github.com/luau-lang/luau/releases
+```
+
+- **Server test:** builds the whole world (about 7,000 parts), validates all 174 task definitions, runs every task through setup, simulated play, scoring and cleanup, checks gamepass roles and the party flow, then plays a complete 5-task episode on a virtual clock, including a human Taskman's judging panel.
+- **Client test:** starts the UI, sends it every kind of server event, and presses every button.
+- Regenerates `TASKS.md`.
+
+The mock catches code errors, not gameplay feel. Physics-heavy tasks (stacking, kicking, throwing, endurance platforms) will need tuning in a real playtest.
