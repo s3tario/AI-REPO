@@ -17,7 +17,7 @@ function Nature.tree(parent: Instance, base: Vector3, height: number, rng: Rando
 	local trunkD = height * 0.07
 	Kit.cylinder({ Name = "Trunk", Color = Kit.vary(BARK, 0.05, rng), Material = Enum.Material.Wood, Parent = model }, base - Vector3.new(0, 0.5, 0), trunkH + 0.5, trunkD)
 	local crownCenter = base + Vector3.new(0, trunkH + height * 0.22, 0)
-	local leaf = tint or Color3.fromRGB(70, 110, 50)
+	local leaf = tint or Color3.fromRGB(78, 150, 52)
 	for _ = 1, 3 do
 		local dir = Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(0.6, 1), rng:NextNumber(-1, 1)).Unit
 		local len = height * 0.28
@@ -47,7 +47,7 @@ function Nature.evergreen(parent: Instance, base: Vector3, height: number, rng: 
 		local r = height * 0.32 * (1 - t * 0.8)
 		for _ = 1, 4 do
 			local off = Vector3.new(rng:NextNumber(-r, r) * 0.5, 0, rng:NextNumber(-r, r) * 0.5)
-			Kit.ball({ Name = "Leaves", Color = Kit.vary(Color3.fromRGB(40, 80, 45), 0.06, rng), Material = LEAF, CanCollide = false, Parent = model }, base + Vector3.new(0, y, 0) + off, r * 1.2)
+			Kit.ball({ Name = "Leaves", Color = Kit.vary(Color3.fromRGB(36, 110, 52), 0.06, rng), Material = LEAF, CanCollide = false, Parent = model }, base + Vector3.new(0, y, 0) + off, r * 1.2)
 		end
 	end
 	model.Parent = parent
@@ -56,7 +56,7 @@ end
 
 -- Fruit tree for the orchard: smaller crown dotted with apples.
 function Nature.fruitTree(parent: Instance, base: Vector3, rng: Random, fruit: Color3)
-	local model = Nature.tree(parent, base, rng:NextNumber(14, 18), rng, Color3.fromRGB(85, 130, 55))
+	local model = Nature.tree(parent, base, rng:NextNumber(14, 18), rng, Color3.fromRGB(95, 165, 55))
 	local leaves = {}
 	for _, child in model:GetChildren() do
 		if child.Name == "Leaves" then
@@ -73,7 +73,7 @@ end
 
 -- Clipped boxwood ball.
 function Nature.boxwood(parent: Instance, base: Vector3, size: number, rng: Random)
-	local color = Kit.vary(Color3.fromRGB(45, 85, 40), 0.05, rng)
+	local color = Kit.vary(Color3.fromRGB(46, 120, 44), 0.05, rng)
 	Kit.ball({ Name = "Boxwood", Color = color, Material = LEAF, Parent = parent }, base + Vector3.new(0, size * 0.42, 0), size)
 	for _ = 1, 3 do
 		local off = Vector3.new(rng:NextNumber(-0.25, 0.25), rng:NextNumber(0.2, 0.5), rng:NextNumber(-0.25, 0.25)) * size
@@ -83,11 +83,11 @@ end
 
 -- Hydrangea: leafy mound with big blue/pink flower heads (from photo 2).
 function Nature.hydrangea(parent: Instance, base: Vector3, size: number, rng: Random)
-	Kit.ball({ Name = "Hydrangea", Color = Color3.fromRGB(60, 105, 50), Material = LEAF, Parent = parent }, base + Vector3.new(0, size * 0.35, 0), size)
+	Kit.ball({ Name = "Hydrangea", Color = Color3.fromRGB(60, 135, 52), Material = LEAF, Parent = parent }, base + Vector3.new(0, size * 0.35, 0), size)
 	for _ = 1, 9 do
 		local dir = Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(0.1, 1), rng:NextNumber(-1, 1)).Unit
 		local hue = rng:NextNumber() < 0.6 and rng:NextNumber(0.58, 0.66) or rng:NextNumber(0.88, 0.95)
-		Kit.ball({ Name = "Bloom", Color = Color3.fromHSV(hue, rng:NextNumber(0.2, 0.45), 0.95), Material = Enum.Material.Fabric, CanCollide = false, Parent = parent }, base + Vector3.new(0, size * 0.35, 0) + dir * size * 0.45, size * rng:NextNumber(0.28, 0.38))
+		Kit.ball({ Name = "Bloom", Color = Color3.fromHSV(hue, rng:NextNumber(0.45, 0.7), 1), Material = Enum.Material.Fabric, CanCollide = false, Parent = parent }, base + Vector3.new(0, size * 0.35, 0) + dir * size * 0.45, size * rng:NextNumber(0.28, 0.38))
 	end
 end
 
@@ -97,7 +97,7 @@ function Nature.flowers(parent: Instance, from: Vector3, to: Vector3, count: num
 		local t = rng:NextNumber()
 		local p = from:Lerp(to, t) + Vector3.new(rng:NextNumber(-0.8, 0.8), 0, rng:NextNumber(-0.8, 0.8))
 		part({ Name = "Stem", Size = Vector3.new(0.12, 0.9, 0.12), Position = p + Vector3.new(0, 0.45, 0), Color = Color3.fromRGB(60, 120, 50), CanCollide = false, CastShadow = false, Parent = parent })
-		local colors = { Color3.fromRGB(240, 70, 80), Color3.fromRGB(255, 255, 255), Color3.fromRGB(250, 200, 60), Color3.fromRGB(180, 90, 200) }
+		local colors = { Color3.fromRGB(255, 50, 90), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 200, 20), Color3.fromRGB(190, 80, 255), Color3.fromRGB(255, 120, 30), Color3.fromRGB(40, 150, 255) }
 		Kit.ball({ Name = "Flower", Color = colors[rng:NextInteger(1, #colors)], CanCollide = false, CastShadow = false, Parent = parent }, p + Vector3.new(0, 1, 0), 0.5)
 	end
 end

@@ -9,7 +9,8 @@ A Roblox party game in the "ridiculous tasks, grumpy judge" genre, set at **the 
 - **Parties and private games** with friends; GOLD/STAR leaders can choose roles and tasks.
 - **Leaderboards:** lifetime stats, global top-10s (task wins, game wins, points, notes found), a house record and top 10 for every measured task, personal bests, and Wall of Fame boards in the world.
 - **Five passes** (VIP, Season Pass, GOLD, STAR, Custom Outfit) and an **Envelope** shop. None affect scoring.
-- Everything is built in code (no uploaded assets) with Future lighting, atmosphere, bloom and 2022 materials.
+- Everything is built in code (no uploaded assets) with Future lighting, golden-hour color grading, bloom, sun rays, glowing light motes and a color-cycling studio light show.
+- **Transition screens** cover every teleport: a sunburst episode intro, a color-coded wipe for each task, red "back to the studio" blinds, a time's-up flash with camera shake, and a confetti champion card (`src/client/UI/Transitions.luau`).
 
 ## Running it
 

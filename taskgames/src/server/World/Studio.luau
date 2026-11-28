@@ -2,6 +2,8 @@
 -- Inside: the Taskman's throne and Pip's desk on the left, contestants'
 -- armchairs on the right, a huge screen in the middle and audience benches.
 
+local RunService = game:GetService("RunService")
+
 local Kit = require(script.Parent.Parent.Kit)
 local Places = require(script.Parent.Parent.Places)
 local Building = require(script.Parent.Building)
@@ -11,7 +13,7 @@ local part = Kit.part
 
 local Studio = {}
 
-local RED = Color3.fromRGB(150, 38, 34)
+local RED = Color3.fromRGB(196, 36, 40)
 local WHITE = Color3.fromRGB(245, 244, 238)
 local GOLD = Color3.fromRGB(214, 170, 70)
 
@@ -26,6 +28,8 @@ local seatLabels: { { name: TextLabel, points: TextLabel } } = {}
 local seatChairs: { Model } = {}
 local seatInfo: { { cf: CFrame, fabric: Color3, parent: Instance, style: string } } = {}
 local npcs: { [string]: Model } = {}
+local ledParts: { BasePart } = {}
+local washLights: { SpotLight } = {}
 
 local function gambrel(parent: Instance)
 	-- Profile across X: eave (23,16) -> knee (14,27) -> ridge (0,32)
@@ -144,6 +148,13 @@ local function interior(parent: Instance)
 	local stageY = FLOOR_Y + 1.5
 	part({ Name = "Stage", Size = Vector3.new(HALF_W * 2 - 2, 1.5, 24), Position = Vector3.new(CX, FLOOR_Y + 0.75, CZ - 18), Color = Color3.fromRGB(40, 30, 40), Material = Enum.Material.Carpet, Parent = parent })
 	part({ Name = "StageEdge", Size = Vector3.new(HALF_W * 2 - 2, 0.4, 0.6), Position = Vector3.new(CX, stageY - 0.1, CZ - 6), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
+	-- LED strip along the stage front (colours cycle; see startShow)
+	local segments = 28
+	local width = HALF_W * 2 - 2
+	for i = 0, segments - 1 do
+		local led = part({ Name = "StageLED", Size = Vector3.new(width / segments - 0.15, 0.35, 0.2), Position = Vector3.new(CX - width / 2 + (i + 0.5) * width / segments, stageY - 0.75, CZ - 5.75), Color = Color3.fromHSV(i / segments, 0.8, 1), Material = Enum.Material.Neon, CanCollide = false, Parent = parent })
+		table.insert(ledParts, led)
+	end
 	for i = 0, 2 do
 		part({ Name = "StageStep", Size = Vector3.new(8, 0.5, 1.2), Position = Vector3.new(CX + (i - 1) * 16, FLOOR_Y + 0.25, CZ - 5.4), Color = Color3.fromRGB(40, 30, 40), Material = Enum.Material.Carpet, Parent = parent })
 	end
@@ -151,6 +162,17 @@ local function interior(parent: Instance)
 	-- The big screen on the back wall
 	local screen = part({ Name = "StudioScreen", Size = Vector3.new(24, 13, 0.4), Position = Vector3.new(CX, stageY + 9.5, CZ - HALF_L + 1.2), Color = Color3.fromRGB(10, 10, 14), Parent = parent })
 	part({ Name = "ScreenFrame", Size = Vector3.new(25, 14, 0.3), Position = screen.Position - Vector3.new(0, 0, 0.2), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
+	-- Glowing neon rim round the screen
+	for _, edge in { { 0, 7.25, 25.6, 0.4 }, { 0, -7.25, 25.6, 0.4 }, { 12.75, 0, 0.4, 14.9 }, { -12.75, 0, 0.4, 14.9 } } do
+		local rim = part({ Name = "ScreenRim", Size = Vector3.new(edge[3], edge[4], 0.3), Position = screen.Position + Vector3.new(edge[1], edge[2], 0.05), Color = Color3.fromRGB(255, 92, 200), Material = Enum.Material.Neon, CanCollide = false, Parent = parent })
+		table.insert(ledParts, rim)
+	end
+	-- Coloured wash lights from the back corners
+	for _, w in { { -18, Color3.fromRGB(255, 70, 170) }, { 18, Color3.fromRGB(60, 150, 255) } } do
+		local can = part({ Name = "WashLight", Size = Vector3.new(1.4, 1.4, 1.8), CFrame = CFrame.lookAt(Vector3.new(CX + w[1], WALL_H - 1.5, CZ - HALF_L + 3), Vector3.new(CX, stageY, CZ - 14)), Color = Color3.fromRGB(25, 25, 25), Material = Enum.Material.Metal, Parent = parent })
+		local light = Kit.light(can, "SpotLight", { Range = 40, Brightness = 3, Angle = 55, Face = Enum.NormalId.Front, Color = w[2], Shadows = false }) :: SpotLight
+		table.insert(washLights, light)
+	end
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Back
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -263,6 +285,27 @@ local function interior(parent: Instance)
 	end
 end
 
+-- Slowly cycle the LED colours and wash lights: a gentle chase, not a strobe.
+local function startShow()
+	local t = 0
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.1 then
+			return
+		end
+		t += acc
+		acc = 0
+		local n = #ledParts
+		for i, led in ledParts do
+			led.Color = Color3.fromHSV(((i / n) + t * 0.08) % 1, 0.75, 1)
+		end
+		for i, light in washLights do
+			light.Color = Color3.fromHSV((t * 0.05 + i * 0.5) % 1, 0.7, 1)
+		end
+	end)
+end
+
 function Studio.build(parent: Instance)
 	local barn = Instance.new("Model")
 	barn.Name = "StudioBarn"
@@ -286,6 +329,7 @@ function Studio.build(parent: Instance)
 	gambrel(barn)
 	slidingDoors(barn)
 	interior(barn)
+	startShow()
 	Places.add("barn_yard", CFrame.new(CX, 0.3, CZ + HALF_L + 14), Vector3.new(44, 1, 16), false)
 	return barn
 end

@@ -333,6 +333,10 @@ local function runTask(def, index: number, total: number)
 	current = { def = def, ctx = ctx, inst = inst, phase = "briefing" }
 	table.clear(pipFlags)
 
+	-- Wipe the screen, then move everyone while it's covered.
+	broadcast("Transition", { kind = "task", index = index, total = total, title = def.title, mechanic = def.kind, seconds = 2.2 })
+	task.wait(0.6)
+
 	-- Positions: contestants at their marks (frozen while reading), Taskman and Pip nearby.
 	for _, p in contestants do
 		Kit.teleport(p, ctx.spawns[p])
@@ -422,6 +426,8 @@ local function runTask(def, index: number, total: number)
 	current = nil
 
 	-- Studio
+	broadcast("Transition", { kind = "studio", title = "BACK TO THE STUDIO", subtitle = def.title, seconds = 1.8 })
+	task.wait(0.7)
 	toStudio()
 	refreshSeats()
 	Studio.setScreen(def.title, judged and "Let's see what you made." or "Let's see how you did.")
@@ -722,6 +728,13 @@ local function runEpisode()
 		local c = dealt[p]
 		table.insert(castList, { userId = p.UserId, player = p.DisplayName, name = c.name, blurb = c.blurb, ownOutfit = p:GetAttribute("KeepOutfit") == true })
 	end
+	broadcast("Transition", {
+		kind = "episode",
+		title = "TASKGAMES",
+		subtitle = cast.taskman and ("Tonight's Taskman: " .. Kit.nameOf(cast.taskman)) or "Tonight's Taskman: THE TASKMAN",
+		seconds = 3.2,
+	})
+	task.wait(0.8)
 	broadcast("Cast", { cast = castList })
 	refreshSeats()
 	broadcast("Episode", castInfo() or {})
@@ -800,6 +813,9 @@ local function runEpisode()
 		end
 	end
 	local line = #names > 0 and Quips.format(Quips.ChampionLines, table.concat(names, " & ")) or Quips.pick(Quips.NobodyLines)
+	if #names > 0 then
+		broadcast("Transition", { kind = "champion", title = table.concat(names, " & "), seconds = 4 })
+	end
 	hostSays(line, cast.taskman and Kit.nameOf(cast.taskman) .. " (Taskman)" or nil)
 	Studio.setScreen("CHAMPION", #names > 0 and table.concat(names, " & ") or "Nobody")
 	local rows = {}

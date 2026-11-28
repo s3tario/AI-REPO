@@ -912,6 +912,9 @@ function methods.FillCylinder(_, cf, height, radius, material)
 	assert(isCF(cf) and type(height) == "number" and type(radius) == "number", "FillCylinder(CFrame, number, number, Material)")
 end
 function methods.Clear() end
+function methods.SetMaterialColor(_, material, color)
+	assert(type(material) == "table" and MOCK.typeof(color) == "Color3", "SetMaterialColor(Material, Color3)")
+end
 function methods.ViewportPointToRay(_, x, y)
 	return { Origin = Vector3.new(0, 10, 0), Direction = Vector3.new(0, -1, 0) }
 end

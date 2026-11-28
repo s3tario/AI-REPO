@@ -12,7 +12,7 @@ local part = Kit.part
 
 local Grounds = {}
 
-local BRICK = Color3.fromRGB(150, 72, 55)
+local BRICK = Color3.fromRGB(184, 66, 48)
 local MULCH = Color3.fromRGB(70, 48, 35)
 local WHITE = Color3.fromRGB(245, 244, 238)
 
@@ -342,8 +342,23 @@ local function backField(parent: Instance)
 		end
 	end
 	-- Mown field: a slightly lighter grass mat so it reads as "the arena"
-	part({ Name = "MownField", Size = Vector3.new(x1 - x0 - 4, 0.1, z1 - z0 - 4), Position = Vector3.new((x0 + x1) / 2, 0.05, (z0 + z1) / 2), Color = Color3.fromRGB(105, 160, 75), Material = Enum.Material.Grass, Parent = parent })
+	part({ Name = "MownField", Size = Vector3.new(x1 - x0 - 4, 0.1, z1 - z0 - 4), Position = Vector3.new((x0 + x1) / 2, 0.05, (z0 + z1) / 2), Color = Color3.fromRGB(100, 190, 66), Material = Enum.Material.Grass, Parent = parent })
 	Places.add("back_field", CFrame.new(0, 0.1, -262), Vector3.new(290, 1, 108), false)
+end
+
+-- Soft glowing motes drifting over a place (pollen by day, fireflies at dusk).
+local function motes(parent: Instance, center: Vector3, size: Vector3, color: Color3)
+	local p = part({ Name = "Motes", Size = size, Position = center, Transparency = 1, CanCollide = false, CanTouch = false, CanQuery = false, Parent = parent })
+	local e = Instance.new("ParticleEmitter")
+	e.Color = ColorSequence.new(color)
+	e.LightEmission = 1
+	e.Size = NumberSequence.new(0.18)
+	e.Transparency = NumberSequence.new(0.2, 1)
+	e.Lifetime = NumberRange.new(4, 7)
+	e.Rate = 6
+	e.Speed = NumberRange.new(0.5, 1.5)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Parent = p
 end
 
 function Grounds.build(parent: Instance)
@@ -362,6 +377,9 @@ function Grounds.build(parent: Instance)
 	orchard(folder, rng)
 	backYard(folder, rng)
 	backField(folder)
+	motes(folder, Vector3.new(-30, 4, 50), Vector3.new(90, 6, 40), Color3.fromRGB(255, 240, 170))
+	motes(folder, Vector3.new(0, 4, -70), Vector3.new(90, 6, 60), Color3.fromRGB(255, 230, 140))
+	motes(folder, Vector3.new(60, 2.5, -72), Vector3.new(40, 3, 40), Color3.fromRGB(170, 255, 200))
 	return folder
 end
 

@@ -4,16 +4,19 @@ local TweenService = game:GetService("TweenService")
 
 local Theme = {}
 
-Theme.Navy = Color3.fromRGB(24, 32, 52)
-Theme.Panel = Color3.fromRGB(28, 30, 40)
-Theme.PanelLight = Color3.fromRGB(44, 48, 62)
-Theme.Gold = Color3.fromRGB(230, 185, 70)
-Theme.Red = Color3.fromRGB(178, 40, 48)
-Theme.Cream = Color3.fromRGB(248, 240, 218)
-Theme.Ink = Color3.fromRGB(52, 38, 28)
+Theme.Navy = Color3.fromRGB(36, 26, 92)
+Theme.Panel = Color3.fromRGB(24, 18, 52)
+Theme.PanelLight = Color3.fromRGB(58, 42, 118)
+Theme.Gold = Color3.fromRGB(255, 204, 51)
+Theme.Red = Color3.fromRGB(255, 64, 110)
+Theme.Cream = Color3.fromRGB(255, 246, 222)
+Theme.Ink = Color3.fromRGB(52, 30, 40)
 Theme.White = Color3.new(1, 1, 1)
-Theme.Muted = Color3.fromRGB(190, 192, 205)
-Theme.Green = Color3.fromRGB(70, 170, 95)
+Theme.Muted = Color3.fromRGB(200, 196, 235)
+Theme.Green = Color3.fromRGB(32, 205, 120)
+Theme.Pink = Color3.fromRGB(255, 92, 200)
+Theme.Blue = Color3.fromRGB(40, 160, 255)
+Theme.Purple = Color3.fromRGB(150, 80, 255)
 
 Theme.Title = Enum.Font.FredokaOne
 Theme.Body = Enum.Font.GothamMedium
@@ -79,7 +82,11 @@ function Theme.button(props: { [string]: any }): TextButton
 	for k, v in props do
 		defaults[k] = v
 	end
-	local b = make("TextButton", defaults, { Theme.corner(10) })
+	-- glossy top-to-bottom shine over whatever colour the button has
+	local b = make("TextButton", defaults, {
+		Theme.corner(10),
+		make("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 210)), Rotation = 90 }),
+	})
 	return b
 end
 
@@ -109,7 +116,18 @@ function Theme.panel(parent: Instance, name: string, size: UDim2, title: string)
 		BackgroundTransparency = 0.04,
 		Visible = false,
 		Parent = parent,
-	}, { Theme.corner(16), Theme.stroke(Theme.Gold, 2), Theme.pad(14) })
+	}, {
+		Theme.corner(16),
+		Theme.pad(14),
+		make("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 140, 200)), Rotation = 90 }),
+		make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1) }, {
+			make("UIGradient", { Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Theme.Gold),
+				ColorSequenceKeypoint.new(0.5, Theme.Pink),
+				ColorSequenceKeypoint.new(1, Theme.Blue),
+			}), Rotation = 45 }),
+		}),
+	})
 	make("UISizeConstraint", { MaxSize = Vector2.new(size.X.Offset > 0 and size.X.Offset or 900, size.Y.Offset > 0 and size.Y.Offset or 700), Parent = panel })
 	local heading = Theme.label({ Size = UDim2.new(1, 0, 0, 32), Font = Theme.Title, TextSize = 26, TextColor3 = Theme.Gold, Text = title, Parent = panel })
 	local content = make("Frame", { Name = "Content", Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 1, -40), BackgroundTransparency = 1, Parent = panel })

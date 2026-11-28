@@ -17,10 +17,10 @@ Building.Colors = {
 	Trim = Color3.fromRGB(246, 245, 240),
 	Shutter = Color3.fromRGB(34, 38, 40),
 	Shake = Color3.fromRGB(139, 131, 120),
-	Roof = Color3.fromRGB(92, 88, 86),
-	Brick = Color3.fromRGB(150, 70, 52),
+	Roof = Color3.fromRGB(84, 80, 92),
+	Brick = Color3.fromRGB(184, 62, 44),
 	Plaster = Color3.fromRGB(240, 236, 226),
-	Glass = Color3.fromRGB(150, 175, 185),
+	Glass = Color3.fromRGB(140, 190, 220),
 	DoorWood = Color3.fromRGB(110, 62, 34),
 }
 

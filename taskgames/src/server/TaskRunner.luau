@@ -85,6 +85,15 @@ local function cardProp(parent: Instance, cf: CFrame): (Model, BasePart)
 	glow.Brightness = 0.6
 	glow.Color = Color3.fromRGB(255, 230, 170)
 	glow.Parent = star
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Color = ColorSequence.new(Color3.fromRGB(255, 220, 90), Color3.fromRGB(255, 120, 200))
+	sparkle.LightEmission = 1
+	sparkle.Size = NumberSequence.new(0.25, 0)
+	sparkle.Lifetime = NumberRange.new(1, 1.6)
+	sparkle.Rate = 8
+	sparkle.Speed = NumberRange.new(1, 2.5)
+	sparkle.SpreadAngle = Vector2.new(40, 40)
+	sparkle.Parent = star
 	return model, card
 end
 

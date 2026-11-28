@@ -12,6 +12,7 @@ local Inputs = require(script.UI.Inputs)
 local Studio = require(script.UI.Studio)
 local Lobby = require(script.UI.Lobby)
 local Controls = require(script.UI.Controls)
+local Transitions = require(script.UI.Transitions)
 
 local player = Players.LocalPlayer
 
@@ -29,6 +30,14 @@ Inputs.init(gui)
 Studio.init(gui)
 Lobby.init(gui)
 Controls.init(gui)
+-- Transitions sit above everything, edge to edge
+Transitions.init(Theme.make("ScreenGui", {
+	Name = "TaskgamesTransitions",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	DisplayOrder = 10,
+	Parent = player:WaitForChild("PlayerGui"),
+}))
 
 local episode: { [string]: any } = {}
 
@@ -97,7 +106,12 @@ function handlers.Countdown(d)
 	end
 end
 
+function handlers.Transition(d)
+	Transitions.play(d)
+end
+
 function handlers.TimeUp()
+	Transitions.play({ kind = "timeup", seconds = 0.6 })
 	Hud.splash("TIME!", 1.6, 90)
 	Hud.hint("")
 	Studio.setTaskRunning(false)

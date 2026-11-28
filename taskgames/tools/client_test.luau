@@ -77,6 +77,17 @@ send("TaskTop", { id = "race_house_tour", title = "Open House", rows = { { place
 send("Record", { text = "Alice set a new house record: 30.0 s!" })
 send("Episode", episode)
 send("HostSays", { speaker = "The Taskman", text = "Welcome to my house." })
+for _, t in {
+	{ kind = "episode", title = "TASKGAMES", subtitle = "Tonight's Taskman: Cara", seconds = 3.2 },
+	{ kind = "task", index = 2, total = 5, title = "Duck Census", mechanic = "Collect", seconds = 2.2 },
+	{ kind = "task", index = 3, total = 5, title = "Mystery", mechanic = "Unknown", seconds = 2.2 },
+	{ kind = "studio", title = "BACK TO THE STUDIO", subtitle = "Duck Census", seconds = 1.8 },
+	{ kind = "timeup", seconds = 0.6 },
+	{ kind = "champion", title = "Angela Black", seconds = 4 },
+	{ kind = "nonsense" },
+} do
+	send("Transition", t)
+end
 send("Toast", { text = "Hello" })
 send("TaskCard", { title = "Duck Census", front = "Collect ducks.", back = "Check the eyebrows.", place = "back_lawn", duration = 90, auto = true })
 send("ClueFound", { text = "You can carry three.", where = "in the wheelbarrow" })

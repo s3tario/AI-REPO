@@ -16,13 +16,13 @@ World.Studio = Studio
 
 local function atmosphere()
 	-- Technology = Future is set in default.project.json (it can't be set from a script).
-	Lighting.ClockTime = 15.2
+	Lighting.ClockTime = 16.3 -- warm late-afternoon light
 	Lighting.GeographicLatitude = 41.7
-	Lighting.Brightness = 3
+	Lighting.Brightness = 3.4
 	Lighting.EnvironmentDiffuseScale = 1
 	Lighting.EnvironmentSpecularScale = 1
-	Lighting.OutdoorAmbient = Color3.fromRGB(120, 120, 128)
-	Lighting.Ambient = Color3.fromRGB(70, 70, 78)
+	Lighting.OutdoorAmbient = Color3.fromRGB(140, 128, 150)
+	Lighting.Ambient = Color3.fromRGB(80, 70, 90)
 	Lighting.GlobalShadows = true
 
 	local function ensure(className: string, name: string, parent: Instance): any
@@ -37,29 +37,32 @@ local function atmosphere()
 	end
 
 	local atmo = ensure("Atmosphere", "Atmosphere", Lighting)
-	atmo.Density = 0.28
-	atmo.Offset = 0.1
-	atmo.Color = Color3.fromRGB(199, 210, 225)
-	atmo.Decay = Color3.fromRGB(106, 112, 125)
-	atmo.Glare = 0.3
-	atmo.Haze = 1.2
+	atmo.Density = 0.24
+	atmo.Offset = 0.12
+	atmo.Color = Color3.fromRGB(210, 222, 250)
+	atmo.Decay = Color3.fromRGB(150, 110, 160) -- a pink-violet horizon
+	atmo.Glare = 0.5
+	atmo.Haze = 0.8
 
-	ensure("Sky", "Sky", Lighting)
+	local sky = ensure("Sky", "Sky", Lighting)
+	sky.SunAngularSize = 14
+	sky.MoonAngularSize = 9
+	sky.StarCount = 3000
 
 	local bloom = ensure("BloomEffect", "Bloom", Lighting)
-	bloom.Intensity = 0.5
-	bloom.Size = 24
-	bloom.Threshold = 1.4
+	bloom.Intensity = 0.8
+	bloom.Size = 28
+	bloom.Threshold = 1.2
 
 	local rays = ensure("SunRaysEffect", "SunRays", Lighting)
-	rays.Intensity = 0.05
+	rays.Intensity = 0.12
 	rays.Spread = 0.7
 
 	local cc = ensure("ColorCorrectionEffect", "Grade", Lighting)
-	cc.Saturation = 0.08
-	cc.Contrast = 0.06
-	cc.Brightness = 0.01
-	cc.TintColor = Color3.fromRGB(255, 250, 242)
+	cc.Saturation = 0.28
+	cc.Contrast = 0.12
+	cc.Brightness = 0.02
+	cc.TintColor = Color3.fromRGB(255, 244, 232)
 
 	local dof = ensure("DepthOfFieldEffect", "DepthOfField", Lighting)
 	dof.FarIntensity = 0.12
@@ -70,7 +73,15 @@ local function atmosphere()
 	local clouds = ensure("Clouds", "Clouds", workspace.Terrain)
 	clouds.Cover = 0.55
 	clouds.Density = 0.55
-	clouds.Color = Color3.fromRGB(255, 255, 255)
+	clouds.Color = Color3.fromRGB(255, 246, 240)
+
+	-- Punchier terrain colours
+	local t = workspace.Terrain
+	pcall(function()
+		t:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(86, 168, 56))
+		t:SetMaterialColor(Enum.Material.Mud, Color3.fromRGB(110, 80, 55))
+		t:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(70, 150, 50))
+	end)
 end
 
 local function lobby(parent: Instance)

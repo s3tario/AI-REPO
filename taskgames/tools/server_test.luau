@@ -453,7 +453,7 @@ local kinds = {}
 for _, m in MOCK.sentToClient do
 	kinds[m.kind] = (kinds[m.kind] or 0) + 1
 end
-for _, needed in { "TaskCard", "Countdown", "TimeUp", "Results", "EpisodeEnd", "JudgePanel", "HostSays" } do
+for _, needed in { "TaskCard", "Countdown", "TimeUp", "Results", "EpisodeEnd", "JudgePanel", "HostSays", "Transition", "Cast" } do
 	if not kinds[needed] then
 		fail("episode", "never sent " .. needed)
 	end
