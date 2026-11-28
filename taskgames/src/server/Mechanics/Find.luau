@@ -115,7 +115,7 @@ function M.new(ctx)
 					local root = Kit.getRoot(player)
 					if root and (root.Position - ctx.cardCFrame.Position).Magnitude < 9 then
 						finished[player] = ctx.elapsed()
-						ctx.toastAll(string.format("%s found everything in %.1fs!", player.DisplayName, finished[player]))
+						ctx.toastAll(string.format("%s found everything in %.1fs!", Kit.nameOf(player), finished[player]))
 						ctx.hud(player, "Done!")
 					end
 				end

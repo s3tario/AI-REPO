@@ -82,7 +82,7 @@ function M.new(ctx)
 						local hit = workspace:Raycast(eyePos, to, rayParams)
 						if hit and player.Character and hit.Instance:IsDescendantOf(player.Character) then
 							out[player] = ctx.elapsed()
-							ctx.toastAll(string.format("Pip spotted %s after %.1fs!", player.DisplayName, out[player]))
+							ctx.toastAll(string.format("Pip spotted %s after %.1fs!", Kit.nameOf(player), out[player]))
 							ctx.hud(player, "Spotted!")
 						end
 					end

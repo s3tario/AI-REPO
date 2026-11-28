@@ -135,7 +135,7 @@ function M.new(ctx)
 				if h then
 					h.WalkSpeed = 16
 				end
-				ctx.toastAll(string.format("%s delivered!", player.DisplayName))
+				ctx.toastAll(string.format("%s delivered!", Kit.nameOf(player)))
 			end
 		end
 	end)

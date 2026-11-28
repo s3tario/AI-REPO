@@ -92,7 +92,7 @@ function M.new(ctx)
 		else
 			if not best[player] or value > best[player] then
 				best[player] = value
-				ctx.toastAll(string.format("%s hit it from %.0f studs!", player.DisplayName, value))
+				ctx.toastAll(string.format("%s hit it from %.0f studs!", Kit.nameOf(player), value))
 				ctx.hud(player, string.format("Best: %.1f studs", value))
 			end
 		end

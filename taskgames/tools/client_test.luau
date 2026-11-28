@@ -64,7 +64,8 @@ local palette = { "#1E1E1E", "#F5F5F5", "#E04B4B", "#F2C93A", "#4DB35A", "#3A78D
 local episode = { contestants = { { userId = 101, name = "Alice" }, { userId = 102, name = "Bob" } }, taskman = { userId = 103, name = "Cara" }, pip = nil }
 
 send("Status", { text = "Next episode starts in", endsAt = os.clock() + 20 })
-send("Passes", { owned = { Taskman = true, Pip = false, CustomGame = true, VIP = true, MiniPip = true, HatRack = true, Showboat = false, GoldenSeat = true }, configured = {}, volunteerTaskman = true, cosmetics = { hat = "cowboy", pet = true, trail = true } })
+send("Passes", { owned = { VIP = true, Season = true, Gold = true, Star = false, CustomOutfit = true }, perks = { Taskman = true, Pip = true, CustomGame = true }, configured = {}, volunteerTaskman = true, profile = { envelopes = 5400, items = { "hat_cap", "chair_rocking" }, cosmetics = { hat = "hat_cap", trail = "none", pet = "none", chair = "chair_rocking", seat = 3, seatColor = 2, ownOutfit = true } } })
+send("Cast", { cast = { { userId = 101, player = "Alice", name = "Angela Black", blurb = "Mystery novelist.", ownOutfit = false }, { userId = 102, player = "Bob", name = "Jake Turner", blurb = "Builds decks.", ownOutfit = true } } })
 send("Leaderboards", { me = { wins = 2, taskWins = 9, points = 120, tasksPlayed = 30, episodes = 6, clues = 4, hosted = 1 }, boards = {
 	{ key = "TaskWins", title = "MOST TASK WINS", rows = { { userId = 101, name = "Alice", value = 9 }, { userId = 102, name = "Bob", value = 4 } } },
 	{ key = "GameWins", title = "MOST GAME WINS", rows = {} },

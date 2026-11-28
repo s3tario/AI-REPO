@@ -60,13 +60,13 @@ end
 local function snapshot(p: PartyData, viewer: Player)
 	local members = {}
 	for _, m in p.members do
-		table.insert(members, { userId = m.UserId, name = m.DisplayName, taskmanPass = Roles.owns(m, "Taskman"), pipPass = Roles.owns(m, "Pip") })
+		table.insert(members, { userId = m.UserId, name = m.DisplayName, taskmanPass = Roles.can(m, "Taskman"), pipPass = Roles.can(m, "Pip") })
 	end
 	return {
 		leaderId = p.leader.UserId,
 		leaderName = p.leader.DisplayName,
 		isLeader = viewer == p.leader,
-		canCustomize = Roles.owns(p.leader, "CustomGame"),
+		canCustomize = Roles.can(p.leader, "CustomGame"),
 		members = members,
 		settings = p.settings,
 		maxSize = Config.MaxPartySize,
@@ -120,7 +120,7 @@ local function sanitizeSettings(p: PartyData, raw: any): Settings
 	if type(raw) ~= "table" then
 		return s
 	end
-	local custom = Roles.owns(p.leader, "CustomGame")
+	local custom = Roles.can(p.leader, "CustomGame")
 	local function validRole(v)
 		if v == "ai" then
 			return "ai"
@@ -176,7 +176,7 @@ local function start(p: PartyData)
 			table.insert(members, m)
 		end
 	end
-	local custom = Roles.owns(p.leader, "CustomGame")
+	local custom = Roles.can(p.leader, "CustomGame")
 
 	if RunService:IsStudio() or game.PlaceId == 0 then
 		localOverride = { members = members, settings = p.settings, custom = custom }

@@ -51,7 +51,7 @@ function M.new(ctx)
 			end
 		end
 		finished[player] = ctx.elapsed()
-		ctx.toastAll(string.format("%s arranged everything in %.1fs!", player.DisplayName, finished[player]))
+		ctx.toastAll(string.format("%s arranged everything in %.1fs!", Kit.nameOf(player), finished[player]))
 		ctx.hud(player, "Done!")
 	end
 
@@ -60,7 +60,7 @@ function M.new(ctx)
 		local shelfCf = CFrame.lookAt(center, center - forward)
 		local width = count * 3.2
 		Kit.part({ Name = "Shelf", Size = Vector3.new(width + 1, 3, 2.4), CFrame = shelfCf * CFrame.new(0, 1.5, 0), Color = Color3.fromRGB(120, 85, 55), Material = Enum.Material.Wood, Parent = ctx.folder })
-		Kit.billboard(Kit.part({ Name = "ShelfSign", Size = Vector3.new(1, 1, 1), CFrame = shelfCf * CFrame.new(0, 6, 0), Transparency = 1, CanCollide = false, Parent = ctx.folder }), player.DisplayName .. "'s shelf  (left -> right)", Vector3.zero, Kit.colorFor(i).color)
+		Kit.billboard(Kit.part({ Name = "ShelfSign", Size = Vector3.new(1, 1, 1), CFrame = shelfCf * CFrame.new(0, 6, 0), Transparency = 1, CanCollide = false, Parent = ctx.folder }), Kit.nameOf(player) .. "'s shelf  (left -> right)", Vector3.zero, Kit.colorFor(i).color)
 		slots[player] = {}
 		for s = 1, count do
 			-- slot 1 is on the contestant's left when facing the shelf

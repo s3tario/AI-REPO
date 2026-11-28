@@ -153,16 +153,42 @@ function handlers.Record(d)
 	Hud.toast(d.text or "", Color3.fromRGB(255, 215, 90))
 end
 
--- VIP chat tag (works with the default TextChatService chat)
+-- Pass chat tags (default TextChatService chat). The server sets ChatTag.
 local TextChatService = game:GetService("TextChatService")
 TextChatService.OnIncomingMessage = function(message)
 	local props = Instance.new("TextChatMessageProperties")
 	local source = message.TextSource
 	local sender = source and Players:GetPlayerByUserId(source.UserId)
-	if sender and sender:GetAttribute("VIP") then
-		props.PrefixText = "<font color='#E6B946'>[VIP]</font> " .. message.PrefixText
+	local tag = sender and sender:GetAttribute("ChatTag")
+	if tag == "STAR" then
+		props.PrefixText = "<font color='#E6B946'>[\u{2B50} STAR] " .. message.PrefixText .. "</font>"
+	elseif tag == "GOLD" then
+		props.PrefixText = "<font color='#E6B946'>[GOLD] " .. message.PrefixText .. "</font>"
+	elseif tag == "VIP" then
+		props.PrefixText = "\u{1F451} " .. message.PrefixText
 	end
 	return props
+end
+
+-- "Tonight's cast" card: who everyone is playing this episode.
+local castPanel, castContent = Theme.panel(gui, "Cast", UDim2.fromOffset(520, 440), "TONIGHT'S CAST")
+local castList = Theme.make("ScrollingFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = castContent }, { Theme.list(6) })
+
+function handlers.Cast(d)
+	Theme.clear(castList, true)
+	for i, c in d.cast or {} do
+		local me = c.userId == player.UserId
+		local row = Theme.make("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = me and Color3.fromRGB(80, 64, 32) or Theme.PanelLight, LayoutOrder = me and 0 or i, Parent = castList }, { Theme.corner(8), Theme.pad(8), Theme.list(2) })
+		Theme.label({ Size = UDim2.new(1, 0, 0, 24), Font = Theme.Title, TextSize = 20, TextColor3 = me and Theme.Gold or Theme.White, TextXAlignment = Enum.TextXAlignment.Left, Text = (me and "YOU ARE " or "") .. string.upper(c.name) .. "   (" .. c.player .. ")", Parent = row })
+		Theme.label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 14, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, Text = c.blurb .. (c.ownOutfit and "  (wearing their own outfit)" or ""), Parent = row })
+		if me then
+			Hud.splash("You are " .. c.name, 3, 54)
+		end
+	end
+	Theme.pop(castPanel)
+	task.delay(9, function()
+		castPanel.Visible = false
+	end)
 end
 
 Net.GameEvent.OnClientEvent:Connect(function(kind: string, data)

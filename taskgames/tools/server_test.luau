@@ -354,23 +354,87 @@ assert(recRow and recRow.record == "30.0 s" and recRow.mine and recRow.pb == "30
 assert(tt and #tt.rows == 2 and tt.rows[1].me, "TaskTop payload wrong")
 print(string.format("Leaderboards OK: %d records listed, task-wins leader %s", #lb.records, lb.boards[1].rows[1].name))
 
--- Cosmetics (Studio owns every pass)
-local Cosmetics = MOCK.require(server.Systems.Cosmetics)
-Cosmetics.handle(players[1], "SetCosmetic", { hat = "cowboy", pet = true, trail = true })
-local ch = players[1].Character
-assert(ch:FindFirstChild("TaskgamesHat") and ch:FindFirstChild("MiniPip") and ch.HumanoidRootPart:FindFirstChild("ShowboatTrail") and ch:FindFirstChild("VipTag"), "cosmetics not applied")
-for _, hat in Cosmetics.Hats do
-	Cosmetics.handle(players[1], "SetCosmetic", { hat = hat.id })
-	assert(ch:FindFirstChild("TaskgamesHat"), "hat " .. hat.id .. " missing")
+-- Characters: 20 distinct, dealt without repeats, dressed onto the body
+local Characters = MOCK.require(server.Systems.Characters)
+assert(#Characters.List == 20, "need 20 characters")
+local seenNames = {}
+for _, c in Characters.List do
+	assert(not seenNames[c.name], "duplicate character " .. c.name)
+	seenNames[c.name] = true
 end
-Cosmetics.handle(players[1], "SetCosmetic", { hat = "none", pet = false, trail = false })
-assert(not ch:FindFirstChild("TaskgamesHat") and not ch:FindFirstChild("MiniPip") and not ch.HumanoidRootPart:FindFirstChild("ShowboatTrail"), "cosmetics not removed")
-Cosmetics.handle(players[1], "SetCosmetic", { hat = "sombrero" })
-assert(PlayerData.get(players[1]).cosmetics.hat == "none", "invalid hat accepted")
-Cosmetics.celebrate(players[2])
-assert(players[1]:GetAttribute("VIP") == true, "VIP attribute missing")
-MOCK.require(server.World.Studio).setSeat(1, "Alice", 3, true)
-print("Cosmetics OK")
+local dealt = Characters.deal(players)
+local d1, d2, d3 = dealt[players[1]], dealt[players[2]], dealt[players[3]]
+assert(d1 ~= d2 and d2 ~= d3 and d1 ~= d3, "characters dealt twice")
+local Kit = MOCK.require(server.Kit)
+assert(Kit.nameOf(players[1]) == d1.name, "nameOf should use the character name")
+for _, c in Characters.List do
+	Characters.dress(players[2], c, false)
+	assert(players[2].Character:FindFirstChild("CastLook"), "no look for " .. c.name)
+end
+print("Characters OK: e.g. Alice is " .. d1.name .. ", Bob is " .. d2.name)
+
+-- Passes, shop and seats (Studio owns every pass)
+local Roles = MOCK.require(server.Systems.Roles)
+local Cosmetics = MOCK.require(server.Systems.Cosmetics)
+local Config = MOCK.require(MOCK.services.ReplicatedStorage.Shared.Config)
+assert(#Config.PassInfo == 5, "exactly five passes")
+assert(Roles.has(players[1], "VIP") and Roles.has(players[1], "Gold") and Roles.can(players[1], "CustomGame"), "pass stacking")
+Cosmetics.grantPassPerks(players[1])
+local prof = PlayerData.get(players[1])
+assert(prof.vipGranted and prof.envelopes >= Config.VipEnvelopes, "VIP envelopes not granted")
+local before = prof.envelopes
+Cosmetics.grantPassPerks(players[1])
+assert(prof.envelopes == before, "VIP envelopes granted twice")
+assert(prof.seasons[Config.Season.id], "season not unlocked")
+for _, item in Config.ShopItems do
+	assert(Cosmetics.owns(players[1], item), "STAR should own " .. item.id)
+	Cosmetics.handle(players[1], "Equip", { kind = item.kind, id = item.id })
+	assert(prof.cosmetics[item.kind] == item.id, "could not equip " .. item.id)
+end
+local ch = players[1].Character
+assert(ch:FindFirstChild("TaskgamesHat") and ch:FindFirstChild("PetPip") and ch.HumanoidRootPart:FindFirstChild("CosmeticTrail") and ch:FindFirstChild("PassTag"), "cosmetics not applied")
+assert(players[1]:GetAttribute("ChatTag") == "STAR", "chat tag should be STAR")
+Cosmetics.handle(players[1], "SetSeat", 4)
+Cosmetics.handle(players[1], "SetSeatColor", 3)
+local look = Cosmetics.seatLook(players[1])
+assert(Cosmetics.seatPreference(players[1]) == 4 and look.color == Config.SeatColors[3].color and look.style == prof.cosmetics.chair:sub(7), "seat settings")
+Cosmetics.handle(players[1], "SetSeatColor", "gold")
+assert(Cosmetics.seatLook(players[1]).gold, "golden chair")
+local Studio = MOCK.require(server.World.Studio)
+for _, style in Studio.ChairStyles do
+	Studio.setSeat(2, "Test", 3, { style = style, color = Color3.new(1, 0, 0), gold = style == "rocking" })
+end
+-- Buying with Envelopes (a player without STAR, simulated by clearing Studio ownership)
+local realOwns = Roles.owns
+local bob = PlayerData.get(players[2])
+bob.envelopes = 1000
+local cap = Cosmetics.ItemsById["hat_cap"]
+rawset(Roles, "owns", function()
+	return false
+end)
+assert(not Cosmetics.owns(players[2], cap), "Bob shouldn't own the cap yet")
+Cosmetics.handle(players[2], "BuyItem", "hat_cap")
+assert(bob.items.hat_cap and bob.envelopes == 1000 - cap.price, "buying failed")
+Cosmetics.handle(players[2], "BuyItem", "chair_recliner")
+assert(not bob.items.chair_recliner, "bought without enough Envelopes")
+Cosmetics.handle(players[2], "BuyItem", "hat_propeller")
+assert(not bob.items.hat_propeller, "season items can't be bought")
+Cosmetics.handle(players[2], "SetSeat", 2)
+assert(Cosmetics.seatPreference(players[2]) == nil, "seat choice needs VIP")
+Roles.owns = realOwns
+print(string.format("Shop OK: Bob bought a cap, %d Envelopes left", bob.envelopes))
+
+-- Verdict lines with winners (the simulated episode rarely has any)
+do
+	local RM = MOCK.require(server.RoundManager)
+	local rows = RM._test.rank({ players[2], players[3] }, { [players[2]] = 10, [players[3]] = 4 }, true)
+	assert(rows[1].player == players[2] and rows[1].points == 5 and rows[2].points == 4, "rank wrong")
+	local line = RM._test.verdictLine(rows)
+	assert(string.find(line, Kit.nameOf(players[2]), 1, true), "verdict should name the winner: " .. line)
+	local solo = RM._test.verdictLine(RM._test.rank({ players[2] }, { [players[2]] = 3 }, true))
+	assert(string.find(solo, Kit.nameOf(players[2]), 1, true), "solo verdict")
+	print("Verdicts OK: " .. line)
+end
 
 -- A whole episode on the virtual clock: Alice volunteered as Taskman, so Bob
 -- and Cara compete and Alice's judging panel times out (AI suggestions kept).

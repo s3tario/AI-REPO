@@ -1,10 +1,11 @@
 -- Gamepasses and the Taskman / Pip roles.
 --
--- * Owning the Taskman pass lets a player volunteer to host and judge.
--- * Owning the Pip pass lets a player volunteer to be the assistant.
--- * Owning the Custom Game pass lets a party leader choose who plays each
---   role (anyone in the party, or the AI) and which tasks are played.
--- Without a human in a role, the AI Taskman / AI Pip take over.
+-- Five passes (Config.PassInfo): VIP, Season, Gold, Star, CustomOutfit.
+-- They stack: Star includes Gold, Gold includes VIP, and Star also includes
+-- Season and CustomOutfit. Roles.has() applies that; Roles.owns() is the raw
+-- "bought this exact pass" check.
+-- Volunteering as Taskman/Pip and leading Custom Games are gated by
+-- Config.Perks ("free" or a pass). Without a human in a role, the AI steps in.
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -50,21 +51,53 @@ function Roles.owns(player: Player, name: string): boolean
 	return cache[name]
 end
 
--- Set by init.server so the client also gets the player's saved cosmetic choices.
-Roles.getCosmetics = nil :: ((Player) -> { [string]: any }?)?
+local INCLUDED_BY = {
+	VIP = { "VIP", "Gold", "Star" },
+	Gold = { "Gold", "Star" },
+	Star = { "Star" },
+	Season = { "Season", "Star" },
+	CustomOutfit = { "CustomOutfit", "Star" },
+}
+
+-- Does the player have this pass's benefits (directly or through a bigger pass)?
+function Roles.has(player: Player, pass: string): boolean
+	for _, name in INCLUDED_BY[pass] or { pass } do
+		if Roles.owns(player, name) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Config.Perks check: "free" perks are open to everyone.
+function Roles.can(player: Player, perk: string): boolean
+	local need = Config.Perks[perk]
+	if need == nil or need == "free" then
+		return true
+	end
+	return Roles.has(player, need)
+end
+
+-- Set by init.server: extra profile data for the client (envelopes, items, cosmetics).
+Roles.getProfileView = nil :: ((Player) -> { [string]: any }?)?
 
 function Roles.sendState(player: Player)
-	local owned, configured = {}, {}
+	local has, configured = {}, {}
 	for name, id in Config.GamePasses do
-		owned[name] = Roles.owns(player, name)
+		has[name] = Roles.has(player, name)
 		configured[name] = id ~= 0
 	end
+	local perks = {}
+	for perk in Config.Perks do
+		perks[perk] = Roles.can(player, perk)
+	end
 	Net.GameEvent:FireClient(player, "Passes", {
-		owned = owned,
+		owned = has,
 		configured = configured,
+		perks = perks,
 		volunteerTaskman = player:GetAttribute("VolunteerTaskman") == true,
 		volunteerPip = player:GetAttribute("VolunteerPip") == true,
-		cosmetics = Roles.getCosmetics and Roles.getCosmetics(player) or nil,
+		profile = Roles.getProfileView and Roles.getProfileView(player) or nil,
 	})
 end
 
@@ -82,8 +115,8 @@ function Roles.handle(player: Player, kind: string, payload: any): boolean
 		local role = payload.role
 		local on = payload.on == true
 		if role == "Taskman" or role == "Pip" then
-			if on and not Roles.owns(player, role) then
-				Net.GameEvent:FireClient(player, "Toast", { text = "You need the " .. role .. " pass to volunteer for that role." })
+			if on and not Roles.can(player, role) then
+				Net.GameEvent:FireClient(player, "Toast", { text = "You need the " .. tostring(Config.Perks[role]) .. " pass to volunteer for that role." })
 				on = false
 			end
 			player:SetAttribute("Volunteer" .. role, on)
@@ -112,7 +145,7 @@ function Roles.pick(candidates: { Player }, forced: { [string]: any }?): { Taskm
 		else
 			local pool = {}
 			for _, p in candidates do
-				if p:GetAttribute("Volunteer" .. role) and Roles.owns(p, role) and p ~= result.Taskman then
+				if p:GetAttribute("Volunteer" .. role) and Roles.can(p, role) and p ~= result.Taskman then
 					table.insert(pool, p)
 				end
 			end

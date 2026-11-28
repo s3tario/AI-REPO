@@ -26,10 +26,11 @@ local Filter = require(script.Parent.Systems.Filter)
 local Studio = require(script.Parent.World.Studio)
 local Leaderboards = require(script.Parent.Systems.Leaderboards)
 local Cosmetics = require(script.Parent.Systems.Cosmetics)
+local Characters = require(script.Parent.Systems.Characters)
 
 local RoundManager = {}
 
-type Cast = { contestants: { Player }, taskman: Player?, pip: Player?, audience: { Player } }
+type Cast = { contestants: { Player }, taskman: Player?, pip: Player?, audience: { Player }, seats: { [Player]: number } }
 
 local current = nil -- { def, ctx, inst, phase, cast }
 local cast: Cast? = nil
@@ -61,12 +62,12 @@ local function castInfo()
 	end
 	local list = {}
 	for _, p in cast.contestants do
-		table.insert(list, { userId = p.UserId, name = p.DisplayName })
+		table.insert(list, { userId = p.UserId, name = Kit.nameOf(p) })
 	end
 	return {
 		contestants = list,
-		taskman = cast.taskman and { userId = cast.taskman.UserId, name = cast.taskman.DisplayName } or nil,
-		pip = cast.pip and { userId = cast.pip.UserId, name = cast.pip.DisplayName } or nil,
+		taskman = cast.taskman and { userId = cast.taskman.UserId, name = Kit.nameOf(cast.taskman) } or nil,
+		pip = cast.pip and { userId = cast.pip.UserId, name = Kit.nameOf(cast.pip) } or nil,
 		private = Party.isPrivateServer(),
 	}
 end
@@ -93,7 +94,7 @@ local function studioSpot(p: Player): CFrame
 		elseif p == cast.pip then
 			return Places.get("seat_pip").cframe
 		end
-		local i = table.find(cast.contestants, p)
+		local i = cast.seats[p]
 		if i and Places.has("seat_" .. i) then
 			return Places.get("seat_" .. i).cframe
 		end
@@ -113,9 +114,9 @@ local function refreshSeats()
 	if not cast then
 		return
 	end
-	for i, p in cast.contestants do
+	for p, i in cast.seats do
 		if p.Parent then
-			Studio.setSeat(i, p.DisplayName, PlayerData.getPoints(p), Roles.owns(p, "GoldenSeat"))
+			Studio.setSeat(i, Kit.nameOf(p), PlayerData.getPoints(p), Cosmetics.seatLook(p))
 		end
 	end
 	Studio.showNPC("Taskman", cast.taskman == nil)
@@ -272,12 +273,12 @@ local function verdictLine(rows): string
 		return Quips.pick(Quips.NobodyLines)
 	end
 	if #rows == 1 then
-		return Quips.format(Quips.SoloLines, rows[1].player.DisplayName)
+		return Quips.format(Quips.SoloLines, Kit.nameOf(rows[1].player))
 	end
-	local line = Quips.format(Quips.WinnerLines, finished[1].player.DisplayName)
+	local line = Quips.format(Quips.WinnerLines, Kit.nameOf(finished[1].player))
 	local last = rows[#rows]
 	if last.player ~= finished[1].player and last.points < finished[1].points then
-		line ..= " " .. Quips.format(Quips.LoserLines, last.player.DisplayName)
+		line ..= " " .. Quips.format(Quips.LoserLines, Kit.nameOf(last.player))
 	end
 	return line
 end
@@ -439,8 +440,8 @@ local function runTask(def, index: number, total: number)
 		for _, p in order do
 			if p.Parent then
 				local entry = entries[p]
-				Studio.setScreen(def.title, p.DisplayName .. "'s entry")
-				broadcast("Present", { title = def.title, name = p.DisplayName, entry = entry or { kind = "none" } })
+				Studio.setScreen(def.title, Kit.nameOf(p) .. "'s entry")
+				broadcast("Present", { title = def.title, name = Kit.nameOf(p), entry = entry or { kind = "none" } })
 				task.wait(entry and 5 or 2)
 			end
 		end
@@ -465,7 +466,7 @@ local function runTask(def, index: number, total: number)
 		for _, r in rows do
 			table.insert(panelRows, {
 				userId = r.player.UserId,
-				name = r.player.DisplayName,
+				name = Kit.nameOf(r.player),
 				valueText = judged and (comments[r.player] and ("AI suggests: " .. comments[r.player]) or "No entry") or (r.value ~= nil and TaskRunner.format(def, r.value) or "Did not finish"),
 				entry = judged and entries[r.player] or nil,
 				suggested = r.points,
@@ -526,6 +527,12 @@ local function runTask(def, index: number, total: number)
 		if wonTask then
 			Cosmetics.celebrate(r.player)
 		end
+		local rewards = Config.EnvelopeRewards
+		local earned = r.points * rewards.perPoint + ((wonTask and counts) and rewards.taskWin or 0) + (found[r.player] and rewards.clueFound or 0)
+		if earned > 0 then
+			PlayerData.addEnvelopes(r.player, earned)
+			Net.GameEvent:FireClient(r.player, "Toast", { text = string.format("+%d Envelopes", earned) })
+		end
 		-- Records and personal bests (measured tasks only, raw value before clue effects)
 		local tag = nil
 		local raw = rawScores[r.player]
@@ -533,7 +540,7 @@ local function runTask(def, index: number, total: number)
 			local res = Leaderboards.submit(def, r.player, raw, #rows)
 			if res.record then
 				tag = "NEW HOUSE RECORD!"
-				table.insert(recordLines, string.format("%s set a new house record: %s!", r.player.DisplayName, TaskRunner.format(def, raw)))
+				table.insert(recordLines, string.format("%s set a new house record: %s!", Kit.nameOf(r.player), TaskRunner.format(def, raw)))
 			elseif res.pb then
 				tag = "Personal best!"
 			end
@@ -554,7 +561,7 @@ local function runTask(def, index: number, total: number)
 			valueText = tag .. "  " .. valueText
 		end
 		table.insert(out, {
-			name = r.player.DisplayName,
+			name = Kit.nameOf(r.player),
 			userId = r.player.UserId,
 			place = r.place,
 			valueText = valueText,
@@ -571,7 +578,7 @@ local function runTask(def, index: number, total: number)
 
 	refreshSeats()
 	Studio.setScreen(def.title, verdict)
-	hostSays(verdict, cast.taskman and cast.taskman.DisplayName .. " (Taskman)" or nil)
+	hostSays(verdict, cast.taskman and Kit.nameOf(cast.taskman) .. " (Taskman)" or nil)
 	broadcast("Results", { title = def.title, verdict = verdict, rows = out, seconds = Config.ResultsSeconds, hidden = def.hidden and def.hidden.text or nil, back = def.back })
 	for _, line in recordLines do
 		broadcast("Record", { text = line })
@@ -626,7 +633,7 @@ local function castEpisode(override): Cast
 	end
 	-- Too many contestants: whoever sat out most recently gets priority.
 	table.sort(contestants, function(a, b)
-		local va, vb = Roles.owns(a, "VIP"), Roles.owns(b, "VIP")
+		local va, vb = Roles.has(a, "VIP"), Roles.has(b, "VIP")
 		if va ~= vb then
 			return va
 		end
@@ -647,7 +654,27 @@ local function castEpisode(override): Cast
 			table.insert(audience, p)
 		end
 	end
-	return { contestants = contestants, taskman = roles.Taskman, pip = roles.Pip, audience = audience }
+	-- Studio seats: VIPs get the seat they chose (if nobody beat them to it), everyone else fills in.
+	local seats, taken = {}, {}
+	for _, p in contestants do
+		local want = Cosmetics.seatPreference(p)
+		if want and not taken[want] then
+			seats[p] = want
+			taken[want] = true
+		end
+	end
+	for _, p in contestants do
+		if not seats[p] then
+			for i = 1, 6 do
+				if not taken[i] then
+					seats[p] = i
+					taken[i] = true
+					break
+				end
+			end
+		end
+	end
+	return { contestants = contestants, taskman = roles.Taskman, pip = roles.Pip, audience = audience, seats = seats }
 end
 
 local function waitForPlayers()
@@ -687,6 +714,15 @@ local function runEpisode()
 	for _, p in Players:GetPlayers() do
 		PlayerData.resetPoints(p)
 	end
+	-- Deal each contestant a random character for this episode
+	local dealt = Characters.deal(cast.contestants)
+	local castList = {}
+	for _, p in cast.contestants do
+		Cosmetics.apply(p)
+		local c = dealt[p]
+		table.insert(castList, { userId = p.UserId, player = p.DisplayName, name = c.name, blurb = c.blurb, ownOutfit = p:GetAttribute("KeepOutfit") == true })
+	end
+	broadcast("Cast", { cast = castList })
 	refreshSeats()
 	broadcast("Episode", castInfo() or {})
 
@@ -694,12 +730,12 @@ local function runEpisode()
 	Studio.setScreen("TASKGAMES", "Tonight's contestants: " .. table.concat((function()
 		local names = {}
 		for _, p in cast.contestants do
-			table.insert(names, p.DisplayName)
+			table.insert(names, Kit.nameOf(p))
 		end
 		return names
 	end)(), ", "))
 	if cast.taskman then
-		hostSays(cast.taskman.DisplayName .. " is tonight's Taskman. May the odds be ever in their favour.", "Pip")
+		hostSays(Kit.nameOf(cast.taskman) .. " is tonight's Taskman. May the odds be ever in their favour.", "Pip")
 	else
 		hostSays(Quips.pick(Quips.Greetings))
 	end
@@ -747,6 +783,7 @@ local function runEpisode()
 	if counts then
 		for _, row in standings do
 			PlayerData.bump(row.player, "episodes", 1)
+			PlayerData.addEnvelopes(row.player, Config.EnvelopeRewards.episodePlayed + (row.points == best and best > 0 and Config.EnvelopeRewards.episodeWin or 0))
 		end
 		if cast.taskman and cast.taskman.Parent then
 			PlayerData.bump(cast.taskman, "hosted", 1)
@@ -759,19 +796,24 @@ local function runEpisode()
 				PlayerData.addWin(row.player)
 			end
 			crown(row.player)
-			table.insert(names, row.player.DisplayName)
+			table.insert(names, Kit.nameOf(row.player))
 		end
 	end
 	local line = #names > 0 and Quips.format(Quips.ChampionLines, table.concat(names, " & ")) or Quips.pick(Quips.NobodyLines)
-	hostSays(line, cast.taskman and cast.taskman.DisplayName .. " (Taskman)" or nil)
+	hostSays(line, cast.taskman and Kit.nameOf(cast.taskman) .. " (Taskman)" or nil)
 	Studio.setScreen("CHAMPION", #names > 0 and table.concat(names, " & ") or "Nobody")
 	local rows = {}
 	for i, row in standings do
-		table.insert(rows, { name = row.player.DisplayName, points = row.points, place = i })
+		table.insert(rows, { name = Kit.nameOf(row.player), points = row.points, place = i })
 	end
 	broadcast("EpisodeEnd", { line = line, champions = names, rows = rows, seconds = Config.EpisodeEndSeconds })
 	status("Episode over!", Config.EpisodeEndSeconds)
 	task.wait(Config.EpisodeEndSeconds)
+	for _, p in cast.contestants do
+		if p.Parent then
+			Characters.release(p)
+		end
+	end
 	cast = nil
 	broadcast("Episode", {})
 	refreshSeats()
@@ -813,14 +855,14 @@ local function onRequest(player: Player, kind: any, payload: any)
 			Net.GameEvent:FireClient(player, "Toast", { text = "Noted. The Taskman will see that." })
 			if cast.taskman and cast.taskman.Parent then
 				local target = Players:GetPlayerByUserId(payload.userId)
-				Net.GameEvent:FireClient(cast.taskman, "Toast", { text = string.format("Pip flagged %s: %s", target and target.DisplayName or "someone", note) })
+				Net.GameEvent:FireClient(cast.taskman, "Toast", { text = string.format("Pip flagged %s: %s", target and Kit.nameOf(target) or "someone", note) })
 			end
 		end
 	elseif kind == "TaskmanShout" then
 		if cast and cast.taskman == player and type(payload) == "string" then
 			local text = Filter.broadcast(player, string.sub(payload, 1, 120))
 			if text ~= "" then
-				hostSays(text, player.DisplayName .. " (Taskman)")
+				hostSays(text, Kit.nameOf(player) .. " (Taskman)")
 			end
 		end
 	elseif kind == "Catalog" then
@@ -837,14 +879,19 @@ end
 
 -- Exposed for the offline test harness (tools/server_test.luau).
 RoundManager._test = {
+	refreshSeats = function()
+		return refreshSeats()
+	end,
 	runEpisode = function()
 		return runEpisode()
 	end,
 	chooseTasks = chooseTasks,
 	rank = rank,
+	verdictLine = verdictLine,
 }
 
 function RoundManager.start()
+	Cosmetics.onSeatsChanged = refreshSeats
 	Party.setCatalog((function()
 		local ids = {}
 		for _, def in TaskList.all do
@@ -904,6 +951,9 @@ function RoundManager.start()
 				end
 				cast = nil
 				judging = nil
+				for _, p in Players:GetPlayers() do
+					Characters.release(p)
+				end
 				toLobby(Players:GetPlayers())
 				task.wait(3)
 			end

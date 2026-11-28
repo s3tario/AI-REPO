@@ -129,7 +129,7 @@ function M.new(ctx)
 				local home = p.finish == "last" or (root.Position - ctx.cardCFrame.Position).Magnitude < 8
 				if home then
 					finished[player] = ctx.elapsed()
-					ctx.toastAll(string.format("%s finished in %.1fs!", player.DisplayName, finished[player]))
+					ctx.toastAll(string.format("%s finished in %.1fs!", Kit.nameOf(player), finished[player]))
 				end
 			end
 		end

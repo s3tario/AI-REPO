@@ -36,7 +36,7 @@ function M.new(ctx)
 		barrels[player] = { pos = pos, water = water }
 		poured[player] = 0
 		carrying[player] = 0
-		Kit.billboard(water, player.DisplayName, Vector3.new(0, 5, 0), Kit.colorFor(i).color)
+		Kit.billboard(water, Kit.nameOf(player), Vector3.new(0, 5, 0), Kit.colorFor(i).color)
 	end
 
 	local function give(player: Player)

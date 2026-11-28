@@ -53,34 +53,22 @@ end
 local render
 
 local function rolesTab()
-	local info = {
-		{ "Taskman", "TASKMAN PASS", "Host and judge episodes: set the scores, give the verdicts, heckle from the sidelines." },
-		{ "Pip", "PIP PASS", "Be the assistant: watch any contestant and flag rule-breakers for the Taskman." },
-		{ "CustomGame", "CUSTOM GAME PASS", "Lead a private party game and choose who plays Taskman and Pip (anyone, even without a pass), which tasks, and how many." },
-	}
-	for i, row in info do
-		local key, title, desc = row[1], row[2], row[3]
-		local s = section(title, i)
-		line(s, desc, 1)
-		local buttons = buttonRow(s, 2)
-		if (passes.owned or {})[key] then
-			label({ Size = UDim2.fromOffset(90, 34), Font = Theme.Bold, TextSize = 14, TextColor3 = Theme.Green, Text = "OWNED", Parent = buttons })
-			if key ~= "CustomGame" then
-				local on = passes["volunteer" .. key]
-				local t = Theme.button({ Size = UDim2.fromOffset(240, 34), TextSize = 15, Text = on and ("Volunteering as " .. key .. " (on)") or ("Volunteer as " .. key), BackgroundColor3 = on and Theme.Green or Theme.Navy, Parent = buttons })
-				t.Activated:Connect(function()
-					Net.Request:FireServer("SetVolunteer", { role = key, on = not on })
-				end)
-			end
-		else
-			local buy = Theme.button({ Size = UDim2.fromOffset(140, 34), TextSize = 15, Text = "GET PASS", BackgroundColor3 = Theme.Gold, TextColor3 = Theme.Navy, Parent = buttons })
-			buy.Activated:Connect(function()
-				Net.Request:FireServer("BuyPass", key)
+	local perks = passes.perks or {}
+	for i, role in { "Taskman", "Pip" } do
+		local s = section(role == "Taskman" and "BE THE TASKMAN" or "BE PIP", i)
+		line(s, role == "Taskman" and "Host and judge an episode: set every score, give the verdicts, heckle from the sidelines." or "Be the assistant: watch any contestant and flag rule-breakers for the Taskman.", 1)
+		if perks[role] then
+			local on = passes["volunteer" .. role]
+			local t = Theme.button({ Size = UDim2.fromOffset(260, 34), TextSize = 15, Text = on and ("Volunteering as " .. role .. " (on)") or ("Volunteer as " .. role), BackgroundColor3 = on and Theme.Green or Theme.Navy, LayoutOrder = 2, Parent = s })
+			t.Activated:Connect(function()
+				Net.Request:FireServer("SetVolunteer", { role = role, on = not on })
 			end)
+		else
+			line(s, "Unlocked by the " .. tostring(Config.Perks[role]) .. " pass.", 2, Theme.Gold)
 		end
 	end
-	local s = section("NO PASS? NO PROBLEM", 10)
-	line(s, "Without a human Taskman, the AI Taskman judges. Without a human Pip, the AI Pip keeps watch.", 1)
+	local s = section("NOBODY VOLUNTEERS?", 10)
+	line(s, "Then the AI Taskman judges and the AI Pip keeps watch.", 1)
 end
 
 local function partyTab()
@@ -97,7 +85,7 @@ local function partyTab()
 	local s = section(p.leaderName .. "'s PARTY (" .. #p.members .. "/" .. (p.maxSize or 6) .. ")", 1)
 	for i, m in p.members do
 		local r = buttonRow(s, i)
-		label({ Size = UDim2.fromOffset(230, 34), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Text = m.name .. (m.userId == p.leaderId and "  (leader)" or "") .. (m.taskmanPass and "  [Taskman]" or "") .. (m.pipPass and "  [Pip]" or ""), Parent = r })
+		label({ Size = UDim2.fromOffset(230, 34), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Text = m.name .. (m.userId == p.leaderId and "  (leader)" or ""), Parent = r })
 		if p.isLeader and m.userId ~= player.UserId then
 			local k = Theme.button({ Size = UDim2.fromOffset(70, 30), Text = "KICK", TextSize = 13, BackgroundColor3 = Theme.Navy, Parent = r })
 			k.Activated:Connect(function()
@@ -198,7 +186,7 @@ local function partyTab()
 				render()
 			end)
 		else
-			line(set, "Want to choose the Taskman, Pip and the exact tasks? The party leader needs the Custom Game pass.", 10)
+			line(set, "Want to choose the Taskman, Pip and the exact tasks? The party leader needs the " .. tostring(Config.Perks.CustomGame) .. " pass (or STAR).", 10)
 		end
 	end
 end
@@ -243,66 +231,124 @@ local function tasksTab()
 	end
 end
 
-local function passSection(key: string, title: string, desc: string, order: number): (Frame, boolean)
-	local s = section(title, order)
-	line(s, desc, 1)
-	local owned = (passes.owned or {})[key] == true
-	if not owned then
-		local buy = Theme.button({ Size = UDim2.fromOffset(140, 34), TextSize = 15, Text = "GET PASS", BackgroundColor3 = Theme.Gold, TextColor3 = Theme.Navy, LayoutOrder = 50, Parent = s })
-		buy.Activated:Connect(function()
-			Net.Request:FireServer("BuyPass", key)
-		end)
-	end
-	return s, owned
+local function envelopesLine(order: number)
+	local profile = passes.profile or {}
+	local s = section("\u{2709} " .. tostring(profile.envelopes or 0) .. " ENVELOPES", order)
+	line(s, string.format("Earn Envelopes by playing: %d per point, +%d for winning a task, +%d for finding a hidden note, +%d for winning an episode.", Config.EnvelopeRewards.perPoint, Config.EnvelopeRewards.taskWin, Config.EnvelopeRewards.clueFound, Config.EnvelopeRewards.episodeWin), 1)
 end
 
-local function shopTab()
-	local cos = passes.cosmetics or {}
-	local s, owned = passSection("VIP", "VIP", "A gold VIP nametag, a [VIP] tag in chat, and first pick of a contestant seat when the server is full.", 1)
-	if owned then
-		line(s, "Active. Looking good.", 2, Theme.Green)
-	end
-
-	s, owned = passSection("MiniPip", "MINI PIP", "A tiny Pip robot that hovers beside you everywhere you go.", 2)
-	if owned then
-		local on = cos.pet ~= false
-		local t = Theme.button({ Size = UDim2.fromOffset(200, 34), TextSize = 15, Text = on and "Mini Pip: ON" or "Mini Pip: OFF", BackgroundColor3 = on and Theme.Green or Theme.Navy, LayoutOrder = 2, Parent = s })
-		t.Activated:Connect(function()
-			Net.Request:FireServer("SetCosmetic", { pet = not on })
-		end)
-	end
-
-	s, owned = passSection("HatRack", "HAT RACK", "Six hats to choose from. Wear one to every episode.", 3)
-	if owned then
-		local grid = make("Frame", { Size = UDim2.new(1, 0, 0, 80), BackgroundTransparency = 1, LayoutOrder = 2, Parent = s }, { make("UIGridLayout", { CellSize = UDim2.fromOffset(150, 34), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
-		local options = { { id = "none", name = "No hat" } }
-		for _, h in Config.Hats do
-			table.insert(options, h)
+local function passCards(order: number)
+	local owned = passes.owned or {}
+	for i, info in Config.PassInfo do
+		local s = section(string.format("%s  -  R$%d", info.name, info.price), order + i)
+		for j, perk in info.perks do
+			line(s, "\u{2022} " .. perk, j, Theme.White)
 		end
-		for i, h in options do
-			local on = (cos.hat or "none") == h.id
-			local b = Theme.button({ Text = h.name, TextSize = 14, BackgroundColor3 = on and Theme.Gold or Theme.Navy, TextColor3 = on and Theme.Navy or Theme.White, LayoutOrder = i, Parent = grid })
-			b.Activated:Connect(function()
-				Net.Request:FireServer("SetCosmetic", { hat = h.id })
+		if owned[info.key] then
+			line(s, "OWNED", 20, Theme.Green)
+		else
+			local buy = Theme.button({ Size = UDim2.fromOffset(160, 34), TextSize = 15, Text = "GET PASS", BackgroundColor3 = Theme.Gold, TextColor3 = Theme.Navy, LayoutOrder = 20, Parent = s })
+			buy.Activated:Connect(function()
+				Net.Request:FireServer("BuyPass", info.key)
 			end)
 		end
 	end
+end
 
-	s, owned = passSection("Showboat", "SHOWBOAT", "A gold sparkle trail, and a burst of confetti every time you win a task.", 4)
-	if owned then
-		local on = cos.trail ~= false
-		local t = Theme.button({ Size = UDim2.fromOffset(200, 34), TextSize = 15, Text = on and "Trail: ON" or "Trail: OFF", BackgroundColor3 = on and Theme.Green or Theme.Navy, LayoutOrder = 2, Parent = s })
+local function perksSettings(order: number)
+	local owned = passes.owned or {}
+	local cos = (passes.profile or {}).cosmetics or {}
+	if owned.VIP then
+		local s = section("YOUR STUDIO SEAT", order)
+		line(s, "Pick your armchair in the studio barn (if two VIPs want the same seat, first come first served).", 1)
+		local grid = make("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, LayoutOrder = 2, Parent = s }, { Theme.list(4, true) })
+		for seat = 0, 6 do
+			local on = (cos.seat or 0) == seat
+			local b = Theme.button({ Size = UDim2.fromOffset(seat == 0 and 80 or 44, 34), TextSize = 15, Text = seat == 0 and "ANY" or tostring(seat), BackgroundColor3 = on and Theme.Gold or Theme.Navy, TextColor3 = on and Theme.Navy or Theme.White, Parent = grid })
+			b.Activated:Connect(function()
+				Net.Request:FireServer("SetSeat", seat > 0 and seat or nil)
+			end)
+		end
+		line(s, "Seat color:", 3)
+		local colors = make("Frame", { Size = UDim2.new(1, 0, 0, 74), BackgroundTransparency = 1, LayoutOrder = 4, Parent = s }, { make("UIGridLayout", { CellSize = UDim2.fromOffset(44, 34), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+		if owned.Gold then
+			local on = cos.seatColor == nil or cos.seatColor == "gold"
+			local g = make("TextButton", { Text = "GOLD", Font = Theme.Bold, TextSize = 11, BackgroundColor3 = Theme.Gold, BorderColor3 = Theme.White, BorderSizePixel = on and 3 or 0, LayoutOrder = 0, Parent = colors })
+			g.Activated:Connect(function()
+				Net.Request:FireServer("SetSeatColor", "gold")
+			end)
+		end
+		for i, c in Config.SeatColors do
+			local b = make("TextButton", { Text = "", BackgroundColor3 = c.color, BorderColor3 = Theme.White, BorderSizePixel = cos.seatColor == i and 3 or 0, LayoutOrder = i, Parent = colors })
+			b.Activated:Connect(function()
+				Net.Request:FireServer("SetSeatColor", i)
+			end)
+		end
+	end
+	if owned.CustomOutfit then
+		local s = section("CUSTOM OUTFIT", order + 1)
+		local on = cos.ownOutfit ~= false
+		line(s, "You still play as your random character (their name), but wear your own avatar's clothes.", 1)
+		local t = Theme.button({ Size = UDim2.fromOffset(260, 34), TextSize = 15, Text = on and "Wear my own outfit: ON" or "Wear my own outfit: OFF", BackgroundColor3 = on and Theme.Green or Theme.Navy, LayoutOrder = 2, Parent = s })
 		t.Activated:Connect(function()
-			Net.Request:FireServer("SetCosmetic", { trail = not on })
+			Net.Request:FireServer("SetOutfit", not on)
 		end)
-		line(s, "Confetti is always on. You earned it.", 3)
 	end
+end
 
-	s, owned = passSection("GoldenSeat", "GOLDEN SEAT", "Your armchair in the studio barn turns gold, with a star on your nameplate.", 5)
-	if owned then
-		line(s, "Active. Sit like royalty.", 2, Theme.Green)
+local KIND_TITLES = { hat = "HATS", trail = "TRAILS", pet = "PETS", chair = "STUDIO CHAIRS" }
+
+local function itemShop(order: number)
+	local profile = passes.profile or {}
+	local ownedItems = {}
+	for _, id in profile.items or {} do
+		ownedItems[id] = true
 	end
-	line(section("FAIR PLAY", 10), "None of these passes change your score. The Taskman can't be bought. Mostly.", 1)
+	local cos = profile.cosmetics or {}
+	for k, kind in { "hat", "trail", "pet", "chair" } do
+		local s = section(KIND_TITLES[kind], order + k)
+		local grid = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, Parent = s }, { make("UIGridLayout", { CellSize = UDim2.fromOffset(240, 40), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+		local none = Theme.button({ Text = "None", TextSize = 14, BackgroundColor3 = (cos[kind] or "none") == "none" and Theme.Gold or Theme.Navy, TextColor3 = (cos[kind] or "none") == "none" and Theme.Navy or Theme.White, LayoutOrder = 0, Parent = grid })
+		none.Activated:Connect(function()
+			Net.Request:FireServer("Equip", { kind = kind, id = "none" })
+		end)
+		local n = 0
+		for _, item in Config.ShopItems do
+			if item.kind == kind then
+				n += 1
+				local have = ownedItems[item.id]
+				local wearing = cos[kind] == item.id
+				local text
+				if wearing then
+					text = item.name .. "  (wearing)"
+				elseif have then
+					text = "Equip " .. item.name
+				elseif item.season then
+					text = item.name .. "  (Season Pass)"
+				else
+					text = string.format("%s  \u{2709}%d", item.name, item.price)
+				end
+				local b = Theme.button({ Text = text, TextSize = 13, Font = Theme.Body, BackgroundColor3 = wearing and Theme.Gold or have and Theme.Green or Theme.PanelLight, TextColor3 = wearing and Theme.Navy or Theme.White, LayoutOrder = n, Parent = grid })
+				b.Activated:Connect(function()
+					if have then
+						Net.Request:FireServer("Equip", { kind = kind, id = item.id })
+					elseif not item.season then
+						Net.Request:FireServer("BuyItem", item.id)
+					else
+						Net.Request:FireServer("BuyPass", "Season")
+					end
+				end)
+			end
+		end
+	end
+end
+
+local function shopTab()
+	envelopesLine(1)
+	perksSettings(2)
+	itemShop(10)
+	passCards(20)
+	line(section("SEASON: " .. string.upper(Config.Season.name), 40), "Season items come with the Season Pass, and you keep them after the season ends. STAR PASS unlocks every season forever.", 1)
 end
 
 local STAT_NAMES = {

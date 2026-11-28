@@ -172,6 +172,13 @@ function Kit.row(cf: CFrame, count: number, spacing: number, height: number?): {
 	return list
 end
 
+-- The name shown in-game: the player's assigned character during an episode
+-- (e.g. "Angela Black"), otherwise their Roblox display name.
+function Kit.nameOf(player: Player): string
+	local c = player:GetAttribute("CharacterName")
+	return type(c) == "string" and c or player.DisplayName
+end
+
 function Kit.getCharacter(player: Player): Model?
 	local c = player.Character
 	if c and c.Parent then

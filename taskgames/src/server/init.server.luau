@@ -12,11 +12,19 @@ local RoundManager = require(script.RoundManager)
 
 local root = World.build()
 PlayerData.init()
-Roles.getCosmetics = function(player)
+Roles.getProfileView = function(player)
 	local profile = PlayerData.get(player)
-	return profile and profile.cosmetics or nil
+	if not profile then
+		return nil
+	end
+	return {
+		envelopes = profile.envelopes,
+		items = Cosmetics.ownedIds(player),
+		cosmetics = profile.cosmetics,
+	}
 end
 Roles.onPurchased = function(player)
+	Cosmetics.grantPassPerks(player)
 	Cosmetics.apply(player)
 end
 Roles.init()

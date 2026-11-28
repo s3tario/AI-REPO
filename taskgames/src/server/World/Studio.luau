@@ -24,6 +24,7 @@ local screenTitle: TextLabel? = nil
 local screenBody: TextLabel? = nil
 local seatLabels: { { name: TextLabel, points: TextLabel } } = {}
 local seatChairs: { Model } = {}
+local seatInfo: { { cf: CFrame, fabric: Color3, parent: Instance, style: string } } = {}
 local npcs: { [string]: Model } = {}
 
 local function gambrel(parent: Instance)
@@ -214,6 +215,7 @@ local function interior(parent: Instance)
 		local base = Vector3.new(x, stageY, CZ - 20)
 		local cf = CFrame.lookAt(base, base + Vector3.new(-0.15, 0, 1))
 		seatChairs[i] = Furniture.armchair(parent, cf, fabric[i])
+		seatInfo[i] = { cf = cf, fabric = fabric[i], parent = parent, style = "armchair" }
 		local plate = part({ Name = "Nameplate", Size = Vector3.new(3.6, 1, 0.3), CFrame = cf * CFrame.new(0, 0.6, -2.1), Color = Color3.fromRGB(30, 28, 32), Parent = parent })
 		local nameLabel = Kit.surfaceText(plate, "", Enum.NormalId.Front, GOLD)
 		local scoreHolder = part({ Name = "ScoreAnchor", Size = Vector3.new(0.2, 0.2, 0.2), CFrame = cf * CFrame.new(0, 7.5, 0), Transparency = 1, CanCollide = false, Parent = parent })
@@ -296,22 +298,154 @@ function Studio.setScreen(title: string, body: string)
 end
 
 -- `gold` = the contestant owns the Golden Seat pass.
-function Studio.setSeat(index: number, name: string, points: number?, gold: boolean?)
+-- Chair styles (Season Pass "cool chairs" and shop chairs). Each returns a Model.
+local CHAIRS: { [string]: (Instance, CFrame, Color3) -> Model } = {}
+
+local function chairModel(parent: Instance, name: string): Model
+	local m = Instance.new("Model")
+	m.Name = name
+	m.Parent = parent
+	return m
+end
+
+local function fab(m: Model, size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartType?)
+	return part({ Name = "Upholstery", Shape = shape or Enum.PartType.Block, Size = size, CFrame = cf, Color = color, Material = Enum.Material.Fabric, Parent = m })
+end
+
+CHAIRS.armchair = function(parent, cf, color)
+	return Furniture.armchair(parent, cf, color)
+end
+
+CHAIRS.recliner = function(parent, cf, color)
+	local m = chairModel(parent, "Recliner")
+	local leather = Enum.Material.Leather
+	part({ Name = "Upholstery", Size = Vector3.new(4.2, 1.8, 3.6), CFrame = cf * CFrame.new(0, 0.9, 0), Color = color, Material = leather, Parent = m })
+	part({ Name = "Upholstery", Size = Vector3.new(4.2, 3.6, 1.2), CFrame = cf * CFrame.new(0, 2.8, 1.6) * CFrame.Angles(math.rad(-15), 0, 0), Color = color, Material = leather, Parent = m })
+	part({ Name = "Upholstery", Size = Vector3.new(3, 0.6, 2.4), CFrame = cf * CFrame.new(0, 1.1, -2.6), Color = color, Material = leather, Parent = m })
+	for _, x in { -1.9, 1.9 } do
+		part({ Name = "Upholstery", Size = Vector3.new(0.8, 1.2, 3.6), CFrame = cf * CFrame.new(x, 2.2, 0), Color = color, Material = leather, Parent = m })
+	end
+	local seat = Instance.new("Seat")
+	seat.Anchored = true
+	seat.Size = Vector3.new(3, 0.4, 2.8)
+	seat.CFrame = cf * CFrame.new(0, 1.9, -0.2)
+	seat.Color = color
+	seat.Material = leather
+	seat.Parent = m
+	return m
+end
+
+CHAIRS.rocking = function(parent, cf, color)
+	local m = chairModel(parent, "RockingChair")
+	local wood = Color3.fromRGB(150, 105, 65)
+	for _, x in { -1.3, 1.3 } do
+		part({ Name = "Rocker", Size = Vector3.new(0.3, 0.3, 4.4), CFrame = cf * CFrame.new(x, 0.3, 0) * CFrame.Angles(math.rad(4), 0, 0), Color = wood, Material = Enum.Material.Wood, Parent = m })
+		for _, z in { -1.1, 1.1 } do
+			part({ Name = "Leg", Size = Vector3.new(0.25, 1.8, 0.25), CFrame = cf * CFrame.new(x, 1.3, z), Color = wood, Material = Enum.Material.Wood, Parent = m })
+		end
+		part({ Name = "Post", Size = Vector3.new(0.25, 4.6, 0.25), CFrame = cf * CFrame.new(x, 4.3, 1.2) * CFrame.Angles(math.rad(-10), 0, 0), Color = wood, Material = Enum.Material.Wood, Parent = m })
+	end
+	for i = 0, 4 do
+		part({ Name = "Spindle", Size = Vector3.new(0.18, 3.6, 0.18), CFrame = cf * CFrame.new(-1 + i * 0.5, 4.2, 1.25) * CFrame.Angles(math.rad(-10), 0, 0), Color = wood, Material = Enum.Material.Wood, Parent = m })
+	end
+	part({ Name = "TopRail", Size = Vector3.new(2.9, 0.35, 0.35), CFrame = cf * CFrame.new(0, 6.3, 1.55), Color = wood, Material = Enum.Material.Wood, Parent = m })
+	fab(m, Vector3.new(2.6, 0.35, 2.4), cf * CFrame.new(0, 2.35, 0), color)
+	local seat = Instance.new("Seat")
+	seat.Anchored = true
+	seat.Size = Vector3.new(2.6, 0.3, 2.4)
+	seat.CFrame = cf * CFrame.new(0, 2.2, 0)
+	seat.Color = wood
+	seat.Parent = m
+	return m
+end
+
+CHAIRS.lawn = function(parent, cf, color)
+	local m = chairModel(parent, "LawnChair")
+	local metal = Color3.fromRGB(200, 200, 205)
+	for _, x in { -1.4, 1.4 } do
+		part({ Name = "Frame", Size = Vector3.new(0.2, 0.2, 3.4), CFrame = cf * CFrame.new(x, 1.4, -0.2), Color = metal, Material = Enum.Material.Metal, Parent = m })
+		part({ Name = "Frame", Size = Vector3.new(0.2, 4.2, 0.2), CFrame = cf * CFrame.new(x, 3.2, 1.4) * CFrame.Angles(math.rad(-15), 0, 0), Color = metal, Material = Enum.Material.Metal, Parent = m })
+		part({ Name = "Frame", Size = Vector3.new(0.2, 1.4, 0.2), CFrame = cf * CFrame.new(x, 0.7, -1.6), Color = metal, Material = Enum.Material.Metal, Parent = m })
+	end
+	-- Striped webbing in the chosen colour and white
+	for i = 0, 7 do
+		fab(m, Vector3.new(2.7, 0.08, 0.4), cf * CFrame.new(0, 1.45, -1.6 + i * 0.42), i % 2 == 0 and color or Color3.new(1, 1, 1))
+		fab(m, Vector3.new(2.7, 0.45, 0.08), cf * CFrame.new(0, 1.7 + i * 0.48, 1.5 + i * 0.13) * CFrame.Angles(math.rad(-15), 0, 0), i % 2 == 0 and color or Color3.new(1, 1, 1))
+	end
+	local seat = Instance.new("Seat")
+	seat.Anchored = true
+	seat.Transparency = 1
+	seat.Size = Vector3.new(2.6, 0.2, 2.6)
+	seat.CFrame = cf * CFrame.new(0, 1.5, -0.2)
+	seat.Parent = m
+	return m
+end
+
+CHAIRS.hay = function(parent, cf, color)
+	local m = chairModel(parent, "HayBaleSeat")
+	part({ Name = "Hay", Size = Vector3.new(4, 2.2, 2.8), CFrame = cf * CFrame.new(0, 1.1, 0), Color = Color3.fromRGB(215, 185, 100), Material = Enum.Material.Fabric, Parent = m })
+	part({ Name = "Hay", Size = Vector3.new(4, 2.2, 1.4), CFrame = cf * CFrame.new(0, 3.3, 0.9), Color = Color3.fromRGB(205, 175, 90), Material = Enum.Material.Fabric, Parent = m })
+	for _, x in { -1, 1 } do
+		part({ Name = "Twine", Size = Vector3.new(0.12, 2.25, 2.85), CFrame = cf * CFrame.new(x, 1.1, 0), Color = Color3.fromRGB(150, 110, 60), Material = Enum.Material.Fabric, Parent = m })
+	end
+	fab(m, Vector3.new(3.2, 0.15, 2), cf * CFrame.new(0, 2.28, -0.3), color) -- a gingham blanket
+	local seat = Instance.new("Seat")
+	seat.Anchored = true
+	seat.Transparency = 1
+	seat.Size = Vector3.new(3, 0.2, 1.8)
+	seat.CFrame = cf * CFrame.new(0, 2.3, -0.3)
+	seat.Parent = m
+	return m
+end
+
+CHAIRS.beanbag = function(parent, cf, color)
+	local m = chairModel(parent, "Beanbag")
+	fab(m, Vector3.new(4.6, 4.6, 4.6), cf * CFrame.new(0, 1.4, 0.2), color, Enum.PartType.Ball)
+	fab(m, Vector3.new(3.6, 3.6, 3.6), cf * CFrame.new(0, 2.6, 1.2), color, Enum.PartType.Ball)
+	local seat = Instance.new("Seat")
+	seat.Anchored = true
+	seat.Transparency = 1
+	seat.Size = Vector3.new(2.6, 0.2, 2.4)
+	seat.CFrame = cf * CFrame.new(0, 2.5, -0.4)
+	seat.Parent = m
+	return m
+end
+
+Studio.ChairStyles = {}
+for k in CHAIRS do
+	table.insert(Studio.ChairStyles, k)
+end
+
+-- look = { style = chair style, color = Color3?, gold = bool } (see Cosmetics.seatLook)
+function Studio.setSeat(index: number, name: string, points: number?, look: { [string]: any }?)
+	local l = look or {}
 	local s = seatLabels[index]
 	if s then
-		s.name.Text = (gold and "\u{2605} " or "") .. name
+		s.name.Text = (l.gold and "\u{2605} " or "") .. name
+		s.name.TextColor3 = l.gold and GOLD or Color3.new(1, 1, 1)
 		s.points.Text = points and (tostring(points) .. " pts") or ""
 	end
-	local chair = seatChairs[index]
-	if chair then
-		for _, d in chair:GetDescendants() do
-			if d:IsA("BasePart") and d.Material == Enum.Material.Fabric then
-				if d:GetAttribute("BaseColor") == nil then
-					d:SetAttribute("BaseColor", d.Color)
+	local info = seatInfo[index]
+	if not info then
+		return
+	end
+	local style = CHAIRS[l.style or "armchair"] and (l.style or "armchair") or "armchair"
+	local color = l.color or info.fabric
+	if style ~= info.style or not seatChairs[index] or seatChairs[index]:GetAttribute("Color") ~= color:ToHex() then
+		if seatChairs[index] then
+			seatChairs[index]:Destroy()
+		end
+		local chair = CHAIRS[style](info.parent, info.cf, color)
+		chair:SetAttribute("Color", color:ToHex())
+		if l.gold then
+			for _, d in chair:GetDescendants() do
+				if d:IsA("BasePart") and d.Material == Enum.Material.Fabric or (d:IsA("BasePart") and d.Material == Enum.Material.Leather) then
+					d.Material = Enum.Material.Foil
 				end
-				d.Color = gold and GOLD or d:GetAttribute("BaseColor")
 			end
 		end
+		seatChairs[index] = chair
+		info.style = style
 	end
 end
 

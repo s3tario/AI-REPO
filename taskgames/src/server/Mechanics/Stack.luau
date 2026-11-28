@@ -61,7 +61,7 @@ function M.new(ctx)
 		local center = ctx.groundAt(base + right * ((i - (n + 1) / 2) * SPACING))
 		local pad = Kit.part({ Name = "Pad", Size = Vector3.new(PAD, 0.6, PAD), CFrame = CFrame.lookAt(center + Vector3.new(0, 0.3, 0), center + Vector3.new(0, 0.3, 0) + forward), Color = entry.color, Material = Enum.Material.Neon, Transparency = 0.4, Parent = ctx.folder })
 		pads[player] = pad
-		labels[player] = Kit.billboard(pad, player.DisplayName .. ": 0.0", Vector3.new(0, 5, 0), entry.color)
+		labels[player] = Kit.billboard(pad, Kit.nameOf(player) .. ": 0.0", Vector3.new(0, 5, 0), entry.color)
 		props[player] = {}
 		player:SetAttribute("TaskColor", entry.color)
 		for c = 1, p.count or 12 do
@@ -120,7 +120,7 @@ function M.new(ctx)
 					end
 				end
 			end
-			label.Text = string.format("%s: %.1f", player.DisplayName, measure(player))
+			label.Text = string.format("%s: %.1f", Kit.nameOf(player), measure(player))
 		end
 	end)
 

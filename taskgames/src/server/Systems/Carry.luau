@@ -79,7 +79,7 @@ function Carry:add(model: Model, opts: Options?)
 	local primary = model.PrimaryPart :: BasePart
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = o.label or "Pick up"
-	prompt.ObjectText = o.owner and (o.owner.DisplayName .. "'s") or ""
+	prompt.ObjectText = o.owner and (Kit.nameOf(o.owner) .. "'s") or ""
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 9
 	prompt.RequiresLineOfSight = false

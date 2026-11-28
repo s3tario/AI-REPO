@@ -411,6 +411,7 @@ local ColorSequence = { new = function(...)
 	return { ... }
 end }
 local NumberSequence = ColorSequence
+local ColorSequenceKeypoint = ColorSequence
 
 local NumberRange = { new = function(a, b)
 	return { Min = a, Max = b or a }
@@ -1091,6 +1092,15 @@ function MOCK.makePlayer(id, name)
 	head.Name = "Head"
 	head.Size = Vector3.new(2, 1, 1)
 	head.CFrame = CFrame.new(0, 4.5, 0)
+	for _, n in { "UpperTorso", "LowerTorso", "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot" } do
+		local limb = Instance.new("Part", character)
+		limb.Name = n
+		limb.Size = Vector3.new(1, 1, 1)
+		limb.CFrame = CFrame.new(0, 2, 0)
+	end
+	Instance.new("Shirt", character)
+	local acc = Instance.new("Accessory", character)
+	acc.Name = "HairAccessory"
 	local hum = Instance.new("Humanoid", character)
 	character.PrimaryPart = root
 	rawget(p, "_props").Character = character

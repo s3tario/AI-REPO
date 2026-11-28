@@ -45,7 +45,7 @@ function M.new(ctx)
 			Kit.part({ Name = "PlotEdge", Size = Vector3.new(PLOT + 1, 0.5, 0.5), CFrame = plot.CFrame * CFrame.new(0, 0.1, s * PLOT / 2), Color = entry.color, Material = Enum.Material.Neon, Parent = ctx.folder })
 			Kit.part({ Name = "PlotEdge", Size = Vector3.new(0.5, 0.5, PLOT + 1), CFrame = plot.CFrame * CFrame.new(s * PLOT / 2, 0.1, 0), Color = entry.color, Material = Enum.Material.Neon, Parent = ctx.folder })
 		end
-		Kit.billboard(plot, player.DisplayName, Vector3.new(0, 3, PLOT / 2), entry.color)
+		Kit.billboard(plot, Kit.nameOf(player), Vector3.new(0, 3, PLOT / 2), entry.color)
 		plots[player] = plot
 		built[player] = {}
 		ctx.setSpawn(player, plot.CFrame * CFrame.new(0, 3, PLOT / 2 - 2))

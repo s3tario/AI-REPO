@@ -56,7 +56,7 @@ function M.new(ctx)
 			return
 		end
 		out[player] = ctx.elapsed()
-		ctx.toastAll(string.format("%s is out after %.1fs!", player.DisplayName, out[player]))
+		ctx.toastAll(string.format("%s is out after %.1fs!", Kit.nameOf(player), out[player]))
 		ctx.hud(player, string.format("Out! You lasted %.1fs", out[player]))
 	end
 

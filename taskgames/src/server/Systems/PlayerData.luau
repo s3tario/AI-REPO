@@ -5,7 +5,12 @@
 -- Profile fields:
 --   wins, taskWins, points, tasksPlayed, episodes, clues, hosted   (numbers)
 --   pb        = { [taskId] = best measured value }
---   cosmetics = { hat = "none" | hat id, pet = bool, trail = bool }
+--   envelopes = currency balance; vipGranted = got the one-time VIP Envelopes
+--   items     = { [itemId] = true } bought in the shop
+--   seasons   = { [seasonId] = true } seasons unlocked with the Season Pass
+--   cosmetics = { hat, trail, pet, chair (item ids or "none"),
+--                 seat (preferred studio seat, VIP), seatColor (index or "gold"),
+--                 ownOutfit (Custom Outfit on/off) }
 
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
@@ -36,7 +41,14 @@ local profiles: { [Player]: { [string]: any } } = {}
 local dirty: { [Player]: boolean } = {}
 
 local function blank(): { [string]: any }
-	local p: { [string]: any } = { pb = {}, cosmetics = { hat = "none", pet = true, trail = true } }
+	local p: { [string]: any } = {
+		pb = {},
+		envelopes = 0,
+		vipGranted = false,
+		items = {},
+		seasons = {},
+		cosmetics = { hat = "none", trail = "none", pet = "none", chair = "none", seat = nil, seatColor = nil, ownOutfit = true },
+	}
 	for _, k in PlayerData.StatKeys do
 		p[k] = 0
 	end
@@ -83,7 +95,19 @@ local function onPlayerAdded(player: Player)
 			end
 			if type(saved.cosmetics) == "table" then
 				for k, v in saved.cosmetics do
-					profile.cosmetics[k] = v
+					-- older saves stored pet/trail as booleans: ignore those
+					if type(v) ~= "boolean" or k == "ownOutfit" then
+						profile.cosmetics[k] = v
+					end
+				end
+			end
+			if type(saved.envelopes) == "number" then
+				profile.envelopes = saved.envelopes
+			end
+			profile.vipGranted = saved.vipGranted == true
+			for _, k in { "items", "seasons" } do
+				if type(saved[k]) == "table" then
+					profile[k] = saved[k]
 				end
 			end
 		end
@@ -188,6 +212,31 @@ function PlayerData.setCosmetic(player: Player, key: string, value: any)
 		p.cosmetics[key] = value
 		dirty[player] = true
 	end
+end
+
+function PlayerData.markDirty(player: Player)
+	dirty[player] = true
+end
+
+function PlayerData.addEnvelopes(player: Player, amount: number): number
+	local p = profiles[player]
+	if not p or amount == 0 then
+		return p and p.envelopes or 0
+	end
+	p.envelopes = math.max(0, p.envelopes + math.floor(amount))
+	dirty[player] = true
+	return p.envelopes
+end
+
+-- Spend Envelopes. Returns false (and spends nothing) if the balance is too low.
+function PlayerData.spend(player: Player, amount: number): boolean
+	local p = profiles[player]
+	if not p or amount < 0 or p.envelopes < amount then
+		return false
+	end
+	p.envelopes -= amount
+	dirty[player] = true
+	return true
 end
 
 function PlayerData.saveNow(player: Player)
