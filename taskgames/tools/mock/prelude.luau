@@ -920,6 +920,61 @@ function methods.ViewportPointToRay(_, x, y)
 end
 methods.ScreenPointToRay = methods.ViewportPointToRay
 
+
+-- Assets / avatars (offline stand-ins)
+function methods.LoadAsset(_, id)
+	assert(type(id) == "number", "LoadAsset expects a number")
+	local m = Instance.new("Model")
+	m.Name = "Asset" .. id
+	local v = Instance.new("MaterialVariant", m)
+	v.Name = "Variant" .. id
+	rawget(v, "_props").BaseMaterial = id % 2 == 0 and Enum.Material.Grass or Enum.Material.Brick
+	local body = Instance.new("Part", m)
+	body.Name = "Mesh"
+	body.Size = Vector3.new(2, 4, 2)
+	body.CFrame = CFrame.new(10, 2, 10)
+	return m
+end
+function methods.SetBaseMaterialOverride(_, material, name)
+	assert(type(material) == "table" and type(name) == "string", "SetBaseMaterialOverride(Material, string)")
+end
+function methods.RegisterCollisionGroup(_, name)
+	assert(type(name) == "string", "RegisterCollisionGroup(string)")
+end
+function methods.CollisionGroupSetCollidable(_, a, b, on)
+	assert(type(a) == "string" and type(b) == "string" and type(on) == "boolean", "CollisionGroupSetCollidable(string, string, boolean)")
+end
+function methods.CreateHumanoidModelFromDescription(_, desc, rig)
+	assert(desc and rawget(desc, "_class") == "HumanoidDescription", "CreateHumanoidModelFromDescription needs a HumanoidDescription")
+	local m = Instance.new("Model")
+	m.Name = "Avatar"
+	local root = Instance.new("Part", m)
+	root.Name = "HumanoidRootPart"
+	root.Size = Vector3.new(2, 2, 1)
+	root.CFrame = CFrame.new(0, 3, 0)
+	for _, n in { "Head", "UpperTorso", "LowerTorso", "RightHand", "LeftHand" } do
+		local limb = Instance.new("Part", m)
+		limb.Name = n
+		limb.Size = Vector3.new(1, 1, 1)
+		limb.CFrame = CFrame.new(0, 3, 0)
+	end
+	local h = Instance.new("Humanoid", m)
+	Instance.new("Animator", h)
+	local animate = Instance.new("LocalScript", m)
+	animate.Name = "Animate"
+	m.PrimaryPart = root
+	return m
+end
+function methods.GetAppliedDescription()
+	return Instance.new("HumanoidDescription")
+end
+function methods.ApplyDescription(_, desc)
+	assert(desc and rawget(desc, "_class") == "HumanoidDescription", "ApplyDescription needs a HumanoidDescription")
+end
+function methods.HasAppearanceLoaded()
+	return true
+end
+
 -- Services
 function methods.GetService(dm, name)
 	local s = MOCK.services[name]
@@ -1069,7 +1124,7 @@ local camera = Instance.new("Camera", workspace)
 rawget(workspace, "_props").CurrentCamera = camera
 
 MOCK.services = { Workspace = workspace }
-for _, name in { "Players", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "RunService", "Lighting", "TweenService", "Debris", "TextService", "MarketplaceService", "DataStoreService", "MemoryStoreService", "TeleportService", "HttpService", "ContextActionService", "UserInputService", "GuiService", "SocialService", "StarterPlayer", "StarterGui", "SoundService", "CollectionService", "PhysicsService", "TextChatService" } do
+for _, name in { "Players", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "RunService", "Lighting", "TweenService", "Debris", "TextService", "MarketplaceService", "DataStoreService", "MemoryStoreService", "TeleportService", "HttpService", "ContextActionService", "UserInputService", "GuiService", "SocialService", "StarterPlayer", "StarterGui", "SoundService", "CollectionService", "PhysicsService", "TextChatService", "InsertService", "MaterialService" } do
 	local s = Instance.new(name, game)
 	s.Name = name
 	MOCK.services[name] = s
@@ -1149,6 +1204,9 @@ function task.wait(t)
 	signalOf(MOCK.services.RunService, "Heartbeat"):Fire(dt)
 	MOCK.runDeferred()
 	return dt
+end
+function MOCK.fireRender(dt)
+	signalOf(MOCK.services.RunService, "RenderStepped"):Fire(dt)
 end
 function task.spawn(fn, ...)
 	local co = type(fn) == "thread" and fn or coroutine.create(fn)

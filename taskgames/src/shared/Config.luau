@@ -27,7 +27,7 @@ Config.GamePasses = {
 Config.PassInfo = {
 	{ key = "VIP", name = "VIP", price = 400, perks = { "Choose your seat in the studio", "Custom seat color", "5,000 Envelopes", "\u{1F451} crown tag in chat" } },
 	{ key = "Season", name = "Season Pass", price = 250, perks = { "This season's cool chairs", "This season's hats, trail and pet" } },
-	{ key = "Gold", name = "GOLD PASS", price = 1000, perks = { "Everything in VIP", "Golden chair", "GOLD tag in chat", "Gold name" } },
+	{ key = "Gold", name = "GOLD PASS", price = 1000, perks = { "Everything in VIP", "Golden throne in the studio", "GOLD tag in chat", "Gold name" } },
 	{ key = "Star", name = "STAR PASS", price = 5000, perks = { "Everything in GOLD PASS", "STAR tag in chat", "Unlocks everything forever: every shop item, every season, Custom Outfit and Custom Games" } },
 	{ key = "CustomOutfit", name = "Custom Outfit", price = 200, perks = { "Play in your own avatar's clothes instead of your random character's" } },
 }
@@ -106,7 +106,10 @@ Config.StudioOwnsAllPasses = true
 ---------------------------------------------------------------------------
 Config.MinContestants = 1 -- raise to 2+ for live servers
 Config.MaxContestants = 5 -- extra players watch from the studio audience
-Config.TasksPerEpisode = 5
+Config.TasksPerEpisode = 4 -- field tasks (played solo, filmed); plus the prize task and a live final
+Config.PrizeSeconds = 40 -- time to type what you "brought in"
+Config.PrizeRevealSeconds = 4 -- each contestant's item and its value on the big screen
+Config.ReplaySeconds = 9 -- each contestant's tape is sped up to fit this
 Config.IntermissionSeconds = 25
 Config.CardReadSeconds = 12 -- time to read the card before the clock starts
 Config.CountdownSeconds = 3

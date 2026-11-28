@@ -170,7 +170,7 @@ local function taskWipe(data: { [string]: any })
 		tween(p, 0.45, { Position = UDim2.fromScale(0.5, 0.5 + (i == 1 and -0.26 or 0.26)) })
 		panels[i] = p
 	end
-	local top = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.7, 0.08), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = string.format("TASK %d OF %d", data.index or 1, data.total or 5), ZIndex = 53, Parent = root })
+	local top = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.7, 0.08), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = data.label or string.format("TASK %d OF %d", data.index or 1, data.total or 5), ZIndex = 53, Parent = root })
 	slam(top, 0.3)
 	local title = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.fromScale(0.85, 0.16), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(255, 240, 120), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(40, 20, 60), Text = string.upper(data.title or ""), ZIndex = 53, Parent = root })
 	slam(title, 0.45)

@@ -116,6 +116,36 @@ send("Present", { title = "Build", name = "Bob", entry = build })
 send("Present", { title = "Write", name = "Bob", entry = { kind = "text", text = "Hi" } })
 send("Present", { title = "None", name = "Bob", entry = { kind = "none" } })
 send("Present", { close = true })
+-- Replays: a ghost walking a short path, then the prize reveal and solo mode
+do
+	local ghost = Instance.new("Model", workspace)
+	local groot = Instance.new("Part", ghost)
+	groot.Name = "HumanoidRootPart"
+	groot.CFrame = CFrame.new(0, 3, 0)
+	local gh = Instance.new("Humanoid", ghost)
+	Instance.new("Animator", gh)
+	ghost.PrimaryPart = groot
+	local frames = {}
+	for i = 0, 20 do
+		for _, v in { i * 0.2, i * 2, 3, 0, 0.1 * i } do
+			table.insert(frames, v)
+		end
+	end
+	send("Replay", { ghost = ghost, frames = frames, speed = 2, seconds = 2, name = "Bob", title = "Duck Census" })
+	for _ = 1, 20 do
+		task.wait(0.05)
+		MOCK.fireRender(0.05)
+	end
+	send("Replay", { close = true })
+	send("PrizeReveal", { name = "Bob", item = "a seashell", value = 92, onBoard = true, question = "Bring in the best thing to find on a beach.", seconds = 4 })
+	task.wait(3)
+	send("PrizeReveal", { name = "Cara", item = "a lawnmower", value = 0, onBoard = false, question = "?", seconds = 4 })
+	task.wait(3)
+	send("PrizeReveal", { close = true })
+	send("Solo", { on = true, ids = { 1, 2, 3 } })
+	MOCK.fireRender(0.05)
+	send("Solo", { on = false })
+end
 send("JudgePanel", { title = "Paint", judged = true, seconds = 90, rows = {
 	{ userId = 101, name = "Alice", valueText = "AI suggests: nice", entry = { kind = "drawing", size = 24, pixels = drawing, palette = palette }, suggested = 5, flags = { "jumped the line" } },
 	{ userId = 102, name = "Bob", valueText = "No entry", suggested = 0 },

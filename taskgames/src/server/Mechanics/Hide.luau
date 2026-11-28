@@ -65,7 +65,9 @@ function M.new(ctx)
 		if dir.Magnitude > 0.01 then
 			-- Turn smoothly towards the goal, sweeping its gaze
 			local want = dir.Unit
-			facing = facing:Lerp(want, math.min(1, dt * 3)).Unit
+			local turned = facing:Lerp(want, math.min(1, dt * 3))
+			-- (turning to face straight behind passes through zero length)
+			facing = turned.Magnitude > 0.05 and turned.Unit or want
 			pos += want * math.min(speed * dt, dir.Magnitude)
 		end
 		local sway = math.sin(os.clock() * 1.5) * 0.5

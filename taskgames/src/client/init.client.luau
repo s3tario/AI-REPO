@@ -13,6 +13,7 @@ local Studio = require(script.UI.Studio)
 local Lobby = require(script.UI.Lobby)
 local Controls = require(script.UI.Controls)
 local Transitions = require(script.UI.Transitions)
+local Replay = require(script.UI.Replay)
 
 local player = Players.LocalPlayer
 
@@ -30,6 +31,7 @@ Inputs.init(gui)
 Studio.init(gui)
 Lobby.init(gui)
 Controls.init(gui)
+Replay.init(gui)
 -- Transitions sit above everything, edge to edge
 Transitions.init(Theme.make("ScreenGui", {
 	Name = "TaskgamesTransitions",
@@ -120,6 +122,20 @@ end
 function handlers.Present(d)
 	Card.hide()
 	Studio.present(d)
+end
+
+function handlers.Replay(d)
+	Card.hide()
+	Replay.play(d)
+end
+
+function handlers.PrizeReveal(d)
+	Card.hide()
+	Replay.prize(d)
+end
+
+function handlers.Solo(d)
+	Replay.solo(d)
 end
 
 function handlers.Results(d)

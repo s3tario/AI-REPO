@@ -404,6 +404,19 @@ local Studio = MOCK.require(server.World.Studio)
 for _, style in Studio.ChairStyles do
 	Studio.setSeat(2, "Test", 3, { style = style, color = Color3.new(1, 0, 0), gold = style == "rocking" })
 end
+local function chairIn(name)
+	for _, d in workspace:GetDescendants() do
+		if d.Name == name and d:FindFirstChildOfClass("Seat") then
+			return true
+		end
+	end
+	return false
+end
+Studio.setSeat(3, "Goldie", 1, { style = "armchair", gold = true })
+assert(chairIn("GoldenThrone"), "GOLD seat should be a golden throne")
+Studio.setSeat(4, "Champ", 1, { style = "beanbag", gold = true, champion = true })
+assert(chairIn("TaskmanThroneReplica"), "No.1 player should get the Taskman throne")
+assert(chairIn("TaskmanThrone"), "the Taskman's own throne is missing")
 -- Buying with Envelopes (a player without STAR, simulated by clearing Studio ownership)
 local realOwns = Roles.owns
 local bob = PlayerData.get(players[2])
@@ -436,6 +449,52 @@ do
 	print("Verdicts OK: " .. line)
 end
 
+-- Detailed prop models: once loaded, props are built from them
+do
+	local PropModels = MOCK.require(server.Systems.PropModels)
+	local Props = MOCK.require(server.Props)
+	if #PropModels.loaded == 0 then
+		PropModels.load()
+	end
+	assert(Props.templates.duck, "duck template not loaded")
+	local m = Props.make("duck", CFrame.new(0, 0, 0), { parent = workspace })
+	assert(m.PrimaryPart and m.PrimaryPart.Name == "PropHitbox", "template prop should use a hitbox")
+	local _, size = m:GetBoundingBox()
+	assert(math.abs(size.Y - Props.height("duck")) < 0.05, "template prop not scaled to height: " .. size.Y)
+	local tinted = Props.make("crate", CFrame.new(5, 0, 0), { color = Color3.new(1, 0, 0), parent = workspace })
+	assert(tinted.PrimaryPart.Name ~= "PropHitbox", "tinted props keep the built-in look")
+	m:Destroy()
+	tinted:Destroy()
+	print("Prop models OK: " .. #PropModels.loaded .. " loaded")
+end
+
+-- Prize task boards: 100 questions, every answer 1-100, matching is forgiving
+do
+	local PrizeTask = MOCK.require(server.PrizeTask)
+	assert(#PrizeTask.questions == 100, "expected 100 prize questions, got " .. #PrizeTask.questions)
+	local answers = 0
+	for i, q in PrizeTask.questions do
+		assert(#q.answers >= 10, "prize question " .. i .. " has too few answers")
+		local seen = {}
+		for _, a in q.answers do
+			assert(a.value >= 1 and a.value <= 100, "value out of range in question " .. i)
+			for _, key in a.keys do
+				assert(not seen[key], string.format("question %d lists '%s' twice", i, key))
+				seen[key] = true
+			end
+			answers += 1
+			-- every answer must find itself
+			assert(PrizeTask.match(q, a.name) == a, string.format("question %d: '%s' doesn't match itself", i, a.name))
+		end
+	end
+	local beach = PrizeTask.questions[2]
+	assert(PrizeTask.match(beach, "A BIG shiny Seashells!!").name == "seashell", "plural/filler match")
+	assert(PrizeTask.match(beach, "seashel").name == "seashell", "typo match")
+	assert(PrizeTask.match(beach, "my sand dollar").name == "sand dollar", "multi-word match")
+	assert(PrizeTask.match(beach, "a lawnmower") == nil, "off-board item should not match")
+	print(string.format("Prize task OK: %d questions, %d answers", #PrizeTask.questions, answers))
+end
+
 -- A whole episode on the virtual clock: Alice volunteered as Taskman, so Bob
 -- and Cara compete and Alice's judging panel times out (AI suggestions kept).
 MOCK.errors = {}
@@ -453,7 +512,7 @@ local kinds = {}
 for _, m in MOCK.sentToClient do
 	kinds[m.kind] = (kinds[m.kind] or 0) + 1
 end
-for _, needed in { "TaskCard", "Countdown", "TimeUp", "Results", "EpisodeEnd", "JudgePanel", "HostSays", "Transition", "Cast" } do
+for _, needed in { "TaskCard", "Countdown", "TimeUp", "Results", "EpisodeEnd", "JudgePanel", "HostSays", "Transition", "Cast", "Replay", "PrizeReveal", "Solo", "Present" } do
 	if not kinds[needed] then
 		fail("episode", "never sent " .. needed)
 	end
@@ -469,7 +528,8 @@ if Points.Alice ~= 0 then
 end
 local bob, alice = PlayerData.get(players[2]), PlayerData.get(players[1])
 print(string.format("Lifetime after episode: Bob tasksPlayed=%d episodes=%d points=%d taskWins=%d | Alice hosted=%d", bob.tasksPlayed, bob.episodes, bob.points, bob.taskWins, alice.hosted))
-if bob.tasksPlayed ~= 5 or bob.episodes ~= 1 or alice.hosted ~= 1 then
+-- 4 field tasks + the prize task + the live final
+if bob.tasksPlayed ~= 6 or bob.episodes ~= 1 or alice.hosted ~= 1 then
 	fail("episode", "lifetime stats not recorded")
 end
 

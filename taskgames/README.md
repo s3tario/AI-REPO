@@ -1,15 +1,19 @@
 # Taskgames
 
-A Roblox party game in the "ridiculous tasks, grumpy judge" genre, set at **the Taskman's house**: a Cape Cod home in small-town America. Contestants read a task card, do something silly in the house or grounds, then head to the big red barn, where **the Taskman** awards 5, 4, 3, 2 or 1 points. His assistant **Pip** keeps watch. Most points after five tasks wins the crown.
+A Roblox party game in the "ridiculous tasks, grumpy judge" genre, set at **the Taskman's house**: a Cape Cod home in small-town America. Contestants play four tasks on their own at the house or off site, all on camera. Then, live in the TV studio (the big red barn), they play the **prize task**, watch everyone's tapes person by person while **the Taskman** awards 5, 4, 3, 2 or 1 points, and finish with a **live final task** on stage. The Taskman's assistant **Pip** keeps watch. Most points wins the crown.
 
-- **174 tasks** across 18 mechanics (see [TASKS.md](TASKS.md), which contains spoilers)
+- **174 field tasks** across 18 mechanics, **100 prize tasks** ("bring in the best...", each with a secret board of answers worth 1 to 100) and **6 live final tasks** (see [TASKS.md](TASKS.md), which contains spoilers)
 - Some cards have a **clue on the back** (flip the card), some have **notes hidden** under tables, behind the sofa, in the mailbox and so on, and most have **no clues at all**. The card always states the full rules.
 - **20 characters** (William Scott, Jake Turner, Angela Black...): every contestant is dealt a random one each episode, with their own name and look.
 - Any player can volunteer to be the Taskman or Pip. Otherwise an **AI judge** steps in.
 - **Parties and private games** with friends; GOLD/STAR leaders can choose roles and tasks.
 - **Leaderboards:** lifetime stats, global top-10s (task wins, game wins, points, notes found), a house record and top 10 for every measured task, personal bests, and Wall of Fame boards in the world.
 - **Five passes** (VIP, Season Pass, GOLD, STAR, Custom Outfit) and an **Envelope** shop. None affect scoring.
-- Everything is built in code (no uploaded assets) with Future lighting, golden-hour color grading, bloom, sun rays, glowing light motes and a color-cycling studio light show.
+- **Replays:** every field task is filmed. In the studio each contestant's run is replayed with a TV camera, letterbox bars and a REPLAY bug, one person at a time.
+- **Real avatars:** the Taskman is a regular Roblox avatar (grey suit, bow tie, mustache) on a leather-and-gold throne, Pip is a human assistant with glasses and a clipboard, and the 20 characters wear real catalog clothes and hair.
+- **Seats:** tufted wingback armchairs; **GOLD/STAR** owners get a **golden throne**; the **No.1 player on the MOST GAME WINS board** sits in a replica of the Taskman's throne.
+- **Higher-quality materials and props:** free PBR material packs (realistic grass, brick, wood, plaster, asphalt, marble) and detailed models for the duck, trophy, gnome, cone, teapot, barrel, crate, watermelon and bucket load at runtime (see [Assets](#assets-textures-and-models)).
+- The world is built in code with Future lighting, golden-hour color grading, bloom, sun rays, glowing light motes and a color-cycling studio light show.
 - **Transition screens** cover every teleport: a sunburst episode intro, a color-coded wipe for each task, red "back to the studio" blinds, a time's-up flash with camera shake, and a confetti champion card (`src/client/UI/Transitions.luau`).
 
 ## Running it
@@ -44,15 +48,21 @@ Start from an empty Baseplate and delete the default baseplate. `Config.MinConte
 
 ## How an episode works
 
-1. Players arrive at the front gate. A 25-second intermission follows.
-2. **Casting.** The Taskman and Pip are chosen from players who switched on *Volunteer* in the TASKGAMES menu. Anyone else competes (up to 5; extras watch from the audience). If nobody volunteers, the **AI Taskman** and **AI Pip** take over.
-3. **Five tasks.** For each one:
-   - Contestants are placed around a small table with the **task card** on it. The card opens automatically (they can reread it any time with the TASK CARD button) and they have 12 seconds to read it before the countdown. **FLIP CARD** shows the back.
-   - Hidden notes can be found by looking in the right place ("Look" prompt). A found note can give a tip, a bonus point, the ability to carry more, a score multiplier, or time off. Notes pin themselves under the player's card.
-   - After the task everyone goes to the **studio barn**. Judged entries (drawings, builds, writing) are shown on the big screen one by one.
-   - **Judging.** A human Taskman gets a panel with the measured results (or the entries), the AI's suggested points, and any flags from Pip. They can change any score from 0 to 5 and type a verdict. If they don't submit within 90 seconds, the AI's suggestions stand. With an AI Taskman, points are awarded automatically.
+1. **The lobby is the TV studio.** Players arrive at the back of the studio audience, by the Wall of Fame boards. A 25-second intermission follows.
+2. **Casting.** The Taskman and Pip are chosen from players who switched on *Volunteer* in the TASKGAMES menu. Anyone else competes (up to 5; extras watch from the audience). If nobody volunteers, the **AI Taskman** and **AI Pip** take over. Each contestant is dealt a character.
+3. **Four field tasks, played solo.** For each one:
+   - Contestants are placed around a small table with the **task card** on it, at the house or an off-site area (back field, pond, orchard...). They have 12 seconds to read it before the countdown. **FLIP CARD** shows the back.
+   - Contestants play **by themselves**: they can't bump into each other and everyone else fades to a faint ghost. Every run is **filmed**.
+   - Hidden notes can be found by looking in the right place ("Look" prompt). A found note can give a tip, a bonus point, the ability to carry more, a score multiplier, or time off.
+   - Nobody is told how they did yet. The footage goes to the Taskman.
+4. **The prize task, live in the studio.** The Taskman reads out what everyone was asked to "bring in" (for example *"Bring in the best thing to find on a beach."*). Each contestant types what they brought (40 seconds, one answer). Items are revealed seat by seat on the big screen and looked up on the Taskman's secret board: every listed answer is worth 1 to 100. Spelling, plurals and "a/the/my" don't matter; anything not on the board is worth nothing. Highest value wins 5 points. The top of the board is revealed afterwards. 100 questions are in `src/server/PrizeQuestions.luau`.
+5. **The tapes.** For each field task: the card is shown again, then **each contestant's replay plays, one person at a time**, followed by their result or entry (drawing, build, writing). After everyone has been shown, the Taskman rates them all.
+   - A human Taskman gets a panel with the measured results (or the entries), the AI's suggested points and any flags from Pip. They can change any score from 0 to 5 and type a verdict. If they don't submit within 90 seconds, the AI's suggestions stand. With an AI Taskman, points are awarded automatically.
    - The results screen reveals what was on the back of the card and what the hidden note said.
-4. The contestant with the most points is crowned (the crown stays until the next champion) and gets +1 lifetime Win.
+6. **The live final task** on the studio stage, in front of everyone (a timing button, a sweet jar guess, a quiz or a written answer; `src/server/LiveTasks.luau`), judged on the spot.
+7. The contestant with the most points is crowned (the crown stays until the next champion) and gets +1 lifetime Win.
+
+Timings are in `src/shared/Config.luau` (`TasksPerEpisode`, `PrizeSeconds`, `PrizeRevealSeconds`, `ReplaySeconds`...).
 
 ### Roles
 
@@ -68,7 +78,7 @@ Start from an empty Baseplate and delete the default baseplate. `Config.MinConte
 | --- | --- | --- |
 | VIP | R$400 | Choose your studio seat, custom seat color, 5,000 Envelopes (once), 👑 crown tag in chat |
 | Season Pass | R$250 | This season's cool chairs (porch rocker, striped lawn chair, hay bale, beanbag) and cosmetics (propeller beanie, rainbow trail, Golden Pip). Kept after the season ends |
-| GOLD PASS | R$1,000 | Everything in VIP, golden chair, GOLD tag in chat, gold name |
+| GOLD PASS | R$1,000 | Everything in VIP, a golden throne in the studio, GOLD tag in chat, gold name |
 | STAR PASS | R$5,000 | Everything in GOLD, STAR tag in chat, and unlocks everything forever: every shop item, every season, Custom Outfit, Custom Games |
 | Custom Outfit | R$200 | Wear your own avatar's clothes instead of your random character's look (you keep the character's name) |
 
@@ -82,14 +92,14 @@ Passes stack: STAR includes GOLD, GOLD includes VIP, and STAR also includes the 
 
 Every episode, each contestant is dealt a different random character from `src/server/Systems/Characters.luau`: William Scott, Jake Turner, Angela Black, Rosa Martinez, Harold Greene, Betty Lou Parker, Marcus Bell, Diane Foster, Tommy Rivers, Evelyn Hart, Frank Mason, Grace Kim, Leo Castillo, Molly Quinn, Walter Brooks, Priya Patel, Dwayne Carter, Nora Fitzgerald, Buck Wilson and Sophie Laurent.
 
-Each character has a one-line bio and their own look (skin tone, hairstyle, outfit colors, and extras like glasses, a mustache, a cowboy hat, pearls or overalls), built from parts on the player's body. Players are called by their character's name all episode: in the studio, in the results and on their name tag. A "Tonight's cast" card introduces everyone at the start. At the end of the episode everyone gets their own avatar back. Custom Outfit owners keep their own clothes but still play as the character.
+Each character has a one-line bio and their own look: skin tone plus real Roblox catalog clothes, hair and accessories (applied with a HumanoidDescription), topped up with a few built extras like pearls or overalls. Players are called by their character's name all episode: in the studio, in the results and on their name tag. A "Tonight's cast" card introduces everyone at the start. At the end of the episode everyone gets their own avatar back. Custom Outfit owners keep their own clothes but still play as the character.
 
 ## Leaderboards and records
 
 Open the menu's **STATS** tab:
 
 - **My Stats:** game wins, task wins, lifetime points, tasks played, episodes played, hidden notes found, episodes hosted as Taskman, and how many house records you hold.
-- **Top Players:** global top 10s for task wins, game wins, lifetime points and hidden notes found. These also cycle on the two **Wall of Fame** boards, one by the front gate and one inside the barn.
+- **Top Players:** global top 10s for task wins, game wins, lifetime points and hidden notes found. These also cycle on the two **Wall of Fame** boards, both inside the studio barn (the lobby).
 - **Task Records:** the house record (best result ever) for every measured task, who holds it, and your personal best. Press a task to see its top 10.
 
 When someone breaks a house record, the studio announces it, and the results screen marks "NEW HOUSE RECORD!" or "Personal best!".
@@ -132,24 +142,39 @@ The exterior blends both reference photos:
 - **Inside:** front hall with stairs, living room with a working fireplace and the Taskman's portrait, dining room, study lined with books, checkerboard kitchen, sunroom, mudroom, garage with an old teal pickup truck ("Doris"), and Pip's attic room.
 - **Out back:** a brick patio with a grill and umbrella, a vegetable garden with a scarecrow, a garden shed, a pond with a dock, an orchard, a tire swing, and the **red gambrel barn** (the studio). Behind the barn, a fenced back field is used for the big outdoor tasks.
 
-Everything is made from parts and Roblox materials, so the place works without uploading anything. To push the graphics further, you can swap individual props for MeshParts later. Each builder is self-contained.
+Everything is made from parts and Roblox materials, so the place works even if no assets load. On top of that, the game loads free Creator Store material packs and prop models when it starts.
+
+## Assets: textures and models
+
+`src/shared/Assets.luau` lists every asset the game uses. Each ID was checked against the Roblox catalog or Creator Store.
+
+- **Material packs** override Roblox's base materials (grass, brick, wood planks, plaster, asphalt, marble) with high-resolution PBR textures, upgrading the whole house, grounds and studio at once.
+- **Prop models** replace the built-in duck, trophy, gnome, traffic cone, teapot, barrel, crate, watermelon and bucket. They are scaled to the same size and get an invisible hitbox, so carrying and scoring work exactly as before.
+- **Avatar items** for the Taskman, Pip and the 20 characters (clothes, hair, glasses, ties...).
+
+**Important:** Roblox only lets a game load Creator Store assets that the experience owner has taken. Log in as the owner and press **Get** on each material pack and prop model once:
+`https://create.roblox.com/store/asset/<id>` for every ID in `Assets.MaterialPacks` and `Assets.PropModels`. (Avatar items don't need this.) Anything that can't load is skipped with a warning in the Output window, and the built-in version is used instead.
 
 ## Project layout
 
 ```
-src/shared/            Config, Net (remotes), Quips (the AI Taskman's lines)
+src/shared/            Config, Net (remotes), Quips (the AI Taskman's lines), Assets (verified asset IDs)
 src/server/
   World/               House, Interior, Furniture, Grounds, Nature, Studio, Building (walls/windows/roofs)
-  Systems/             PlayerData (profiles), Characters (the cast), Cosmetics (passes + shop), Leaderboards,
-                       Roles (gamepasses), Party, Judge, Filter, Carry
+  Systems/             PlayerData (profiles), Characters (the cast), Avatars (catalog avatars), Cosmetics (passes + shop),
+                       Leaderboards, Roles (gamepasses), Party, Judge, Filter, Carry, Replay (filming + solo mode),
+                       MaterialPacks and PropModels (asset loaders)
   Mechanics/           18 task mechanics (Collect, Deliver, Throw, Stack, Build, Draw, Write, Guess,
                        Timing, Race, Claim, Endure, Find, Roll, Arrange, Hide, Fill, Quiz)
   TaskList/            the 174 task definitions (plain data)
   TaskRunner.luau      card table, hidden notes, task context
-  RoundManager.luau    episodes, studio judging, scoring
+  RoundManager.luau    episodes: field tasks, prize task, tapes and judging, live final, scoring
+  PrizeTask.luau       prize task boards and answer matching; PrizeQuestions.luau has the 100 questions
+  LiveTasks.luau       the live final tasks
   Places.luau          named places, hiding spots and countable "facts" about the house
-  Props.luau           about 50 props built from parts
-src/client/UI/         HUD, task card, task inputs (text, number, paint, quiz, kick, build), studio screens, menu
+  Props.luau           about 50 props built from parts (or from detailed models, see Assets)
+src/client/UI/         HUD, task card, task inputs (text, number, paint, quiz, kick, build), studio screens, menu,
+                       transitions, Replay (replay camera, prize reveal, solo fade)
 tools/                 offline test harness (Roblox API mock + bundler)
 ```
 

@@ -3,7 +3,7 @@
 -- Pass perks (Config.PassInfo):
 --   VIP      seat choice, custom seat color, 5,000 Envelopes (once), crown chat tag
 --   Season   this season's chairs, hats, trail and pet
---   GOLD     VIP + golden chair + GOLD chat tag + gold name
+--   GOLD     VIP + golden throne + GOLD chat tag + gold name
 --   STAR     GOLD + STAR chat tag + every item and season forever + Custom Outfit
 --   Custom Outfit  keep your own clothes instead of your random character's look
 -- Shop items (Config.ShopItems) are bought with Envelopes, or unlocked by the
@@ -321,7 +321,7 @@ end
 ---------------------------------------------------------------------------
 
 -- How this player's studio chair looks: { style, color? }
-function Cosmetics.seatLook(player: Player): { style: string, color: Color3?, gold: boolean }
+function Cosmetics.seatLook(player: Player): { style: string, color: Color3?, gold: boolean, champion: boolean? }
 	local profile = PlayerData.get(player)
 	local chair = equipped(player, "chair")
 	local choice = profile and profile.cosmetics.seatColor

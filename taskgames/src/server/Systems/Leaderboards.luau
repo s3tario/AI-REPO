@@ -108,6 +108,13 @@ local function mergeLocal(player: Player, profile: { [string]: any })
 	end
 end
 
+-- The userId at the top of a board (e.g. "GameWins"), if anyone.
+function Leaderboards.leader(key: string): number?
+	local list = boardCache[key]
+	local top = list and list[1]
+	return top and top.value > 0 and top.userId or nil
+end
+
 function Leaderboards.refresh()
 	for _, b in Leaderboards.Boards do
 		local ds = getOrdered(Config.DataStoreName .. "_LB_" .. b.key)
@@ -409,8 +416,8 @@ function Leaderboards.init(parent: Instance, defs: { any }, format: (any, number
 	local folder = Instance.new("Folder")
 	folder.Name = "WallsOfFame"
 	folder.Parent = parent
-	-- Beside the front walk, facing the gate; and inside the barn on the left wall.
-	buildBoard(folder, CFrame.lookAt(Vector3.new(-16, 0, 60), Vector3.new(-16, 0, 80)))
+	-- Inside the studio barn (the lobby), on both side walls of the audience area.
+	buildBoard(folder, CFrame.lookAt(Vector3.new(41.8, 0.5, -150), Vector3.new(20, 0.5, -150)))
 	buildBoard(folder, CFrame.lookAt(Vector3.new(-1.8, 0.5, -150), Vector3.new(20, 0.5, -150)))
 
 	task.spawn(function()

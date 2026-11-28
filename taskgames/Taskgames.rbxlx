@@ -1,4 +1,112 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="ReplicatedStorage" referent="RBX00000047"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX00000004"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="ReplicatedStorage" referent="RBX00000050"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX00000005"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">Assets</string><ProtectedString name="Source"><![CDATA[--!strict
+-- Roblox asset IDs used by Taskgames. Every ID here was checked against the
+-- Roblox catalog / Creator Store (name, creator, on sale) when it was added.
+--
+-- MATERIAL PACKS (free, from the Creator Store) give the house, grass and
+-- studio high-resolution PBR textures. The Roblox-made pack loads on its own.
+-- The others are from verified creators: open each link once while logged in
+-- as the experience owner and press "Get" so InsertService is allowed to
+-- load it. If a pack can't load, the game just keeps Roblox's default material.
+--   https://create.roblox.com/store/asset/<id>
+
+local Assets = {}
+
+Assets.MaterialPacks = {
+	-- Listed in priority order: the first pack to provide a base material wins.
+	{ id = 11392874817, name = "2k Realistic Grass PBR Material", creator = "AndiArbeitlol" },
+	{ id = 11417133447, name = "PBR-Main (Bricks/Concrete Pack)", creator = "mo2409" },
+	{ id = 12838171529, name = "Realistic Wood Plank", creator = "BLTStylish" },
+	{ id = 12015644368, name = "Wall Plaster Material", creator = "MaxBaxPamparapa" },
+	{ id = 12790045445, name = "Asphalt Material Variant", creator = "TheECOMaster" },
+	{ id = 10321967278, name = "Marble Tile PBR Material", creator = "N_ckD" },
+	{ id = 10841357434, name = "Realistic Material Variants - Duvall Drive", creator = "Roblox" },
+}
+
+-- Variants whose names contain any of these are not used as overrides
+-- (puddles and wallpaper would look odd on a whole material).
+Assets.SkipVariants = { "Puddle", "Wallpaper", "Stainless", "Wet" }
+
+-- Avatar items (HumanoidDescription). Classic shirts/pants and accessories.
+Assets.Hair = {
+	brown_charmer = 376548738, -- Brown Charmer Hair (Roblox)
+	lavender_updo = 451220849, -- Lavender Updo (Roblox)
+	true_blue = 451221329, -- True Blue Hair (Roblox)
+	pal = 63690008, -- Pal Hair, ginger (Roblox)
+	black_spiky = 16630147, -- Beautiful Hair for Beautiful People, black (Roblox)
+	brown = 62234425, -- Brown Hair (Roblox)
+	stylish_brown = 62743701, -- Stylish Brown Hair (Roblox)
+	messy = 26658141, -- Messy Hair (Roblox)
+	charming_fellow = 83013207, -- Charming Brown-haired Fellow (Roblox)
+	scene = 323476364, -- Brown Scene Hair (Roblox)
+	trecky = 32278814, -- Trecky Hair, dark brown (Roblox)
+	down_to_earth = 1772336109, -- Down to Earth Hair (Roblox)
+	sun_hat_brown = 236398736, -- Sun Hat & Brown Hair (Roblox)
+	straw_hat = 236398519, -- Beach Day Straw Hat and Hair (Roblox)
+}
+
+Assets.Shirts = {
+	grey_suit = 6554200369, -- Grey Suit w/ Black Vest [+] (TIX Clothing +)
+	white_suit = 6553589977, -- White Suit w/ Black Vest [+] (TIX Clothing +)
+	blue_plaid = 398635081, -- Blue Plaid Shirt (Roblox)
+	teal = 382537702, -- Teal Shirt (Roblox)
+	striped_denim = 144076436, -- Grey Striped Shirt with Denim Jacket (Roblox)
+	green_jersey = 382538059, -- Green Jersey (Roblox)
+	denim_hoodie = 398633584, -- Denim Jacket with White Hoodie (Roblox)
+	guitar_black_jacket = 382538295, -- Guitar Tee with Black Jacket (Roblox)
+	pastel_gray_jacket = 398634295, -- Pastel Starburst Top with Gray Jacket (Roblox)
+	purple_teal = 4047886060, -- Purple and Teal Top (Roblox)
+	motorcycle = 144076358, -- Blue and Black Motorcycle Shirt (Roblox)
+	roblox_jacket = 607785314, -- ROBLOX Jacket (Roblox)
+}
+
+Assets.Pants = {
+	grey_suit = 6555797786, -- Grey Suit w/ Black Vest [-] (TIX Clothing +)
+	white_suit = 6555794614, -- White Suit 'n' Black Vest [-] (TIX Clothing +)
+	black_slacks = 129459077, -- Black Slacks (Roblox)
+	jeans = 129458426, -- Jeans (Roblox)
+	dark_green_jeans = 144076760, -- Dark Green Jeans (Roblox)
+	black_jeans = 382537569, -- Black Jeans (Roblox)
+	beautiful_you_jeans = 398634487, -- Beautiful You Jeans (Roblox)
+	jean_shorts = 382537806, -- Jean Shorts (Roblox)
+	black_jeans_white_shoes = 398633812, -- Black Jeans with White Shoes (Roblox)
+	white_skirt = 6788903446, -- White Skirt with Socks (Valentier)
+}
+
+Assets.Accessories = {
+	nerd_glasses = { id = 11884330, kind = "Face" }, -- Nerd Glasses (Roblox)
+	reading_glasses = { id = 4197739997, kind = "Face" }, -- Reading Glasses (WhoToTrus)
+	horn_rimmed = { id = 22151904, kind = "Face" }, -- Horn Rimmed Glasses (Roblox)
+	sunglasses = { id = 51245241, kind = "Face" }, -- Sleek Sunglasses (Roblox)
+	white_mustache = { id = 4435441139, kind = "Face" }, -- Monopolist Mustache (maplestick)
+	beard = { id = 158066137, kind = "Face" }, -- Andrew's Beard (Roblox)
+	bow_tie = { id = 4602807964, kind = "Neck" }, -- Black Bow Tie (WhoToTrus)
+	blue_tie = { id = 28503039, kind = "Neck" }, -- Blue Roblox Tie (Roblox)
+	jade_necklace = { id = 376527115, kind = "Neck" }, -- Jade Necklace with Shell Pendant (Roblox)
+	cowboy_hat = { id = 78033693, kind = "Hat" }, -- Dude Ranch Cowboy Hat (Roblox)
+	red_beret = { id = 4623271709, kind = "Hat" }, -- Red Beret (DieSoft)
+	red_cap = { id = 48474313, kind = "Hat" }, -- Red Roblox Cap (Roblox)
+	headphones = { id = 96079043, kind = "Hat" }, -- Extreme Headphones (Roblox)
+	straw_hat = { id = 22023246, kind = "Hat" }, -- Tropical Straw Hat (Roblox)
+}
+
+-- Detailed prop models (Creator Store, free, no scripts). They replace the
+-- game's built-in part props of the same kind once loaded; until then, or if
+-- a model can't load, the built-in version is used. Like the material packs,
+-- press "Get" on each once as the experience owner.
+Assets.PropModels = {
+	duck = 5134201685, -- Rubber Duck (Kenekaise)
+	trophy = 1331624495, -- Trophy (Ashbashthesmash)
+	gnome = 2002909656, -- Garden Gnome (VERY GOOD: Building Company)
+	cone = 8952512774, -- Traffic Cone (TheDiamondjordan)
+	teapot = 5685897308, -- Utah teapot (Cheese127)
+	barrel = 204351788, -- Wooden Barrel (Yourius)
+	crate = 66229919, -- Wooden Crate / Box (DJKK)
+	watermelon = 8729248863, -- Watermelon (LDI_P)
+	bucket = 468219791, -- Bucket (Iz_0)
+}
+
+return Assets
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Every tunable setting for Taskgames lives here.
 
 local Config = {}
@@ -27,7 +135,7 @@ Config.GamePasses = {
 Config.PassInfo = {
 	{ key = "VIP", name = "VIP", price = 400, perks = { "Choose your seat in the studio", "Custom seat color", "5,000 Envelopes", "\u{1F451} crown tag in chat" } },
 	{ key = "Season", name = "Season Pass", price = 250, perks = { "This season's cool chairs", "This season's hats, trail and pet" } },
-	{ key = "Gold", name = "GOLD PASS", price = 1000, perks = { "Everything in VIP", "Golden chair", "GOLD tag in chat", "Gold name" } },
+	{ key = "Gold", name = "GOLD PASS", price = 1000, perks = { "Everything in VIP", "Golden throne in the studio", "GOLD tag in chat", "Gold name" } },
 	{ key = "Star", name = "STAR PASS", price = 5000, perks = { "Everything in GOLD PASS", "STAR tag in chat", "Unlocks everything forever: every shop item, every season, Custom Outfit and Custom Games" } },
 	{ key = "CustomOutfit", name = "Custom Outfit", price = 200, perks = { "Play in your own avatar's clothes instead of your random character's" } },
 }
@@ -106,7 +214,10 @@ Config.StudioOwnsAllPasses = true
 ---------------------------------------------------------------------------
 Config.MinContestants = 1 -- raise to 2+ for live servers
 Config.MaxContestants = 5 -- extra players watch from the studio audience
-Config.TasksPerEpisode = 5
+Config.TasksPerEpisode = 4 -- field tasks (played solo, filmed); plus the prize task and a live final
+Config.PrizeSeconds = 40 -- time to type what you "brought in"
+Config.PrizeRevealSeconds = 4 -- each contestant's item and its value on the big screen
+Config.ReplaySeconds = 9 -- each contestant's tape is sped up to fit this
 Config.IntermissionSeconds = 25
 Config.CardReadSeconds = 12 -- time to read the card before the clock starts
 Config.CountdownSeconds = 3
@@ -147,7 +258,7 @@ Config.DataStoreName = "Taskgames_v1"
 Config.PartyMemoryMap = "TaskgamesParties_v1"
 
 return Config
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000002"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[--!strict
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Remotes. The server creates them; clients wait for them.
 --   GameEvent   server -> client   (kind: string, data: table)
 --   TaskAction  client -> server   (action: string, payload: any)  during a task
@@ -192,7 +303,7 @@ return {
 	TaskAction = remote("TaskAction"),
 	Request = remote("Request"),
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">Quips</string><ProtectedString name="Source"><![CDATA[--!strict
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">Quips</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Everything the AI Taskman says. All original lines.
 
 local Quips = {}
@@ -236,6 +347,13 @@ Quips.JudgedLines = {
 	"Some of these made me laugh. Some made me worry. Here are the points.",
 }
 
+Quips.TapeLines = {
+	"Roll the tape for %s. Pip, the popcorn.",
+	"Let's watch %s. I've already seen it. I've seen things.",
+	"%s. The footage doesn't lie. Unlike some of you.",
+	"Here comes %s. Brace yourselves.",
+}
+
 Quips.ChampionLines = {
 	"%s is tonight's Taskgames champion. Wear the crown. Try not to be insufferable.",
 	"The episode goes to %s. I'm contractually obliged to say well done. Well done.",
@@ -254,7 +372,7 @@ function Quips.format(list: { string }, name: string): string
 end
 
 return Quips
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX00000048"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX0000003B"><Properties><string name="Name">Server</string><ProtectedString name="Source"><![CDATA[-- Taskgames: server entry point.
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX00000051"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000043"><Properties><string name="Name">Server</string><ProtectedString name="Source"><![CDATA[-- Taskgames: server entry point.
 
 local World = require(script.World)
 local PlayerData = require(script.Systems.PlayerData)
@@ -266,7 +384,13 @@ local TaskList = require(script.TaskList)
 local TaskRunner = require(script.TaskRunner)
 local RoundManager = require(script.RoundManager)
 
+local MaterialPacks = require(script.Systems.MaterialPacks)
+local PropModels = require(script.Systems.PropModels)
+
 local root = World.build()
+MaterialPacks.start() -- high-res textures load in the background
+PropModels.start() -- detailed prop models replace the built-in ones as they load
+task.spawn(World.Studio.useAvatars) -- real avatars for the Taskman and Pip
 PlayerData.init()
 Roles.getProfileView = function(player)
 	local profile = PlayerData.get(player)
@@ -288,7 +412,7 @@ Party.init()
 Cosmetics.init()
 Leaderboards.init(root, TaskList.all, TaskRunner.format, TaskRunner.higherIsBetter, TaskRunner.isJudged)
 RoundManager.start()
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">Kit</string><ProtectedString name="Source"><![CDATA[-- Part-building and player helpers shared by the world builders and tasks.
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Kit</string><ProtectedString name="Source"><![CDATA[-- Part-building and player helpers shared by the world builders and tasks.
 
 local Players = game:GetService("Players")
 
@@ -543,7 +667,74 @@ function Kit.vary(color: Color3, amount: number, rng: Random?): Color3
 end
 
 return Kit
-]]></ProtectedString></Properties></Item><Item class="Folder" referent="RBX00000018"><Properties><string name="Name">Mechanics</string></Properties><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Arrange</string><ProtectedString name="Source"><![CDATA[-- ARRANGE: put props onto your shelf in the right order, as fast as you can.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">LiveTasks</string><ProtectedString name="Source"><![CDATA[-- Live tasks: the episode's final task, played on the studio stage in front
+-- of the Taskman, Pip and the audience. One is picked at random each episode.
+-- (Not part of TaskList: these never appear as field tasks.)
+return {
+	{
+		id = "live_count_sixty",
+		title = "Live: Silent Minute",
+		kind = "Timing",
+		place = "studio",
+		duration = 90,
+		front = "LIVE TASK.\n\nPress the button on your screen when you think exactly 60 seconds have passed since the whistle.\n\nNo clocks, no counting out loud. Closest to 60 seconds wins.",
+		params = { target = 60, trigger = "button", buttonLabel = "NOW!" },
+	},
+	{
+		id = "live_count_random",
+		title = "Live: Hold Your Nerve",
+		kind = "Timing",
+		place = "studio",
+		duration = 70,
+		front = "LIVE TASK.\n\nPress the button when exactly {T} seconds have passed since the whistle.\n\nThe audience may try to put you off. Closest wins.",
+		params = { range = { 25, 45 }, trigger = "button", buttonLabel = "NOW!" },
+	},
+	{
+		id = "live_jar_sweets",
+		title = "Live: The Sweet Jar",
+		kind = "Guess",
+		place = "studio",
+		duration = 45,
+		front = "LIVE TASK.\n\nHow many sweets are in the jar beside the card table?\n\nType your guess. Closest guess wins.",
+		params = { spawn = { prop = "jellybean", min = 25, max = 70, container = "jar" }, prompt = "How many sweets?" },
+	},
+	{
+		id = "live_episode_quiz",
+		title = "Live: Were You Paying Attention?",
+		kind = "Quiz",
+		place = "studio",
+		duration = 60,
+		front = "LIVE TASK.\n\nFive questions about the house and studio. You can't leave the stage.\n\nMost correct answers wins. Ties go to whoever submits first.",
+		params = {
+			questions = {
+				{ q = "What color is the studio barn?", options = { "Red", "Blue", "White", "Green" }, answer = 1 },
+				{ q = "What does Pip carry around?", options = { "A clipboard", "A trumpet", "A goose", "An umbrella" }, answer = 1 },
+				{ q = "What does the Taskman sit on?", options = { "A beanbag", "A throne", "A stool", "A hay bale" }, answer = 2 },
+				{ q = "What is the weathervane animal above the garage?", options = { "Horse", "Rooster", "Whale", "Fox" }, answer = 2 },
+				{ q = "What color is the front door of the house?", options = { "Red", "Brown wood", "Black", "Yellow" }, answer = 2 },
+			},
+		},
+	},
+	{
+		id = "live_one_word",
+		title = "Live: The Taskman in One Word",
+		kind = "Write",
+		place = "studio",
+		duration = 45,
+		front = "LIVE TASK.\n\nDescribe the Taskman in one word.\n\nMost flattering, cleverest or funniest word wins. The Taskman decides.",
+		params = { maxLength = 30, placeholder = "One word..." },
+	},
+	{
+		id = "live_slogan",
+		title = "Live: A New Slogan",
+		kind = "Write",
+		place = "studio",
+		duration = 60,
+		front = "LIVE TASK.\n\nWrite a new slogan for Taskgames.\n\nBest slogan wins.",
+		params = { maxLength = 80, placeholder = "Taskgames: ..." },
+	},
+}
+]]></ProtectedString></Properties></Item><Item class="Folder" referent="RBX0000001A"><Properties><string name="Name">Mechanics</string></Properties><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">Arrange</string><ProtectedString name="Source"><![CDATA[-- ARRANGE: put props onto your shelf in the right order, as fast as you can.
 -- params:
 --   prop    book | can | pumpkin | pillow | teacup | trophy ...
 --   count?  (5)
@@ -714,7 +905,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">Build</string><ProtectedString name="Source"><![CDATA[-- BUILD (judged): make something on your own plot from a palette of blocks.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000009"><Properties><string name="Name">Build</string><ProtectedString name="Source"><![CDATA[-- BUILD (judged): make something on your own plot from a palette of blocks.
 -- The Taskman (or the AI) judges the results in the studio.
 -- params:
 --   palette? "default" | "snow" | "wood" | "garden" | "candy"
@@ -878,7 +1069,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">Claim</string><ProtectedString name="Source"><![CDATA[-- CLAIM: every tile you stand on turns your colour; tiles can be stolen.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Claim</string><ProtectedString name="Source"><![CDATA[-- CLAIM: every tile you stand on turns your colour; tiles can be stolen.
 -- params: grid? (14), tile? (5)
 
 local M = { kind = "Claim", unit = "tiles", decimals = 0, higherIsBetter = true }
@@ -960,7 +1151,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000009"><Properties><string name="Name">Collect</string><ProtectedString name="Source"><![CDATA[-- COLLECT: gather props scattered around one or more places.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Collect</string><ProtectedString name="Source"><![CDATA[-- COLLECT: gather props scattered around one or more places.
 -- params:
 --   prop, count, value? (1), areas? { place, ... } (default: task place)
 --   golden? { prop, count, value }   bonus items
@@ -1093,7 +1284,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Deliver</string><ProtectedString name="Source"><![CDATA[-- DELIVER: carry an item from the start to a destination.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Deliver</string><ProtectedString name="Source"><![CDATA[-- DELIVER: carry an item from the start to a destination.
 -- params:
 --   prop             item carried in front of you (egg, teacup, watermelon...)
 --   to               destination place (a glowing pad is put there)
@@ -1279,7 +1470,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Draw</string><ProtectedString name="Source"><![CDATA[-- DRAW (judged): paint a picture on a 24x24 canvas. Judged in the studio.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Draw</string><ProtectedString name="Source"><![CDATA[-- DRAW (judged): paint a picture on a 24x24 canvas. Judged in the studio.
 -- params: size? (24)
 -- Client sends Submit { pixels = string of size*size digits "0"-"8" }
 -- ("0" = blank, 1-8 = palette colours).
@@ -1331,7 +1522,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Endure</string><ProtectedString name="Source"><![CDATA[-- ENDURE: stay on the platform the longest.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Endure</string><ProtectedString name="Source"><![CDATA[-- ENDURE: stay on the platform the longest.
 -- params:
 --   mode = "shrink" (the platform shrinks) | "sweep" (a spinning bar knocks
 --          you off unless you jump it) | "sink" (tiles drop away at random)
@@ -1474,7 +1665,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Fill</string><ProtectedString name="Source"><![CDATA[-- FILL: ferry water from a source to your barrel in a leaky container.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Fill</string><ProtectedString name="Source"><![CDATA[-- FILL: ferry water from a source to your barrel in a leaky container.
 -- params:
 --   container  teacup | bucket | sponge | spoon  (sets how much it holds)
 --   source     place where you fill up (pond, kitchen, ...)
@@ -1601,7 +1792,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Find</string><ProtectedString name="Source"><![CDATA[-- FIND: search the house or garden for hidden things.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000010"><Properties><string name="Name">Find</string><ProtectedString name="Source"><![CDATA[-- FIND: search the house or garden for hidden things.
 -- params:
 --   prop       what's hidden (spoon, key, glasses, bolt, sock, golden_egg, trophy...)
 --   color?     tint (e.g. gold spoon)
@@ -1764,7 +1955,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Guess</string><ProtectedString name="Source"><![CDATA[-- GUESS: estimate a number. Closest wins.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">Guess</string><ProtectedString name="Source"><![CDATA[-- GUESS: estimate a number. Closest wins.
 -- params (one of):
 --   answer = number                       fixed answer written into the task
 --   fact = "pickets"                      a counted fact about the world (Places facts)
@@ -1843,7 +2034,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000010"><Properties><string name="Name">Hide</string><ProtectedString name="Source"><![CDATA[-- HIDE: stay out of sight of Pip's patrol robot for as long as possible.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">Hide</string><ProtectedString name="Source"><![CDATA[-- HIDE: stay out of sight of Pip's patrol robot for as long as possible.
 -- params:
 --   cover?  number of hay bales / crates scattered for hiding behind (14)
 --   speed?  robot walk speed (12)
@@ -1910,7 +2101,9 @@ function M.new(ctx)
 		if dir.Magnitude > 0.01 then
 			-- Turn smoothly towards the goal, sweeping its gaze
 			local want = dir.Unit
-			facing = facing:Lerp(want, math.min(1, dt * 3)).Unit
+			local turned = facing:Lerp(want, math.min(1, dt * 3))
+			-- (turning to face straight behind passes through zero length)
+			facing = turned.Magnitude > 0.05 and turned.Unit or want
 			pos += want * math.min(speed * dt, dir.Magnitude)
 		end
 		local sway = math.sin(os.clock() * 1.5) * 0.5
@@ -1966,7 +2159,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">Quiz</string><ProtectedString name="Source"><![CDATA[-- QUIZ: multiple-choice questions, often about the house itself.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">Quiz</string><ProtectedString name="Source"><![CDATA[-- QUIZ: multiple-choice questions, often about the house itself.
 -- params:
 --   questions = { { q = "...", options = { "a", "b", "c", "d" }, answer = 2 }, ... }
 --   or a question may use a fact instead of fixed options:
@@ -2056,7 +2249,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">Race</string><ProtectedString name="Source"><![CDATA[-- RACE: visit checkpoints, then get back to the task card. Fastest wins.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Race</string><ProtectedString name="Source"><![CDATA[-- RACE: visit checkpoints, then get back to the task card. Fastest wins.
 -- params:
 --   checkpoints  list of place names, or "spot:<clue spot name>" entries
 --   ordered?     must be visited in the listed order (default true)
@@ -2227,7 +2420,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">Roll</string><ProtectedString name="Source"><![CDATA[-- ROLL: kick/push a ball so it stops as close to the target line as possible.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Roll</string><ProtectedString name="Source"><![CDATA[-- ROLL: kick/push a ball so it stops as close to the target line as possible.
 -- params:
 --   ball      watermelon | bowling_ball | beach_ball | pumpkin | tire | football
 --   distance? how far away the target is (40)
@@ -2372,7 +2565,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Stack</string><ProtectedString name="Source"><![CDATA[-- STACK: build the tallest tower on your own pad from a pile of props.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">Stack</string><ProtectedString name="Source"><![CDATA[-- STACK: build the tallest tower on your own pad from a pile of props.
 -- params:
 --   prop    crate | book | can | pillow | hay_bale | chair | tire | pumpkin ...
 --   count?  props each (12)
@@ -2531,7 +2724,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">Throw</string><ProtectedString name="Source"><![CDATA[-- THROW: throw things at a target. Equip the throwable and click/tap to aim.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">Throw</string><ProtectedString name="Source"><![CDATA[-- THROW: throw things at a target. Equip the throwable and click/tap to aim.
 -- params:
 --   projectile  prop used for looks (tomato, beanbag, football, sock, egg...)
 --   target      prop at the far end (gong, bucket, hoop, barrel, tire, target)
@@ -2734,7 +2927,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">Timing</string><ProtectedString name="Source"><![CDATA[-- TIMING: do something at exactly the right moment, with no clock on screen.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000018"><Properties><string name="Name">Timing</string><ProtectedString name="Source"><![CDATA[-- TIMING: do something at exactly the right moment, with no clock on screen.
 -- params:
 --   target = seconds | range = { min, max }  (a random target is written into the card text as {T})
 --   trigger = "plate" (step on a plate across the area) | "bell" (ring the bell)
@@ -2824,7 +3017,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000017"><Properties><string name="Name">Write</string><ProtectedString name="Source"><![CDATA[-- WRITE (judged): type an answer (a slogan, a poem, an excuse...). Answers
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">Write</string><ProtectedString name="Source"><![CDATA[-- WRITE (judged): type an answer (a slogan, a poem, an excuse...). Answers
 -- are run through Roblox's text filter before anyone else sees them.
 -- params: maxLength? (150), placeholder?
 -- Client sends Submit { text = string }
@@ -2880,7 +3073,7 @@ function M.new(ctx)
 end
 
 return M
-]]></ProtectedString></Properties></Item></Item><Item class="ModuleScript" referent="RBX00000019"><Properties><string name="Name">Places</string><ProtectedString name="Source"><![CDATA[-- Registry of named locations, hidden-clue spots and countable facts.
+]]></ProtectedString></Properties></Item></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">Places</string><ProtectedString name="Source"><![CDATA[-- Registry of named locations, hidden-clue spots and countable facts.
 -- World builders fill it in; tasks read from it.
 --
 --   place: an area where a task can be set. cframe sits at floor level in the
@@ -2966,7 +3159,283 @@ function Places.placeNames(): { string }
 end
 
 return Places
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001A"><Properties><string name="Name">Props</string><ProtectedString name="Source"><![CDATA[-- Prop factory. Props.make(kind, cframe, opts) returns a Model whose parts are
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001C"><Properties><string name="Name">PrizeQuestions</string><ProtectedString name="Source"><![CDATA[-- The prize task: before every episode each contestant is told to "bring in"
+-- something. In the studio they type what they brought, and it is looked up
+-- on the Taskman's secret board. Every answer on a board is worth 1-100;
+-- anything not on the board is worth nothing (unless a human Taskman says so).
+--
+-- Format: q = the prize task as read out, a = "answer:alias:alias=value; ..."
+-- Aliases are other ways of saying the same thing. Matching ignores case,
+-- punctuation, "a/an/the/my/some", plurals and small typos.
+
+return {
+	{ q = "Bring in the most useful thing to have in a kitchen drawer.", a = "scissors:shears=88; knife:knives=84; spoon=70; tape:sticky tape:scotch tape=66; batteries:battery=64; rubber band:elastic band=58; pen=55; bottle opener=52; lighter:matches=50; takeout menu:menu=40; twist tie=34; tape measure:measuring tape=30; chopsticks=26; birthday candle:candle=20; coupon=12" },
+	{ q = "Bring in the best thing to find on a beach.", a = "seashell:shell=92; sand dollar=86; starfish=80; sea glass=74; treasure:treasure chest=70; message in a bottle:bottle=66; crab=60; pearl=58; sandcastle=50; driftwood=46; coconut=40; towel=30; sunglasses=24; seaweed=14; jellyfish=6" },
+	{ q = "Bring in the most impressive thing you could keep in a garage.", a = "car=95; motorcycle:motorbike=88; boat=82; sports car=80; tools:toolbox=64; lawn mower:mower=60; bicycle:bike=56; workbench=48; freezer=44; golf cart=42; jet ski=40; drum kit:drums=34; christmas decorations=20; boxes=12; spider=4" },
+	{ q = "Bring in the thing most likely to be found in a grandmother's handbag.", a = "tissue:tissues:hanky:handkerchief=92; mints:mint=86; candy:sweets:butterscotch=80; lipstick=72; reading glasses:glasses=70; coupons:coupon=64; purse:wallet=60; photos:photographs=54; keys=50; hand cream:lotion=46; pen=40; band aid:plaster=34; rain bonnet=28; knitting=22; safety pin=16" },
+	{ q = "Bring in the best excuse for being late, in physical form.", a = "alarm clock=90; flat tire:tire:tyre=86; traffic cone:cone=80; map=72; dog=70; broken watch:watch=66; train ticket:ticket=60; car keys:keys=58; umbrella=50; coffee=48; doctor's note:note=44; phone=40; slipper:slippers=34; pillow=28; goose=18" },
+	{ q = "Bring in the most valuable thing that fits in your pocket.", a = "diamond=96; gold bar:gold=92; ring:wedding ring=88; watch=82; phone:smartphone=78; credit card:card=72; cash:money:wallet=70; rare coin:coin=60; key:car key=54; stamp:rare stamp=50; lottery ticket=46; usb stick:flash drive=36; pebble:rock=10; lint=2" },
+	{ q = "Bring in the thing you would least want to step on barefoot.", a = "lego:lego brick=96; pin:thumbtack:drawing pin=90; nail=86; glass:broken glass=84; plug=78; hedgehog=72; cactus=70; bee=66; slug=58; snail=54; dog poop:poop=50; crab=46; gum:chewing gum=40; banana peel=30; grape=20" },
+	{ q = "Bring in the best thing to take to a desert island.", a = "boat=94; knife=90; water=86; satellite phone:phone=80; fishing rod=72; tent=70; lighter:matches=68; rope=60; first aid kit=58; flare gun:flares=54; sunscreen=46; hat=40; book=36; volleyball:ball=30; friend=24" },
+	{ q = "Bring in the most annoying sound you can carry.", a = "alarm clock=92; vuvuzela=88; car alarm=84; baby=80; drum=72; whistle=70; kazoo=66; recorder=62; dentist drill:drill=58; mosquito=54; squeaky toy=50; air horn=48; bagpipes=44; nails on chalkboard:chalkboard=40; cymbals=30" },
+	{ q = "Bring in the thing most likely to make a toddler cry.", a = "broccoli=88; bath:bathtub=82; vacuum:vacuum cleaner=80; needle:shot=76; clown=72; balloon popping:popped balloon=68; hairbrush=62; sunscreen=56; car seat=50; nap:pillow=46; shoes=40; mask=36; wrong cup:cup=30; bedtime=20; sock=12" },
+	{ q = "Bring in the most impressive thing you have ever won.", a = "trophy=94; gold medal:medal=90; car=88; lottery:jackpot=84; belt:championship belt=78; ribbon:rosette=66; certificate=60; cash prize:money=58; holiday:vacation=56; goldfish=50; teddy bear:stuffed animal=46; plaque=42; scholarship=40; argument=30; raffle prize=20" },
+	{ q = "Bring in the thing that would make the best hat.", a = "bucket=88; traffic cone:cone=86; tea cozy=80; pumpkin=74; lampshade=72; bowl=70; flower pot:plant pot=64; colander=62; cake=56; box=50; watermelon=46; pizza box=40; sock=30; cat=26; sandwich=20" },
+	{ q = "Bring in the smelliest thing you can find.", a = "skunk=94; cheese:blue cheese=90; sock:socks=86; rotten egg:egg=82; garbage:trash:rubbish=80; durian=74; onion=68; garlic=64; fish=62; gym bag=56; diaper:nappy=54; perfume=40; candle=30; dog=26; shoe=20" },
+	{ q = "Bring in the best thing to hit a piñata with.", a = "bat:baseball bat=94; stick=88; broom=80; golf club=74; hockey stick=70; tennis racket:racket=64; frying pan:pan=60; rolling pin=56; umbrella=52; cricket bat=50; pool noodle=40; leg of lamb=34; baguette=30; shoe=24; fish=14" },
+	{ q = "Bring in the most surprising thing to find in a fridge.", a = "phone=88; keys=84; shoe=80; remote:tv remote=78; wallet=72; book=66; snake=62; socks=58; cat=54; lipstick=50; batteries=48; money:cash=44; nail polish=40; flower:flowers=36; film=26" },
+	{ q = "Bring in the thing a pirate would value most.", a = "treasure:treasure chest=96; gold:gold coins=92; map:treasure map=88; ship:boat=84; parrot=78; sword:cutlass=74; rum=70; eye patch=62; telescope:spyglass=60; hook=58; compass=54; cannon=50; hat:pirate hat=44; peg leg=40; plank=26" },
+	{ q = "Bring in the most dangerous thing you could hide in a sandwich.", a = "knife=90; razor blade:blade=86; scorpion=84; bee=78; chili:ghost pepper:hot pepper=74; glass=72; nail=66; fish hook:hook=62; spider=58; peanut=54; tooth=40; mousetrap=36; bone=30; olive pit:pit=24; mustard=12" },
+	{ q = "Bring in the best thing to use as an umbrella.", a = "newspaper=88; bin bag:trash bag:garbage bag=84; tarp=82; lampshade=74; pizza box:box=70; leaf:big leaf=66; jacket:coat=64; satellite dish=56; table=52; shower cap=48; bucket=46; book=40; frying pan=34; duck=20; sieve=4" },
+	{ q = "Bring in the thing most likely to start an argument at dinner.", a = "phone=88; bill:check=86; last slice:last piece=82; remote=76; politics:newspaper=72; ketchup=64; pineapple pizza:pineapple=60; board game:monopoly=58; sprouts:brussels sprouts=50; wine=46; mother in law=44; seating plan=36; salt=30; fork=20; candle=10" },
+	{ q = "Bring in the most magnificent vegetable.", a = "pumpkin=94; giant marrow:marrow=88; cabbage=80; broccoli=74; carrot=72; cauliflower=68; corn:sweetcorn=66; eggplant:aubergine=62; artichoke=58; leek=54; beetroot:beet=50; potato=48; onion=44; pea=20; radish=16" },
+	{ q = "Bring in the best thing to bribe a dog with.", a = "bacon=94; steak=92; sausage=88; bone=86; ball:tennis ball=80; cheese=76; chicken=74; treat:dog treat=72; peanut butter=64; squeaky toy=58; ham=56; sock=40; slipper=34; belly rub=30; carrot=16" },
+	{ q = "Bring in the thing you would most like to find under your pillow.", a = "money:cash=92; gold coin:coin=86; diamond=84; chocolate=76; note:love letter=72; tooth fairy money=70; ticket=64; phone=56; puppy=54; kitten=52; keys=40; book=36; teddy=32; spider=4; tooth=10" },
+	{ q = "Bring in the most impressive thing you can lift over your head.", a = "car=96; person:friend=88; piano=86; motorcycle=82; fridge=80; sofa:couch=74; barbell:weights=72; tree=68; anvil=64; boulder:rock=60; tv:television=52; chair=40; cat=32; dog=30; balloon=6" },
+	{ q = "Bring in the best thing to have in your car during a long road trip.", a = "snacks:snack=92; music:playlist=88; water=84; map=78; phone charger:charger=76; pillow=66; spare tire:spare tyre=64; sunglasses=60; coffee=58; blanket=50; first aid kit=48; jumper cables=46; games=40; dog=32; bucket=10" },
+	{ q = "Bring in the thing most likely to be found at the back of a closet.", a = "shoes=88; skeleton=86; old clothes:clothes=84; box:boxes=80; wedding dress=72; vacuum cleaner=70; suitcase=66; christmas presents:presents=64; ghost=56; coat hanger:hanger=54; photo album=50; costume=46; tennis racket=40; cat=30; narnia=20" },
+	{ q = "Bring in the best thing to keep a secret in.", a = "safe=94; diary=90; locked box:lockbox:box=86; book:hollow book=80; jar=70; envelope=66; sock=60; shoe=56; drawer=52; mattress=50; cookie jar=46; teddy bear=44; piggy bank=40; brain:head=36; vase=26" },
+	{ q = "Bring in the most stylish thing to wear to a wedding.", a = "suit=92; tuxedo=90; dress=88; hat:fascinator=82; tie=72; bow tie=70; high heels:heels=66; necklace=62; cufflinks=58; gloves=46; flower:buttonhole=44; sunglasses=40; crown=34; sneakers:trainers=20; pajamas=10" },
+	{ q = "Bring in the thing a superhero would most need on a day off.", a = "couch:sofa=88; pizza=84; remote:tv remote=80; pillow=76; coffee=72; disguise:glasses=70; phone=66; washing machine:laundry=60; comic book=56; cape=50; hammock=48; sunscreen=40; ice cream=38; dog=34; kryptonite=20" },
+	{ q = "Bring in the best thing to bring to a picnic.", a = "sandwiches:sandwich=92; blanket=90; basket=86; strawberries:fruit=76; cake=72; lemonade=70; cheese=68; chips:crisps=64; frisbee=58; umbrella=50; ants=40; sun hat=38; wasp spray=36; ball=34; chess=20" },
+	{ q = "Bring in the thing most likely to break first in a house.", a = "light bulb:bulb=92; plate=86; glass=84; remote=78; toaster=72; phone=70; door handle=64; vase=62; mug:cup=60; chair=56; toilet seat=50; washing machine=48; window=46; zipper=40; heart=20" },
+	{ q = "Bring in the most useless gift you could give someone.", a = "socks=88; fruitcake=84; ugly sweater:sweater=82; mug=78; candle=74; soap=70; ornament=66; calendar=62; keyring:keychain=60; fidget spinner=56; ice to an eskimo:ice=40; sand=36; empty box:box=30; rock=26; air=20" },
+	{ q = "Bring in the best thing to use as a pillow.", a = "teddy bear:stuffed animal=90; coat:jacket=86; jumper:sweater=82; towel=78; dog=74; marshmallows=70; book=60; backpack:bag=58; cat=54; loaf of bread:bread=52; rolled up blanket:blanket=50; hay=46; moss=40; brick=4; arm=30" },
+	{ q = "Bring in the thing you'd most want with you during a zombie apocalypse.", a = "chainsaw=92; shotgun=90; baseball bat:bat=86; crossbow=82; food:canned food=80; water=78; car=76; first aid kit=72; knife=70; machete=68; radio=60; map=56; dog=52; friend=48; banjo=10" },
+	{ q = "Bring in the most impressive breakfast item.", a = "full english:fry up=94; pancakes:pancake stack=92; waffles=88; eggs benedict=84; bacon=80; croissant=72; omelette=70; french toast=68; avocado toast=60; cereal=50; toast=46; yogurt=40; fruit=36; coffee=32; porridge:oatmeal=30" },
+	{ q = "Bring in the best thing to find in a treasure chest.", a = "gold=96; diamond=92; jewels:jewel=88; crown=84; pearls:pearl=78; coins=76; ruby=72; emerald=70; map=60; sword=56; necklace=54; skull=40; letter=30; sand=10; moths=4" },
+	{ q = "Bring in the thing most likely to get you stopped at airport security.", a = "knife=94; gun=92; scissors=86; water bottle:water=84; lighter=78; snake=74; sword=72; liquid=70; aerosol=62; fireworks=60; baseball bat=56; jam=50; nail file=46; laptop=40; cheese=30" },
+	{ q = "Bring in the best thing to shout through to get someone's attention.", a = "megaphone:loudspeaker=96; microphone=88; traffic cone:cone=84; paper towel tube:tube=72; rolled up paper:paper=66; hands=60; horn:air horn=58; trumpet=54; pipe=46; funnel=44; can=40; letterbox=34; tissue box=20; window=16; sock=4" },
+	{ q = "Bring in the most impressive thing made of paper.", a = "origami crane:origami:paper crane=92; paper plane:paper airplane=86; book=84; map=76; lantern:paper lantern=74; money:banknote=72; kite=66; fan=60; crown=56; boat=54; certificate=50; newspaper=46; envelope=40; receipt=20; napkin=14" },
+	{ q = "Bring in the best thing to sit on that isn't a chair.", a = "sofa:couch=92; beanbag=90; stool=86; bench=82; throne=80; swing=74; hay bale=70; box=66; bucket=60; tree stump:stump=58; rock=54; horse=52; ball=46; cushion=44; cake=10" },
+	{ q = "Bring in the most impressive thing you could build with sticks.", a = "house:hut=94; raft=90; bridge=86; treehouse=84; fort=80; fence=72; ladder=68; bow and arrow:bow=64; birdhouse=60; tepee=58; spear=54; chair=50; boat=48; fire=44; star=30" },
+	{ q = "Bring in the thing that best represents your hometown.", a = "flag=86; map=82; postcard=80; football shirt:jersey=76; local food:food=74; photo=72; rock=60; key to the city:key=58; brick=54; pine cone=40; snow globe=50; newspaper=46; mug=44; seagull=30; pothole=20" },
+	{ q = "Bring in the most dramatic thing you could wear to a job interview.", a = "cape=92; crown=88; tuxedo=84; ball gown:gown=80; top hat=76; sunglasses=70; suit of armor:armour:armor=68; tiara=64; superhero costume:costume=60; wig=56; bow tie=50; monocle=48; feather boa=46; clown nose=40; pajamas=30" },
+	{ q = "Bring in the best thing to use as a boat.", a = "bathtub:bath=92; canoe=90; raft=86; surfboard=82; door=78; inflatable:lilo:air mattress=74; barrel=70; table=62; wheelie bin:bin=58; suitcase=54; umbrella=50; pumpkin=48; shoe=40; box=34; sponge=26" },
+	{ q = "Bring in the thing that would make the worst pet.", a = "shark=92; snake=88; scorpion=86; crocodile:alligator=84; spider=80; skunk=76; tiger=74; bear=72; mosquito=70; porcupine=64; rock:pet rock=58; jellyfish=54; goose=50; wasp=48; toaster=30" },
+	{ q = "Bring in the most delicious thing you could find in a vending machine.", a = "chocolate bar:chocolate=94; chips:crisps=88; cookies:cookie=82; soda:fizzy drink:cola=80; candy=76; peanuts=66; pretzels=62; granola bar=58; water=40; sandwich=50; gum=46; popcorn=44; mints=36; juice=34; apple=30" },
+	{ q = "Bring in the best thing to measure something with.", a = "tape measure:measuring tape=96; ruler=94; yardstick=86; scales=80; measuring cup=76; thermometer=70; protractor=66; string=60; feet:foot=56; hand=52; stopwatch=48; banana=46; pencil=40; shoe=38; stick=30" },
+	{ q = "Bring in the most valuable thing you could find in an attic.", a = "painting=92; antique=88; jewelry:jewellery=86; gold=84; old coins:coins=78; comic book:comics=74; violin=72; letters=60; trunk=58; photos=56; teddy bear=46; toy train=50; ghost=40; bat=20; dust=4" },
+	{ q = "Bring in the best thing to carry water in.", a = "bucket=94; bottle:water bottle=92; jug=88; flask:thermos=84; watering can=78; cup=72; bowl=66; balloon=60; boot=54; hat=50; bathtub=48; pan=46; hands=40; sponge=36; sieve=2" },
+	{ q = "Bring in the most impressive thing you could pull out of a hat.", a = "rabbit=96; dove=90; flowers:bouquet=86; scarf:scarves=82; money=78; another hat:hat=74; snake=66; cat=62; coin=60; card=58; balloon=54; egg=50; hamster=46; flag=44; hair=10" },
+	{ q = "Bring in the best thing to wake someone up with.", a = "alarm clock:alarm=94; coffee=90; cold water:water=86; air horn=84; trumpet=78; bacon=76; dog=72; cymbals=70; kiss=66; feather=60; bucket=56; rooster=54; drum=52; bell=50; pan=44" },
+	{ q = "Bring in the thing most likely to be in a magician's pocket.", a = "cards:deck of cards=96; wand=92; coin=86; scarf:handkerchief=82; rabbit=78; dove=74; rope=70; rings=64; ball=60; flower=56; egg=50; money=48; key=40; sponge=36; lint=6" },
+	{ q = "Bring in the best thing to keep you warm in winter.", a = "coat:jacket=94; blanket=92; scarf=86; gloves:mittens=84; hot water bottle=82; hat:beanie=78; fire:fireplace=76; jumper:sweater=74; heater=72; hot chocolate=70; boots=64; dog=56; cat=54; soup=52; tea=50" },
+	{ q = "Bring in the most impressive thing you can balance on your head.", a = "book=88; plate=82; glass of water:glass=80; apple=76; cup=74; egg=72; teapot=70; chair=66; pineapple=64; ball=60; cake=58; vase=56; cat=50; bucket=46; hat=20" },
+	{ q = "Bring in the thing you'd least want to find in your shoe.", a = "spider=94; scorpion=92; snake=88; rock:stone:pebble=84; frog=78; mouse=76; nail=72; lego=70; glass=68; bee=66; gum=60; sand=54; slug=50; wet sock=40; toe=10" },
+	{ q = "Bring in the best thing to dance with.", a = "partner:person=92; ribbon=86; cane=82; hat:top hat=80; umbrella=76; fan=72; broom=68; scarf=64; mop=60; maracas=58; tambourine=56; glow stick=54; chair=50; hula hoop=46; goat=10" },
+	{ q = "Bring in the most impressive thing with wheels.", a = "car=94; truck=88; race car=86; motorcycle=84; bus=82; train=80; tractor=74; bicycle:bike=72; skateboard=68; rollerskates=62; scooter=60; wheelchair=56; shopping cart:trolley=50; suitcase=40; office chair=30" },
+	{ q = "Bring in the thing that would ruin a first date.", a = "ex:ex partner=92; mother:mum:mom=88; garlic=86; phone=82; spinach=72; bill=70; onion=68; parrot=60; cold sores=56; diary=50; clown=48; mustard stain:stain=46; tarantula=44; bagpipes=40; wedding ring=38" },
+	{ q = "Bring in the best thing to find in a pirate's pocket.", a = "gold coin:doubloon=94; map=90; compass=86; key=80; dagger=76; eye patch=70; parrot=66; ruby=62; pearl=60; telescope=56; bottle=52; bones=46; biscuit=40; lint=10; sand=8" },
+	{ q = "Bring in the most impressive thing you can fit through a cat flap.", a = "cat=92; dog=86; turkey=80; baby=78; football=74; pizza=72; laptop=70; tortoise=66; rabbit=64; parcel:package=62; hamster=50; shoe=48; book=46; newspaper=44; arm=20" },
+	{ q = "Bring in the thing that best shows you're a grown up.", a = "mortgage:house keys=92; car keys=88; tax return:taxes=86; briefcase=80; wallet=76; mug:coffee mug=72; tie=70; bills:bill=68; baby=66; calendar=60; reading glasses=58; vacuum=56; slippers=50; plant=46; spreadsheet=40" },
+	{ q = "Bring in the best thing to fight a dragon with.", a = "sword=96; shield=90; fire extinguisher=88; bow and arrow:bow=84; water=80; spear=78; armor:armour=76; cannon=70; another dragon:dragon=66; net=60; hose=58; knight=56; catapult=52; cheese=20; spoon=6" },
+	{ q = "Bring in the most impressive thing you can do with a spoon.", a = "eat soup:soup=88; balance on nose:nose=86; bend it=84; dig a tunnel:tunnel=80; music:play the spoons=76; catapult=70; mirror=60; stir tea:tea=58; egg and spoon race:egg=56; scoop ice cream:ice cream=54; tap a glass=50; ring a bell=40; nothing=6; open a tin=44; hypnotise=30" },
+	{ q = "Bring in the best thing to put in a time capsule.", a = "photo:photograph=92; letter=90; newspaper=86; phone=80; coin:money=76; toy=72; ticket=66; diary=64; usb stick=60; music:cd=58; recipe=50; map=48; seed=46; hair=30; sandwich=10" },
+	{ q = "Bring in the most impressive thing you could keep in a fishbowl.", a = "goldfish:fish=92; octopus=88; seahorse=86; shark=84; crab=80; turtle=76; diamond=72; ship in a bottle:ship=70; castle=66; frog=60; plant=56; jellyfish=54; snail=52; marble=40; hamster=20" },
+	{ q = "Bring in the thing a robot would want for its birthday.", a = "battery:batteries=94; oil=90; charger=86; screwdriver=80; spanner:wrench=76; upgrade=74; computer=72; laptop=70; solar panel=66; bolts=62; wd-40=60; robot dog=56; magnet=54; cake=40; feelings=30" },
+	{ q = "Bring in the best thing for a cat to sit in.", a = "box:cardboard box=96; laundry basket:basket=90; sink=82; bed=78; sunbeam=74; suitcase=70; shoebox=68; bag:paper bag=66; drawer=60; hat=56; bowl=54; keyboard=52; flowerpot=46; bath=40; teapot=30" },
+	{ q = "Bring in the most impressive thing you could carry on a bicycle.", a = "person:friend=88; dog=84; fridge=80; tv=76; sofa=74; christmas tree:tree=72; ladder=70; pizza=64; cake=62; groceries:shopping=60; surfboard=58; goat=56; another bike=54; chair=50; baguette=40" },
+	{ q = "Bring in the best thing to lose in a sofa.", a = "remote:tv remote=94; coins:money=92; phone=86; keys=84; popcorn=78; pen=72; earring=70; sock=66; crumbs=60; ring=58; hair clip=50; lego=48; chips=46; hamster=40; grape=36" },
+	{ q = "Bring in the most impressive thing you could grow in a garden.", a = "giant pumpkin:pumpkin=96; sunflower=90; tomato:tomatoes=84; tree=82; apple tree=80; rose=76; strawberries=74; watermelon=72; marrow=70; carrots=64; beanstalk=62; potato=56; lettuce=50; weeds=10; moss=14" },
+	{ q = "Bring in the best thing to wear on your head in the rain.", a = "umbrella hat=90; rain hat:sou'wester=86; hood=84; shower cap=76; bucket=72; plastic bag=70; newspaper=66; helmet=62; cap:baseball cap=60; bowl=56; towel=50; leaf=46; pan=40; crown=20; nothing=4" },
+	{ q = "Bring in the thing most likely to be found in a teenager's bedroom.", a = "dirty clothes:clothes=94; phone=90; headphones=86; plate:dirty plate=82; game console:console:playstation:xbox=80; poster=76; laptop=74; socks=72; energy drink=66; makeup=60; mug=58; pizza box=56; homework=40; guitar=50; mold:mould=30" },
+	{ q = "Bring in the best thing to build a snowman with.", a = "carrot=94; snow=92; buttons=86; scarf=84; coal=82; hat=80; sticks:twigs=76; pebbles:stones=72; gloves=60; pipe=56; broom=50; shovel=48; sunglasses=40; banana=20; sand=8" },
+	{ q = "Bring in the most impressive thing you could find in a library.", a = "rare book:first edition=94; dictionary=88; encyclopedia=86; book=82; map=78; globe=74; computer=60; librarian=58; scroll=72; ghost=56; secret door=70; newspaper=50; ladder=46; bookmark=40; cat=30" },
+	{ q = "Bring in the best thing to keep monsters away at night.", a = "night light:lamp=94; flashlight:torch=92; teddy bear=86; dog=82; garlic=74; cross=70; baseball bat=72; dream catcher=66; blanket=64; sword=60; bell=54; spray=50; salt=46; mum:mom=48; cat=44" },
+	{ q = "Bring in the most impressive thing that floats.", a = "cruise ship:ship=96; boat=92; yacht=90; duck:rubber duck=82; iceberg=80; balloon=76; hot air balloon=78; log=66; raft=64; lily pad=56; cork=54; beach ball=60; sponge=40; apple=36; leaf=30" },
+	{ q = "Bring in the best thing to give a teacher.", a = "apple=96; mug:coffee mug=88; chocolates:chocolate=84; flowers=82; card:thank you card=80; gift card=76; wine=70; pen=66; candle=60; homework=58; plant=54; cookie=50; ruler=44; frog=20; excuse=10" },
+	{ q = "Bring in the thing most likely to make a grown adult scream.", a = "spider=94; mouse=90; snake=88; cockroach=84; clown=80; bill=72; wasp=76; bat=70; needle=66; dentist=62; mask=58; ghost=56; rat=82; jumpscare=50; puppet=40" },
+	{ q = "Bring in the best thing to put on top of a cake.", a = "candles:candle=96; cherry:cherries=92; icing:frosting=88; sprinkles=86; strawberries:strawberry=82; chocolate=80; whipped cream:cream=78; figurine:cake topper=72; flowers=60; fireworks=58; sparkler=66; marzipan=56; nuts=48; ketchup=6; plate=4" },
+	{ q = "Bring in the most impressive musical instrument.", a = "piano:grand piano=96; organ=92; harp=90; drum kit:drums=86; cello=84; violin=82; guitar=80; trumpet=74; saxophone=76; tuba=72; bagpipes=70; flute=66; triangle=40; kazoo=30; recorder=26" },
+	{ q = "Bring in the best thing to find at a garage sale.", a = "antique=90; painting=86; record player:records=84; bike=80; guitar=78; vintage clothes=72; lamp=66; books=62; toys=60; furniture=58; tools=56; jewelry=70; vase=50; board game=48; vhs tapes=30" },
+	{ q = "Bring in the most impressive thing you could cook on a campfire.", a = "steak=92; s'mores:smores=90; sausages:hot dogs=88; marshmallows=86; fish=82; burger=78; baked potato:potato=74; corn on the cob:corn=70; pancakes=66; chicken=72; bacon=68; pizza=60; beans=56; toast=50; soup=46" },
+	{ q = "Bring in the best thing to carry in a backpack on a hike.", a = "water=96; snacks=88; map=86; first aid kit=82; compass=80; sandwich=76; jacket=74; sunscreen=70; phone=68; flashlight:torch=66; knife=64; camera=60; hat=56; rope=54; tent=50" },
+	{ q = "Bring in the thing that would make a terrible doorstop.", a = "balloon=94; feather=90; jelly=86; ice cube:ice=84; cat=80; paper=72; tissue=70; marshmallow=68; bubble=66; egg=64; sponge=60; sock=56; grape=52; cloud=46; pillow=40" },
+	{ q = "Bring in the most impressive thing you could find in a museum.", a = "dinosaur skeleton:dinosaur=96; mummy=92; mona lisa:painting=90; crown jewels=88; statue=82; sword=74; armor:armour=76; meteorite=72; fossil=80; vase=66; mask=64; map=56; coin=50; gift shop pencil:pencil=20; guard=30" },
+	{ q = "Bring in the best thing to throw at a wedding.", a = "confetti=96; rice=92; bouquet=90; petals:rose petals=86; party=80; bubbles=74; garter=70; glitter=66; streamers=60; birdseed=58; shoe=40; cake=30; tantrum=20; punch=10; bride=4" },
+	{ q = "Bring in the thing most likely to be in a detective's office.", a = "magnifying glass=96; notebook=90; desk=86; typewriter=82; hat:trilby=80; coat:trench coat=78; pipe=74; files:case files=72; coffee=70; map=66; photos=64; string=60; phone=58; lamp=56; donut=40" },
+	{ q = "Bring in the best thing for a giraffe.", a = "leaves=94; tree=92; scarf=88; ladder=72; acacia=86; tall hat=60; water=70; mirror=50; turtleneck=66; hay=64; sunglasses=40; friend=56; carrot=58; neck pillow=62; shoe=10" },
+	{ q = "Bring in the most impressive thing you have ever broken.", a = "record:world record=96; leg=86; arm=84; window=80; car=78; phone=76; tv=74; bone=82; heart=70; vase=66; glass=60; nose=64; bank=72; chair=50; plate=46" },
+	{ q = "Bring in the best thing to blow up.", a = "balloon=96; beach ball=90; bouncy castle=86; air mattress:lilo=84; tyre:tire=80; inflatable=78; paddling pool:pool=76; photo=70; rubber glove=60; football=66; bubble gum=64; paper bag=58; cheeks=46; whoopee cushion=56; frog=10" },
+	{ q = "Bring in the most magnificent hat.", a = "crown=96; top hat=92; cowboy hat=86; sombrero=84; tiara=80; chef's hat=72; bowler hat=70; pirate hat=74; wizard hat=78; helmet=60; beret=56; bonnet=54; baseball cap:cap=40; party hat=50; beanie=36" },
+	{ q = "Bring in the best thing to find in a sock drawer.", a = "money:cash=92; socks:sock=88; matching pair=86; diary=80; jewelry=76; love letter:letter=74; watch=72; ring=70; underwear=60; keys=56; photos=52; mouse=40; mothball=30; gun=20; hole=10" },
+	{ q = "Bring in the most impressive thing you could do in under a minute.", a = "run a mile:run=88; eat a pie:pie=82; solve a rubik's cube:rubik's cube:rubiks cube=90; push ups=86; juggle=84; backflip=80; write a poem:poem=72; make a sandwich:sandwich=66; tie your shoes=40; boil an egg=50; sing a song=60; draw=56; sneeze=10; sleep=14; blink=4" },
+	{ q = "Bring in the best thing to have in a lunchbox.", a = "sandwich=94; apple=86; chips:crisps=84; cookie=82; juice box:juice=80; chocolate=78; banana=74; yogurt=72; cheese=70; grapes=68; note:note from mum=66; pizza=60; carrot sticks=56; cake=58; sardines=10" },
+	{ q = "Bring in the most impressive thing you could pack in a suitcase.", a = "person=88; dog=82; tent=80; bike=76; guitar=74; tv=72; wedding dress=70; cat=68; everything=66; another suitcase=64; drum=60; clothes=58; shoes=56; toaster=50; sandwich=20" },
+	{ q = "Bring in the best thing to bang like a drum.", a = "drum=96; pan:saucepan=92; bucket=86; table=84; bin:trash can=80; box=76; pot=82; barrel=72; bongo=78; desk=66; tin can=64; book=56; chest=50; head=20; jelly=4" },
+	{ q = "Bring in the thing a ghost would want most.", a = "sheet=94; chains=88; haunted house:house=86; friend=82; body=80; mirror=60; chocolate=56; boo=72; candle=70; cemetery=66; cat=54; hat=40; door=50; phone=46; foot=30" },
+	{ q = "Bring in the most impressive thing you could buy for a dollar.", a = "lottery ticket=90; candy bar=80; burger=78; coffee=76; pizza slice:pizza=84; soda=70; apple=66; gum=60; pencil=56; stamp=54; banana=58; donut=72; newspaper=50; sticker=46; air=20" },
+	{ q = "Bring in the best thing to wave goodbye with.", a = "hand=94; handkerchief:hanky=92; flag=90; scarf=84; hat=82; banner=78; tissue=74; pom pom=70; umbrella=60; sign=66; towel=64; flare=56; balloon=54; fish=20; leg=30" },
+	{ q = "Bring in the most dramatic way to arrive at a party.", a = "helicopter=96; limo:limousine=92; horse=88; parachute=86; motorcycle=82; hot air balloon=84; fireworks=80; carriage=78; jet pack=90; red carpet=76; zip line=72; skateboard=60; cake=66; boat=70; on time=10" },
+	{ q = "Bring in the best thing to remember the Taskgames by.", a = "trophy=96; photo=90; task card:card=92; envelope=88; autograph=84; mug=78; t-shirt:shirt=76; hat=72; prize=86; certificate=80; chair=70; pen=60; sticker=56; memory=50; grudge=40" },
+}
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001D"><Properties><string name="Name">PrizeTask</string><ProtectedString name="Source"><![CDATA[-- Prize task boards: parsing and answer matching (see PrizeQuestions).
+-- The episode flow that runs the prize task lives in RoundManager.
+
+local PrizeTask = {}
+
+export type Answer = { name: string, value: number, keys: { string } }
+export type Question = { q: string, answers: { Answer } }
+
+local FILLER = { a = true, an = true, the = true, my = true, some = true, i = true, brought = true, bring = true, very = true, really = true, your = true, his = true, her = true, their = true, our = true }
+
+local function singular(word: string): string
+	if #word > 4 and string.sub(word, -3) == "ies" then
+		return string.sub(word, 1, -4) .. "y"
+	elseif #word > 4 and (string.sub(word, -4) == "ches" or string.sub(word, -4) == "shes" or string.sub(word, -3) == "xes" or string.sub(word, -3) == "ses") then
+		return string.sub(word, 1, -3)
+	elseif #word > 3 and string.sub(word, -1) == "s" and string.sub(word, -2) ~= "ss" then
+		return string.sub(word, 1, -2)
+	end
+	return word
+end
+
+-- "My Big, OLD sock!!" -> "big old sock"
+function PrizeTask.normalize(text: string): string
+	text = string.lower(text)
+	text = string.gsub(text, "'", "")
+	text = string.gsub(text, "[^%w]+", " ")
+	local words = {}
+	for word in string.gmatch(text, "%S+") do
+		if not FILLER[word] then
+			table.insert(words, singular(word))
+		end
+	end
+	return table.concat(words, " ")
+end
+
+local function distance(a: string, b: string): number
+	if a == b then
+		return 0
+	end
+	local la, lb = #a, #b
+	if math.abs(la - lb) > 2 then
+		return 3
+	end
+	local prev = {}
+	for j = 0, lb do
+		prev[j] = j
+	end
+	for i = 1, la do
+		local cur = { [0] = i }
+		local ca = string.byte(a, i)
+		for j = 1, lb do
+			local cost = ca == string.byte(b, j) and 0 or 1
+			cur[j] = math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+		end
+		prev = cur
+	end
+	return prev[lb]
+end
+
+local function parse(raw: { q: string, a: string }): Question
+	local answers = {}
+	for chunk in string.gmatch(raw.a, "[^;]+") do
+		local names, value = string.match(chunk, "^%s*(.-)%s*=%s*(%d+)%s*$")
+		if names and value then
+			local keys = {}
+			local first = nil
+			for name in string.gmatch(names, "[^:]+") do
+				name = string.gsub(name, "^%s+", "")
+				name = string.gsub(name, "%s+$", "")
+				first = first or name
+				local key = PrizeTask.normalize(name)
+				if key ~= "" and not table.find(keys, key) then
+					table.insert(keys, key)
+				end
+			end
+			table.insert(answers, { name = first, value = math.clamp(tonumber(value) :: number, 1, 100), keys = keys })
+		end
+	end
+	table.sort(answers, function(x, y)
+		return x.value > y.value
+	end)
+	return { q = raw.q, answers = answers }
+end
+
+PrizeTask.questions = {} :: { Question }
+do
+	local ok, list = pcall(require, script.Parent.PrizeQuestions)
+	if ok then
+		for _, raw in list do
+			table.insert(PrizeTask.questions, parse(raw))
+		end
+	else
+		warn("[Taskgames] Couldn't load prize questions:", list)
+	end
+end
+
+local function contains(hay: string, needle: string): boolean
+	return string.find(" " .. hay .. " ", " " .. needle .. " ", 1, true) ~= nil
+end
+
+-- Look a typed item up on a question's board. Returns the answer or nil.
+function PrizeTask.match(question: Question, text: string): Answer?
+	local said = PrizeTask.normalize(text)
+	if said == "" then
+		return nil
+	end
+	-- 1. exact
+	for _, a in question.answers do
+		for _, key in a.keys do
+			if key == said then
+				return a
+			end
+		end
+	end
+	-- 2. the whole answer appears in what they typed ("a big shiny trophy"); longest key wins
+	local best, bestLen = nil, 0
+	for _, a in question.answers do
+		for _, key in a.keys do
+			if #key > bestLen and contains(said, key) then
+				best, bestLen = a, #key
+			end
+		end
+	end
+	if best then
+		return best
+	end
+	-- 3. a small typo ("trophey", "seashel")
+	for _, a in question.answers do
+		for _, key in a.keys do
+			if #key >= 4 then
+				local allowed = #key >= 8 and 2 or 1
+				if distance(key, said) <= allowed then
+					return a
+				end
+				for word in string.gmatch(said, "%S+") do
+					if #word >= 4 and not string.find(key, " ", 1, true) and distance(key, word) <= allowed then
+						return a
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+
+local recent: { number } = {}
+
+function PrizeTask.pick(rng: Random?): (Question, number)
+	local r = rng or Random.new()
+	local count = #PrizeTask.questions
+	local index
+	for _ = 1, 20 do
+		index = r:NextInteger(1, count)
+		if not table.find(recent, index) then
+			break
+		end
+	end
+	table.insert(recent, index)
+	if #recent > math.min(40, count - 1) then
+		table.remove(recent, 1)
+	end
+	return PrizeTask.questions[index], index
+end
+
+return PrizeTask
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001E"><Properties><string name="Name">Props</string><ProtectedString name="Source"><![CDATA[-- Prop factory. Props.make(kind, cframe, opts) returns a Model whose parts are
 -- welded to its PrimaryPart. cframe is where the bottom-centre of the prop sits.
 -- opts.anchored (default true), opts.color (tint override), opts.scale.
 
@@ -3296,10 +3765,77 @@ function Props.height(kind: string): number
 	return b and b.height or 1
 end
 
+-- Detailed models that replace a built-in prop (filled by Systems/PropModels).
+Props.templates = {} :: { [string]: Model }
+
+-- Build a prop from a detailed template: scaled to the prop's height, sat on
+-- its bottom-centre, with an invisible box as the PrimaryPart so carrying,
+-- touching and physics behave exactly like the built-in props.
+local function fromTemplate(kind: string, template: Model, cf: CFrame, height: number, o: { [string]: any }): Model?
+	local copy = template:Clone()
+	local parts = {}
+	for _, d in copy:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(parts, d)
+		end
+	end
+	if #parts == 0 then
+		copy:Destroy()
+		return nil
+	end
+	local box, size = copy:GetBoundingBox()
+	if size.Y <= 0.01 then
+		copy:Destroy()
+		return nil
+	end
+	local k = height / size.Y
+	local bottom = box * CFrame.new(0, -size.Y / 2, 0)
+	local target = cf
+	for _, d in parts do
+		local rel = bottom:ToObjectSpace(d.CFrame)
+		d.Size *= k
+		d.CFrame = target * (CFrame.new(rel.Position * k) * rel.Rotation)
+		d.Anchored = true
+		d.CanCollide = false
+		d.Massless = true
+		local mesh = d:FindFirstChildOfClass("SpecialMesh")
+		if mesh then
+			mesh.Scale *= k
+		end
+	end
+	local model = Instance.new("Model")
+	model.Name = kind
+	local hit = Instance.new("Part")
+	hit.Name = "PropHitbox"
+	hit.Size = size * k
+	hit.CFrame = target * CFrame.new(0, size.Y * k / 2, 0)
+	hit.Transparency = 1
+	hit.Anchored = true
+	hit.Parent = model
+	for _, d in parts do
+		d.Parent = model
+	end
+	copy:Destroy()
+	model.PrimaryPart = hit
+	Kit.rig(model, o.anchored ~= false)
+	model:SetAttribute("PropKind", kind)
+	if o.parent then
+		model.Parent = o.parent
+	end
+	return model
+end
+
 function Props.make(kind: string, cf: CFrame, opts: { [string]: any }?): Model
 	local o = opts or {}
 	local b = builders[kind]
 	assert(b, "Unknown prop: " .. tostring(kind))
+	local template = Props.templates[kind]
+	if template and o.color == nil and not o.builtIn then
+		local ok, made = pcall(fromTemplate, kind, template, cf, b.height * (o.scale or 1), o)
+		if ok and made then
+			return made
+		end
+	end
 	local model = Instance.new("Model")
 	model.Name = kind
 	local scale = o.scale or 1
@@ -3336,12 +3872,14 @@ function Props.make(kind: string, cf: CFrame, opts: { [string]: any }?): Model
 end
 
 return Props
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">RoundManager</string><ProtectedString name="Source"><![CDATA[-- Episode flow:
---   intermission on the front lawn
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001F"><Properties><string name="Name">RoundManager</string><ProtectedString name="Source"><![CDATA[-- Episode flow:
+--   lobby in the studio barn (intermission)
 --   -> pick the Taskman / Pip (gamepass volunteers, a Custom Game party's
---      choice, or the AI) and up to five contestants
---   -> for each task: read the card, do the task, go to the studio barn,
---      get judged (by the human Taskman or the AI), points awarded
+--      choice, or the AI) and up to five contestants; deal characters
+--   -> four field tasks, each played solo at the house or off site and filmed
+--   -> back in the studio, live: the prize task ("bring in the best...")
+--   -> the tapes: each field task replayed person by person, then rated
+--   -> the live final task on the studio stage
 --   -> champion crowned, lifetime Wins saved.
 
 local Players = game:GetService("Players")
@@ -3365,6 +3903,9 @@ local Studio = require(script.Parent.World.Studio)
 local Leaderboards = require(script.Parent.Systems.Leaderboards)
 local Cosmetics = require(script.Parent.Systems.Cosmetics)
 local Characters = require(script.Parent.Systems.Characters)
+local Replay = require(script.Parent.Systems.Replay)
+local PrizeTask = require(script.Parent.PrizeTask)
+local LiveTasks = require(script.Parent.LiveTasks)
 
 local RoundManager = {}
 
@@ -3454,7 +3995,10 @@ local function refreshSeats()
 	end
 	for p, i in cast.seats do
 		if p.Parent then
-			Studio.setSeat(i, Kit.nameOf(p), PlayerData.getPoints(p), Cosmetics.seatLook(p))
+			local look = Cosmetics.seatLook(p)
+			-- No.1 on the MOST GAME WINS board sits in a replica of the Taskman's throne
+			look.champion = Leaderboards.leader("GameWins") == p.UserId
+			Studio.setSeat(i, Kit.nameOf(p), PlayerData.getPoints(p), look)
 		end
 	end
 	Studio.showNPC("Taskman", cast.taskman == nil)
@@ -3637,215 +4181,69 @@ local function humanJudging(taskman: Player, payload: { [string]: any }): ({ [nu
 end
 
 ---------------------------------------------------------------------------
--- One task
+-- Points, stats and the results board (shared by every kind of task)
 ---------------------------------------------------------------------------
 
-local function runTask(def, index: number, total: number)
-	assert(cast)
-	local contestants = {}
-	for _, p in cast.contestants do
-		if p.Parent then
-			table.insert(contestants, p)
-		end
-	end
-	if #contestants == 0 then
-		return
-	end
-	local observers = {}
-	for _, p in { cast.taskman, cast.pip } do
-		if p and p.Parent then
-			table.insert(observers, p)
-		end
-	end
-
-	local ok, ctx, inst = pcall(TaskRunner.prepare, def, contestants, observers)
-	if not ok then
-		warn("[Taskgames] Task failed to set up:", def.id, ctx)
-		local f = workspace:FindFirstChild("ActiveTask")
-		if f then
-			f:Destroy()
-		end
-		return
-	end
-	ctx.duration = def.duration
-	current = { def = def, ctx = ctx, inst = inst, phase = "briefing" }
-	table.clear(pipFlags)
-
-	-- Wipe the screen, then move everyone while it's covered.
-	broadcast("Transition", { kind = "task", index = index, total = total, title = def.title, mechanic = def.kind, seconds = 2.2 })
-	task.wait(0.6)
-
-	-- Positions: contestants at their marks (frozen while reading), Taskman and Pip nearby.
-	for _, p in contestants do
-		Kit.teleport(p, ctx.spawns[p])
-		Kit.setFrozen(p, true)
-	end
-	local watch = Kit.ring(ctx.cardCFrame.Position, 16, math.max(#observers, 1), 3)
-	for i, p in observers do
-		Kit.teleport(p, watch[i])
-	end
-	broadcast("Episode", castInfo() or {})
-	for _, p in Players:GetPlayers() do
-		TaskRunner.sendCard(ctx, p, true)
-	end
-	status(string.format("Task %d of %d: %s", index, total, def.title), Config.CardReadSeconds)
-	task.wait(Config.CardReadSeconds)
-
-	for n = Config.CountdownSeconds, 1, -1 do
-		broadcast("Countdown", { n = n })
-		task.wait(1)
-	end
-	broadcast("Countdown", { n = 0 })
-	for _, p in contestants do
-		Kit.setFrozen(p, false)
-	end
-	ctx.active = true
-	ctx.startedAt = os.clock()
-	current.phase = "running"
-	local startOk, startErr = pcall(inst.Start, inst)
-	if not startOk then
-		warn("[Taskgames] Task Start failed:", def.id, startErr)
-	end
-	status(def.title, def.duration, def.kind == "Timing")
-
-	local deadline = os.clock() + def.duration
-	while os.clock() < deadline do
-		task.wait(0.25)
-		if #ctx.livePlayers() == 0 then
-			break
-		end
-		if inst.IsComplete then
-			local okDone, done = pcall(inst.IsComplete, inst)
-			if okDone and done then
-				task.wait(1.5)
-				break
-			end
-		end
-	end
-
-	ctx.endedAt = os.clock()
-	current.phase = "results"
-	pcall(inst.Stop, inst)
-	ctx.active = false
-	broadcast("TimeUp", {})
-	for _, p in contestants do
-		if p.Parent then
-			Net.GameEvent:FireClient(p, "TaskInput", { mode = "close" })
-		end
-	end
-	status("Time's up! Pip is measuring...")
-	task.wait(2.5) -- let last-second answers arrive
-
-	local judged = TaskRunner.isJudged(def)
-	local higher = TaskRunner.higherIsBetter(def)
-	local scores, entries = nil, nil
-	local rawScores: { [Player]: number } = {}
-	if judged then
-		local okE, e = pcall(inst.GetEntries, inst)
-		entries = okE and e or {}
-	else
-		local okS, s = pcall(inst.GetScores, inst)
-		scores = okS and s or {}
-		rawScores = table.clone(scores)
-		TaskRunner.applyClueEffects(ctx, scores, higher)
-	end
-	local notes = {}
-	for _, p in contestants do
-		if inst.GetNote then
-			local okN, note = pcall(inst.GetNote, inst, p)
-			if okN and note then
-				notes[p] = note
-			end
-		end
-	end
-	local found = table.clone(ctx.found)
-	local clueEffect = ctx.clueEffect
-	TaskRunner.cleanup(ctx)
-	current = nil
-
-	-- Studio
-	broadcast("Transition", { kind = "studio", title = "BACK TO THE STUDIO", subtitle = def.title, seconds = 1.8 })
-	task.wait(0.7)
-	toStudio()
-	refreshSeats()
-	Studio.setScreen(def.title, judged and "Let's see what you made." or "Let's see how you did.")
-	task.wait(2)
-
-	local rows
-	local comments: { [Player]: string } = {}
-	local verdict: string
-	if judged then
-		-- Show every entry on the big screen
-		local order = table.clone(contestants)
-		for i = #order, 2, -1 do
-			local j = math.random(1, i)
-			order[i], order[j] = order[j], order[i]
-		end
-		for _, p in order do
+local function liveContestants(): { Player }
+	local list = {}
+	if cast then
+		for _, p in cast.contestants do
 			if p.Parent then
-				local entry = entries[p]
-				Studio.setScreen(def.title, Kit.nameOf(p) .. "'s entry")
-				broadcast("Present", { title = def.title, name = Kit.nameOf(p), entry = entry or { kind = "none" } })
-				task.wait(entry and 5 or 2)
+				table.insert(list, p)
 			end
 		end
-		broadcast("Present", { close = true })
-
-		local verdicts = Judge.scoreAll(def.id, def.front, entries)
-		local values = {}
-		for p, v in verdicts do
-			values[p] = v.score
-			comments[p] = v.comment
-		end
-		rows = rank(contestants, values, true)
-		verdict = Quips.pick(Quips.JudgedLines)
-	else
-		rows = rank(contestants, scores, higher)
-		verdict = verdictLine(rows)
 	end
+	return list
+end
 
-	-- A human Taskman can confirm or override the points.
-	if cast.taskman and cast.taskman.Parent then
-		local panelRows = {}
+-- The human Taskman (if there is one) confirms or overrides the points.
+-- describe(row) -> text shown next to each name. Returns the Taskman's own verdict line, if any.
+local function hostReview(title: string, judged: boolean, rows, describe, entryOf, flags): (string?, boolean)
+	if not (cast and cast.taskman and cast.taskman.Parent) then
+		return nil, false
+	end
+	local panelRows = {}
+	for _, r in rows do
+		table.insert(panelRows, {
+			userId = r.player.UserId,
+			name = Kit.nameOf(r.player),
+			valueText = describe(r),
+			entry = entryOf and entryOf(r) or nil,
+			suggested = r.points,
+			flags = flags and flags[r.player.UserId] or nil,
+		})
+	end
+	local picked, line = humanJudging(cast.taskman, { title = title, judged = judged, rows = panelRows, seconds = Config.HostJudgingSeconds })
+	if picked then
 		for _, r in rows do
-			table.insert(panelRows, {
-				userId = r.player.UserId,
-				name = Kit.nameOf(r.player),
-				valueText = judged and (comments[r.player] and ("AI suggests: " .. comments[r.player]) or "No entry") or (r.value ~= nil and TaskRunner.format(def, r.value) or "Did not finish"),
-				entry = judged and entries[r.player] or nil,
-				suggested = r.points,
-				flags = pipFlags[r.player.UserId],
-			})
-		end
-		local picked, line = humanJudging(cast.taskman, { title = def.title, judged = judged, rows = panelRows, seconds = Config.HostJudgingSeconds })
-		if picked then
-			for _, r in rows do
-				local v = picked[r.player.UserId]
-				if type(v) == "number" then
-					r.points = math.clamp(math.floor(v), 0, 5)
-					r.overridden = true
-				end
+			local v = picked[r.player.UserId]
+			if type(v) == "number" then
+				r.points = math.clamp(math.floor(v), 0, 5)
+				r.overridden = true
 			end
-			comments = {}
-		end
-		if line and line ~= "" then
-			verdict = line
 		end
 	end
+	return (line and line ~= "") and line or nil, picked ~= nil
+end
 
+-- Hand out points, Envelopes and lifetime stats, then show the results board.
+-- info = { title, rows, verdict, valueText = (row) -> string, found?, clueEffect?,
+--          recordDef? (measured field tasks: personal bests / house records), rawScores?, hidden?, back? }
+local function award(info)
+	local rows = info.rows
+	local found = info.found or {}
+	local rawScores = info.rawScores or {}
 	-- Task winners: the top points award (ties share it), before clue bonuses.
 	local topPoints = 0
 	for _, r in rows do
 		topPoints = math.max(topPoints, r.points)
 	end
 	local counts = #rows >= Config.StatsMinContestants
-
-	-- Clue bonus points
-	if clueEffect and clueEffect.type == "bonus" then
+	if info.clueEffect and info.clueEffect.type == "bonus" then
 		for _, r in rows do
 			if found[r.player] then
-				r.points += clueEffect.amount
-				r.bonus = clueEffect.amount
+				r.points += info.clueEffect.amount
+				r.bonus = info.clueEffect.amount
 			end
 		end
 	end
@@ -3856,7 +4254,6 @@ local function runTask(def, index: number, total: number)
 		if r.points > 0 then
 			PlayerData.addPoints(r.player, r.points)
 		end
-		-- Lifetime stats
 		local wonTask = topPoints > 0 and r.points - (r.bonus or 0) == topPoints
 		if counts then
 			PlayerData.bump(r.player, "tasksPlayed", 1)
@@ -3880,24 +4277,16 @@ local function runTask(def, index: number, total: number)
 		-- Records and personal bests (measured tasks only, raw value before clue effects)
 		local tag = nil
 		local raw = rawScores[r.player]
-		if not judged and raw ~= nil then
-			local res = Leaderboards.submit(def, r.player, raw, #rows)
+		if info.recordDef and raw ~= nil then
+			local res = Leaderboards.submit(info.recordDef, r.player, raw, #rows)
 			if res.record then
 				tag = "NEW HOUSE RECORD!"
-				table.insert(recordLines, string.format("%s set a new house record: %s!", Kit.nameOf(r.player), TaskRunner.format(def, raw)))
+				table.insert(recordLines, string.format("%s set a new house record: %s!", Kit.nameOf(r.player), TaskRunner.format(info.recordDef, raw)))
 			elseif res.pb then
 				tag = "Personal best!"
 			end
 		end
-		local valueText
-		if judged then
-			valueText = comments[r.player] or (entries[r.player] and "Judged by the Taskman" or "No entry")
-		else
-			valueText = r.value ~= nil and TaskRunner.format(def, r.value) or "Did not finish"
-		end
-		if notes[r.player] then
-			valueText ..= "  (" .. notes[r.player] .. ")"
-		end
+		local valueText = info.valueText(r)
 		if r.bonus then
 			valueText ..= "  +" .. r.bonus .. " clue bonus"
 		end
@@ -3921,14 +4310,447 @@ local function runTask(def, index: number, total: number)
 	end)
 
 	refreshSeats()
-	Studio.setScreen(def.title, verdict)
-	hostSays(verdict, cast.taskman and Kit.nameOf(cast.taskman) .. " (Taskman)" or nil)
-	broadcast("Results", { title = def.title, verdict = verdict, rows = out, seconds = Config.ResultsSeconds, hidden = def.hidden and def.hidden.text or nil, back = def.back })
+	Studio.setScreen(info.title, info.verdict)
+	hostSays(info.verdict, cast and cast.taskman and Kit.nameOf(cast.taskman) .. " (Taskman)" or nil)
+	broadcast("Results", { title = info.title, verdict = info.verdict, rows = out, seconds = Config.ResultsSeconds, hidden = info.hidden, back = info.back })
 	for _, line in recordLines do
 		broadcast("Record", { text = line })
 	end
-	status("Results: " .. def.title, Config.ResultsSeconds)
+	status("Results: " .. info.title, Config.ResultsSeconds)
 	task.wait(Config.ResultsSeconds)
+end
+
+---------------------------------------------------------------------------
+-- One task, part 1: play it (solo, filmed) out at the house or off site.
+-- Returns a record that judgeTask() scores later in the studio.
+---------------------------------------------------------------------------
+
+local function playTask(def, label: string, opts: { live: boolean? }?)
+	assert(cast)
+	local live = opts and opts.live == true
+	local contestants = liveContestants()
+	if #contestants == 0 then
+		return nil
+	end
+	local observers = {}
+	if not live then
+		for _, p in { cast.taskman, cast.pip } do
+			if p and p.Parent then
+				table.insert(observers, p)
+			end
+		end
+	end
+
+	local ok, ctx, inst = pcall(TaskRunner.prepare, def, contestants, observers)
+	if not ok then
+		warn("[Taskgames] Task failed to set up:", def.id, ctx)
+		local f = workspace:FindFirstChild("ActiveTask")
+		if f then
+			f:Destroy()
+		end
+		return nil
+	end
+	ctx.duration = def.duration
+	current = { def = def, ctx = ctx, inst = inst, phase = "briefing" }
+	pipFlags = {}
+
+	-- Wipe the screen, then move everyone while it's covered.
+	broadcast("Transition", { kind = "task", label = label, title = def.title, mechanic = def.kind, seconds = 2.2 })
+	task.wait(0.6)
+
+	for _, p in contestants do
+		Kit.teleport(p, ctx.spawns[p])
+		Kit.setFrozen(p, true)
+	end
+	local watch = Kit.ring(ctx.cardCFrame.Position, 16, math.max(#observers, 1), 3)
+	for i, p in observers do
+		Kit.teleport(p, watch[i])
+	end
+	broadcast("Episode", castInfo() or {})
+	for _, p in Players:GetPlayers() do
+		TaskRunner.sendCard(ctx, p, true)
+	end
+	status(label .. ": " .. def.title, Config.CardReadSeconds)
+	task.wait(Config.CardReadSeconds)
+
+	for n = Config.CountdownSeconds, 1, -1 do
+		broadcast("Countdown", { n = n })
+		task.wait(1)
+	end
+	broadcast("Countdown", { n = 0 })
+	for _, p in contestants do
+		Kit.setFrozen(p, false)
+	end
+	ctx.active = true
+	ctx.startedAt = os.clock()
+	current.phase = "running"
+	local startOk, startErr = pcall(inst.Start, inst)
+	if not startOk then
+		warn("[Taskgames] Task Start failed:", def.id, startErr)
+	end
+	-- Field tasks are done alone: nobody can bump into (or copy) anyone else, and it's all filmed.
+	local stopFilming = nil
+	local stage = nil
+	if not live then
+		local ids = {}
+		for _, p in contestants do
+			table.insert(ids, p.UserId)
+		end
+		Replay.solo(contestants, true)
+		broadcast("Solo", { on = true, ids = ids })
+		stage = Replay.snapshot(ctx.folder)
+		stopFilming = Replay.record(contestants)
+	end
+	status(def.title, def.duration, def.kind == "Timing")
+
+	local deadline = os.clock() + def.duration
+	while os.clock() < deadline do
+		task.wait(0.25)
+		if #ctx.livePlayers() == 0 then
+			break
+		end
+		if inst.IsComplete then
+			local okDone, done = pcall(inst.IsComplete, inst)
+			if okDone and done then
+				task.wait(1.5)
+				break
+			end
+		end
+	end
+
+	ctx.endedAt = os.clock()
+	current.phase = "results"
+	pcall(inst.Stop, inst)
+	ctx.active = false
+	local tracks = stopFilming and stopFilming() or nil
+	if not live then
+		Replay.solo(contestants, false)
+		broadcast("Solo", { on = false })
+	end
+	broadcast("TimeUp", {})
+	for _, p in contestants do
+		if p.Parent then
+			Net.GameEvent:FireClient(p, "TaskInput", { mode = "close" })
+		end
+	end
+	status(live and "Time's up!" or "Time's up! The footage goes to the Taskman.")
+	task.wait(2.5) -- let last-second answers arrive
+
+	local judged = TaskRunner.isJudged(def)
+	local higher = TaskRunner.higherIsBetter(def)
+	local scores, entries = {}, {}
+	local rawScores: { [Player]: number } = {}
+	if judged then
+		local okE, e = pcall(inst.GetEntries, inst)
+		entries = okE and e or {}
+	else
+		local okS, s = pcall(inst.GetScores, inst)
+		scores = okS and s or {}
+		rawScores = table.clone(scores)
+		TaskRunner.applyClueEffects(ctx, scores, higher)
+	end
+	local notes = {}
+	for _, p in contestants do
+		if inst.GetNote then
+			local okN, note = pcall(inst.GetNote, inst, p)
+			if okN and note then
+				notes[p] = note
+			end
+		end
+	end
+	local record = {
+		def = def,
+		label = label,
+		title = def.title,
+		judged = judged,
+		higher = higher,
+		scores = scores,
+		entries = entries,
+		rawScores = rawScores,
+		notes = notes,
+		found = table.clone(ctx.found),
+		clueEffect = ctx.clueEffect,
+		contestants = contestants,
+		flags = pipFlags,
+		replay = tracks and { tracks = tracks, stage = stage } or nil,
+		live = live,
+	}
+	TaskRunner.cleanup(ctx)
+	current = nil
+	if not tracks and stage then
+		stage:Destroy()
+	end
+	return record
+end
+
+---------------------------------------------------------------------------
+-- One task, part 2: in the studio, watch each contestant's tape, then the
+-- Taskman rates everyone.
+---------------------------------------------------------------------------
+
+local function describeResult(rec, p: Player): string
+	if rec.judged then
+		return rec.entries[p] and "Entry submitted" or "No entry"
+	end
+	local v = rec.scores[p]
+	local text = v ~= nil and TaskRunner.format(rec.def, v) or "Did not finish"
+	if rec.notes[p] then
+		text ..= "  (" .. rec.notes[p] .. ")"
+	end
+	return text
+end
+
+local function showReplay(rec, p: Player)
+	local track = rec.replay and rec.replay.tracks[p]
+	if not track or #track.frames < 10 or track.length < 1 then
+		return
+	end
+	local seconds = math.min(Config.ReplaySeconds, math.max(3, track.length))
+	local ghost = Replay.ghost(track, Kit.nameOf(p))
+	Studio.setScreen(rec.title, "REPLAY: " .. Kit.nameOf(p))
+	broadcast("Replay", {
+		ghost = ghost,
+		frames = track.frames,
+		speed = track.length / seconds,
+		seconds = seconds,
+		name = Kit.nameOf(p),
+		title = rec.title,
+	})
+	task.wait(seconds + 0.4)
+	broadcast("Replay", { close = true })
+	ghost:Destroy()
+end
+
+local function judgeTask(rec)
+	assert(cast)
+	local def = rec.def
+	pipFlags = rec.flags
+	local judged = rec.judged
+	if not rec.live then
+		broadcast("Transition", { kind = "studio", title = string.upper(rec.label), subtitle = def.title .. ": let's see the tapes", seconds = 1.8 })
+		task.wait(0.7)
+		toStudio()
+	end
+	refreshSeats()
+	Studio.setScreen(def.title, judged and "Let's see what you made." or "Let's see how you did.")
+	hostSays(Quips.format(Quips.TapeLines, def.title))
+	-- Read the card again for the audience
+	for _, p in Players:GetPlayers() do
+		Net.GameEvent:FireClient(p, "TaskCard", { title = def.title, front = def.front, back = def.back or "", place = def.place, duration = 0, auto = true, recap = true })
+	end
+	task.wait(4)
+
+	local stage = rec.replay and rec.replay.stage
+	if stage then
+		stage.Parent = workspace
+	end
+	-- Person by person: their tape, then what they ended up with
+	local order = {}
+	for _, p in rec.contestants do
+		if p.Parent then
+			table.insert(order, p)
+		end
+	end
+	table.sort(order, function(a, b)
+		return (cast.seats[a] or 9) < (cast.seats[b] or 9)
+	end)
+	for _, p in order do
+		showReplay(rec, p)
+		if not p.Parent then
+			continue
+		end
+		local entry = judged and rec.entries[p] or nil
+		if judged then
+			Studio.setScreen(def.title, Kit.nameOf(p) .. "'s entry")
+			broadcast("Present", { title = def.title, name = Kit.nameOf(p), entry = entry or { kind = "none" } })
+			task.wait(entry and 5 or 2)
+		else
+			local text = describeResult(rec, p)
+			Studio.setScreen(def.title, Kit.nameOf(p) .. ": " .. text)
+			broadcast("Present", { title = def.title, name = Kit.nameOf(p), entry = { kind = "text", text = text } })
+			task.wait(3)
+		end
+	end
+	broadcast("Present", { close = true })
+	if stage then
+		stage:Destroy()
+	end
+	Replay.clear()
+
+	-- The Taskman rates them all
+	local rows
+	local comments: { [Player]: string } = {}
+	local verdict: string
+	local contestants = liveContestants()
+	if judged then
+		local verdicts = Judge.scoreAll(def.id, def.front, rec.entries)
+		local values = {}
+		for p, v in verdicts do
+			values[p] = v.score
+			comments[p] = v.comment
+		end
+		rows = rank(contestants, values, true)
+		verdict = Quips.pick(Quips.JudgedLines)
+	else
+		rows = rank(contestants, rec.scores, rec.higher)
+		verdict = verdictLine(rows)
+	end
+	local line, overridden = hostReview(def.title, judged, rows, function(r)
+		if judged then
+			return comments[r.player] and ("AI suggests: " .. comments[r.player]) or "No entry"
+		end
+		return r.value ~= nil and TaskRunner.format(def, r.value) or "Did not finish"
+	end, function(r)
+		return judged and rec.entries[r.player] or nil
+	end, rec.flags)
+	if overridden then
+		comments = {}
+	end
+	verdict = line or verdict
+
+	award({
+		title = def.title,
+		rows = rows,
+		verdict = verdict,
+		found = rec.found,
+		clueEffect = rec.clueEffect,
+		recordDef = (not judged and not rec.live) and def or nil,
+		rawScores = rec.rawScores,
+		hidden = def.hidden and def.hidden.text or nil,
+		back = def.back,
+		valueText = function(r)
+			local text
+			if judged then
+				text = comments[r.player] or (rec.entries[r.player] and "Judged by the Taskman" or "No entry")
+			else
+				text = r.value ~= nil and TaskRunner.format(def, r.value) or "Did not finish"
+			end
+			if rec.notes[r.player] then
+				text ..= "  (" .. rec.notes[r.player] .. ")"
+			end
+			return text
+		end,
+	})
+end
+
+---------------------------------------------------------------------------
+-- The prize task: everyone was told to "bring in" something. They type what
+-- they brought; it's looked up on the Taskman's secret board (1-100).
+---------------------------------------------------------------------------
+
+local function runPrizeTask()
+	assert(cast)
+	local contestants = liveContestants()
+	if #contestants == 0 then
+		return
+	end
+	local question = PrizeTask.pick()
+	local title = "The Prize Task"
+	broadcast("Transition", { kind = "task", label = "PRIZE TASK", title = string.upper(title), mechanic = "Write", seconds = 2.2 })
+	task.wait(0.6)
+	toStudio()
+	refreshSeats()
+	local front = question.q .. "\n\nType what you brought in. Everything is worth something on the Taskman's secret board (1 to 100). Most valuable item wins. One answer each."
+	for _, p in Players:GetPlayers() do
+		Net.GameEvent:FireClient(p, "TaskCard", { title = title, front = front, back = "Not on the board? It's worth nothing. Choose wisely.", place = "studio", duration = Config.PrizeSeconds, auto = true })
+	end
+	Studio.setScreen("THE PRIZE TASK", question.q)
+	hostSays(question.q)
+	task.wait(Config.CardReadSeconds)
+
+	local state = { answers = {} :: { [Player]: string }, contestants = contestants }
+	current = { phase = "running", prize = state }
+	for _, p in contestants do
+		Net.GameEvent:FireClient(p, "TaskInput", { mode = "text", maxLength = 60, placeholder = "I brought in..." })
+	end
+	status("What did you bring in?", Config.PrizeSeconds)
+	local deadline = os.clock() + Config.PrizeSeconds
+	while os.clock() < deadline do
+		task.wait(0.25)
+		local waiting = false
+		for _, p in contestants do
+			if p.Parent and state.answers[p] == nil then
+				waiting = true
+			end
+		end
+		if not waiting then
+			task.wait(1)
+			break
+		end
+	end
+	current = nil
+	for _, p in contestants do
+		if p.Parent then
+			Net.GameEvent:FireClient(p, "TaskInput", { mode = "close" })
+		end
+	end
+	broadcast("TimeUp", {})
+	task.wait(1.5)
+
+	-- Reveal, seat by seat
+	local values: { [Player]: number } = {}
+	local shown: { [Player]: string } = {}
+	local matched: { [Player]: any } = {}
+	local order = liveContestants()
+	table.sort(order, function(a, b)
+		return (cast.seats[a] or 9) < (cast.seats[b] or 9)
+	end)
+	for _, p in order do
+		local raw = state.answers[p]
+		local answer = raw and PrizeTask.match(question, raw) or nil
+		local text = raw and Filter.broadcast(p, raw) or ""
+		if answer and (text == "" or string.find(text, "#", 1, true)) then
+			text = answer.name
+		end
+		shown[p] = text
+		matched[p] = answer
+		if answer then
+			values[p] = answer.value
+		end
+		Studio.setScreen("THE PRIZE TASK", Kit.nameOf(p) .. " brought in...")
+		broadcast("PrizeReveal", {
+			name = Kit.nameOf(p),
+			item = raw and text or "",
+			value = answer and answer.value or 0,
+			onBoard = answer ~= nil,
+			question = question.q,
+			seconds = Config.PrizeRevealSeconds,
+		})
+		task.wait(Config.PrizeRevealSeconds)
+		if answer then
+			Studio.setScreen("THE PRIZE TASK", string.format("%s: %s  (worth %d)", Kit.nameOf(p), text, answer.value))
+		else
+			Studio.setScreen("THE PRIZE TASK", Kit.nameOf(p) .. ": " .. (raw and (text .. " (not on the board)") or "nothing"))
+		end
+	end
+	broadcast("PrizeReveal", { close = true })
+
+	local rows = rank(liveContestants(), values, true)
+	local function describe(r)
+		local item = shown[r.player]
+		if not state.answers[r.player] then
+			return "Brought nothing"
+		elseif matched[r.player] then
+			return string.format("\"%s\" (worth %d)", item, matched[r.player].value)
+		end
+		return string.format("\"%s\" (not on the board)", item)
+	end
+	local verdict = verdictLine(rows)
+	local line = hostReview(title, true, rows, describe, function(r)
+		return state.answers[r.player] and { kind = "text", text = shown[r.player] } or nil
+	end, nil)
+	local top = {}
+	for i = 1, math.min(5, #question.answers) do
+		local a = question.answers[i]
+		table.insert(top, string.format("%s (%d)", a.name, a.value))
+	end
+	award({
+		title = title,
+		rows = rows,
+		verdict = line or verdict,
+		valueText = describe,
+		back = "Top of the board: " .. table.concat(top, ", "),
+	})
 end
 
 ---------------------------------------------------------------------------
@@ -4093,18 +4915,45 @@ local function runEpisode()
 	status("The Taskman welcomes the contestants", 7)
 	task.wait(7)
 
+	-- 1. Field tasks: each contestant plays them alone at the house or off site, on camera.
 	local tasks = chooseTasks(override and override.settings)
+	local records = {}
 	for i, def in tasks do
-		local alive = false
-		for _, p in cast.contestants do
-			if p.Parent then
-				alive = true
-			end
-		end
-		if not alive then
+		if #liveContestants() == 0 then
 			break
 		end
-		runTask(def, i, #tasks)
+		local rec = playTask(def, string.format("TASK %d OF %d", i, #tasks))
+		if rec then
+			table.insert(records, rec)
+		end
+	end
+
+	-- 2. Back to the studio, live: the prize task.
+	if #liveContestants() > 0 then
+		runPrizeTask()
+	end
+
+	-- 3. The tapes: each field task, person by person, then the Taskman rates it.
+	for _, rec in records do
+		if #liveContestants() == 0 then
+			break
+		end
+		judgeTask(rec)
+	end
+	for _, rec in records do
+		local stage = rec.replay and rec.replay.stage
+		if stage and stage.Parent then
+			stage:Destroy()
+		end
+	end
+
+	-- 4. The live final task, on the studio stage.
+	if #liveContestants() > 0 and #LiveTasks > 0 then
+		local def = LiveTasks[math.random(1, #LiveTasks)]
+		local rec = playTask(def, "LIVE FINAL TASK", { live = true })
+		if rec then
+			judgeTask(rec)
+		end
 	end
 
 	-- Champion(s)
@@ -4240,6 +5089,9 @@ RoundManager._test = {
 		return runEpisode()
 	end,
 	chooseTasks = chooseTasks,
+	runPrizeTask = function()
+		return runPrizeTask()
+	end,
 	rank = rank,
 	verdictLine = verdictLine,
 }
@@ -4260,7 +5112,17 @@ function RoundManager.start()
 			return
 		end
 		local c = current
-		if c and c.phase == "running" and c.ctx.isParticipant(player) then
+		if c and c.prize then
+			local st = c.prize
+			if action == "Submit" and type(payload) == "table" and type(payload.text) == "string" and table.find(st.contestants, player) and st.answers[player] == nil then
+				local text = string.sub(payload.text, 1, 60)
+				if string.match(text, "%S") then
+					st.answers[player] = text
+					Net.GameEvent:FireClient(player, "TaskInput", { mode = "close" })
+					Net.GameEvent:FireClient(player, "Toast", { text = "Locked in. Pip has put it on your chair." })
+				end
+			end
+		elseif c and c.phase == "running" and c.ctx.isParticipant(player) then
 			TaskRunner.action(c.ctx, c.inst, player, action, payload)
 		end
 	end)
@@ -4273,7 +5135,7 @@ function RoundManager.start()
 				crown(player)
 			end
 			local c = current
-			if c and c.ctx.isParticipant(player) then
+			if c and c.ctx and c.ctx.isParticipant(player) then
 				local spawn = c.ctx.spawns[player]
 				if spawn then
 					Kit.teleport(player, spawn)
@@ -4283,7 +5145,7 @@ function RoundManager.start()
 				elseif c.phase == "running" then
 					TaskRunner.respawned(c.ctx, c.inst, player)
 				end
-			elseif cast and not c then
+			elseif cast and not (c and c.ctx) then
 				Kit.teleport(player, studioSpot(player))
 			end
 		end)
@@ -4316,7 +5178,142 @@ function RoundManager.start()
 end
 
 return RoundManager
-]]></ProtectedString></Properties></Item><Item class="Folder" referent="RBX00000025"><Properties><string name="Name">Systems</string></Properties><Item class="ModuleScript" referent="RBX0000001C"><Properties><string name="Name">Carry</string><ProtectedString name="Source"><![CDATA[-- Carrying props: walk up to a prop, press the prompt to lift it over your
+]]></ProtectedString></Properties></Item><Item class="Folder" referent="RBX0000002D"><Properties><string name="Name">Systems</string></Properties><Item class="ModuleScript" referent="RBX00000020"><Properties><string name="Name">Avatars</string><ProtectedString name="Source"><![CDATA[-- Real Roblox avatars built from catalog items (HumanoidDescription):
+--   * the AI Taskman, sitting on his throne in the studio
+--   * Pip, a human assistant with glasses and a clipboard
+--   * the 20 contestant characters (see Characters.luau)
+-- Item IDs live in Shared/Assets.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Assets = require(ReplicatedStorage:WaitForChild("Shared").Assets)
+local Kit = require(script.Parent.Parent.Kit)
+
+local Avatars = {}
+
+Avatars.SIT = "rbxassetid://2506281703" -- SitV2 (Roblox)
+Avatars.IDLE = "rbxassetid://507766388" -- R15Idle (Roblox)
+
+-- spec = { skin = Color3, shirt = key, pants = key, hair = key, acc = { key, ... } }
+function Avatars.describe(spec: { [string]: any }): HumanoidDescription
+	local d = Instance.new("HumanoidDescription")
+	local skin = spec.skin or Color3.fromRGB(234, 184, 146)
+	d.HeadColor, d.TorsoColor = skin, skin
+	d.LeftArmColor, d.RightArmColor = skin, skin
+	d.LeftLegColor, d.RightLegColor = skin, skin
+	if spec.shirt and Assets.Shirts[spec.shirt] then
+		d.Shirt = Assets.Shirts[spec.shirt]
+	end
+	if spec.pants and Assets.Pants[spec.pants] then
+		d.Pants = Assets.Pants[spec.pants]
+	end
+	if spec.hair and Assets.Hair[spec.hair] then
+		d.HairAccessory = tostring(Assets.Hair[spec.hair])
+	end
+	local slots: { [string]: { string } } = {}
+	for _, key in spec.acc or {} do
+		local a = Assets.Accessories[key]
+		if a then
+			slots[a.kind] = slots[a.kind] or {}
+			table.insert(slots[a.kind], tostring(a.id))
+		end
+	end
+	if slots.Hat then
+		d.HatAccessory = table.concat(slots.Hat, ",")
+	end
+	if slots.Face then
+		d.FaceAccessory = table.concat(slots.Face, ",")
+	end
+	if slots.Neck then
+		d.NeckAccessory = table.concat(slots.Neck, ",")
+	end
+	return d
+end
+
+-- An NPC avatar model, or nil if the catalog couldn't be reached.
+function Avatars.makeNPC(spec: { [string]: any }, name: string): Model?
+	local ok, model = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(Avatars.describe(spec), Enum.HumanoidRigType.R15)
+	end)
+	if not ok or not model then
+		warn("[Taskgames] Couldn't build avatar for " .. name .. ": " .. tostring(model))
+		return nil
+	end
+	model.Name = name
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayName = name
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+	end
+	-- NPCs don't need the client-side animate script
+	local animate = model:FindFirstChild("Animate")
+	if animate then
+		animate:Destroy()
+	end
+	return model
+end
+
+function Avatars.play(model: Model, animationId: string)
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+	local anim = Instance.new("Animation")
+	anim.AnimationId = animationId
+	pcall(function()
+		local track = (animator :: Animator):LoadAnimation(anim)
+		track.Looped = true
+		track:Play()
+	end)
+end
+
+-- Sit an NPC on a Seat and loop the sit animation.
+function Avatars.seat(model: Model, seat: Seat)
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	model:PivotTo(seat.CFrame * CFrame.new(0, 2.5, 0))
+	pcall(function()
+		seat:Sit(humanoid)
+	end)
+	Avatars.play(model, Avatars.SIT)
+end
+
+-- Stand an NPC at a CFrame (root anchored so it never wanders off).
+function Avatars.stand(model: Model, cf: CFrame)
+	model:PivotTo(cf)
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		root.Anchored = true
+	end
+	Avatars.play(model, Avatars.IDLE)
+end
+
+-- Something to hold: welded to the right hand.
+function Avatars.hold(model: Model, props: { [string]: any })
+	local hand = (model:FindFirstChild("RightHand") or model:FindFirstChild("Right Arm")) :: BasePart?
+	if not hand then
+		return
+	end
+	props.Anchored = false
+	props.CanCollide = false
+	props.Massless = true
+	props.CFrame = hand.CFrame * CFrame.new(0, -0.4, -0.5) * CFrame.Angles(math.rad(-70), 0, 0)
+	props.Parent = model
+	local p = Kit.part(props)
+	Kit.weld(hand, p)
+	return p
+end
+
+-- The studio's resident cast.
+Avatars.Taskman = { skin = Color3.fromRGB(241, 194, 160), shirt = "grey_suit", pants = "grey_suit", hair = "brown_charmer", acc = { "white_mustache", "bow_tie" } }
+Avatars.Pip = { skin = Color3.fromRGB(198, 134, 88), shirt = "teal", pants = "black_slacks", hair = "charming_fellow", acc = { "nerd_glasses" } }
+
+return Avatars
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000021"><Properties><string name="Name">Carry</string><ProtectedString name="Source"><![CDATA[-- Carrying props: walk up to a prop, press the prompt to lift it over your
 -- head, press F / the DROP button to put it down. Props stack above your
 -- head when you can carry more than one.
 
@@ -4558,13 +5555,14 @@ function Carry:freeze()
 end
 
 return Carry
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001D"><Properties><string name="Name">Characters</string><ProtectedString name="Source"><![CDATA[-- The cast. At the start of every episode each contestant is dealt one of
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000022"><Properties><string name="Name">Characters</string><ProtectedString name="Source"><![CDATA[-- The cast. At the start of every episode each contestant is dealt one of
 -- these 20 characters at random (no two the same), like drawing a suspect in
 -- a murder-mystery board game. You're shown by the character's name all
 -- episode and dressed in their look. Custom Outfit owners keep their own
 -- clothes but still play as the character.
 
 local Kit = require(script.Parent.Parent.Kit)
+local Avatars = require(script.Parent.Avatars)
 
 local Characters = {}
 
@@ -4587,45 +5585,45 @@ local BLACK, BROWN, AUBURN, BLONDE, RED, GREY, WHITE = rgb(30, 26, 24), rgb(95, 
 --   beanie, overalls, stripes, blazer
 Characters.List = {
 	{ id = "william_scott", name = "William Scott", blurb = "Retired dentist. Very calm. Suspiciously calm.",
-		look = { skin = S2, hair = { "side_part", BROWN }, shirt = rgb(35, 50, 90), pants = rgb(200, 180, 140), shoes = rgb(70, 45, 30), sleeves = "long", extras = { "glasses", "blazer", "tie" }, accent = rgb(170, 40, 45) } },
+		avatar = { shirt = "grey_suit", pants = "black_slacks", hair = "stylish_brown", acc = { "horn_rimmed", "blue_tie" } }, look = { skin = S2, hair = { "side_part", BROWN }, shirt = rgb(35, 50, 90), pants = rgb(200, 180, 140), shoes = rgb(70, 45, 30), sleeves = "long", extras = {  }, accent = rgb(170, 40, 45) } },
 	{ id = "jake_turner", name = "Jake Turner", blurb = "Builds decks. Has opinions about decks.",
-		look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(170, 40, 40), pants = rgb(60, 85, 130), shoes = rgb(110, 75, 40), sleeves = "long", extras = { "beard", "trucker" }, accent = rgb(240, 240, 240) } },
+		avatar = { shirt = "blue_plaid", pants = "jeans", hair = "brown", acc = { "red_cap", "beard" } }, look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(170, 40, 40), pants = rgb(60, 85, 130), shoes = rgb(110, 75, 40), sleeves = "long", extras = {  }, accent = rgb(240, 240, 240) } },
 	{ id = "angela_black", name = "Angela Black", blurb = "Mystery novelist. Writing about you right now.",
-		look = { skin = S4, hair = { "bob", BLACK }, shirt = rgb(25, 25, 28), pants = rgb(25, 25, 28), shoes = rgb(140, 20, 30), sleeves = "long", extras = { "earrings" }, accent = rgb(230, 185, 70) } },
+		avatar = { shirt = "guitar_black_jacket", pants = "black_jeans", hair = nil, acc = {  } }, look = { skin = S4, hair = { "bob", BLACK }, shirt = rgb(25, 25, 28), pants = rgb(25, 25, 28), shoes = rgb(140, 20, 30), sleeves = "long", extras = { "earrings" }, accent = rgb(230, 185, 70) } },
 	{ id = "rosa_martinez", name = "Rosa Martinez", blurb = "Runs the best taco truck in three counties.",
-		look = { skin = S3, hair = { "long", BLACK }, shirt = rgb(245, 200, 50), pants = rgb(245, 200, 50), shoes = rgb(240, 240, 240), sleeves = "short", legs = "dress", extras = { "sunglasses" } } },
+		avatar = { shirt = nil, pants = nil, hair = "straw_hat", acc = { "sunglasses" } }, look = { skin = S3, hair = { "long", BLACK }, shirt = rgb(245, 200, 50), pants = rgb(245, 200, 50), shoes = rgb(240, 240, 240), sleeves = "short", legs = "dress", extras = {  } } },
 	{ id = "harold_greene", name = "Harold Greene", blurb = "Grows prize-winning zucchini. Will tell you about them.",
-		look = { skin = S1, hair = { "bald", GREY }, shirt = rgb(60, 110, 60), pants = rgb(120, 120, 125), shoes = rgb(60, 40, 30), sleeves = "long", extras = { "mustache", "bowtie" }, accent = rgb(190, 40, 45) } },
+		avatar = { shirt = "green_jersey", pants = "black_slacks", hair = nil, acc = { "white_mustache", "bow_tie" } }, look = { skin = S1, hair = { "bald", GREY }, shirt = rgb(60, 110, 60), pants = rgb(120, 120, 125), shoes = rgb(60, 40, 30), sleeves = "long", extras = {  }, accent = rgb(190, 40, 45) } },
 	{ id = "betty_lou_parker", name = "Betty Lou Parker", blurb = "Bake-sale champion, 1987 to present.",
-		look = { skin = S1, hair = { "beehive", BLONDE }, shirt = rgb(245, 150, 190), pants = rgb(250, 250, 250), shoes = rgb(245, 150, 190), sleeves = "long", legs = "skirt", extras = { "pearls" } } },
+		avatar = { shirt = nil, pants = "white_skirt", hair = nil, acc = { "jade_necklace" } }, look = { skin = S1, hair = { "beehive", BLONDE }, shirt = rgb(245, 150, 190), pants = rgb(250, 250, 250), shoes = rgb(245, 150, 190), sleeves = "long", legs = "skirt", extras = {  } } },
 	{ id = "marcus_bell", name = "Marcus Bell", blurb = "Podcaster. Episode 400 is about this.",
-		look = { skin = S5, hair = { "short", BLACK }, shirt = rgb(240, 130, 40), pants = rgb(110, 110, 115), shoes = rgb(240, 240, 240), sleeves = "long", extras = { "headphones" }, accent = rgb(30, 30, 30) } },
+		avatar = { shirt = "denim_hoodie", pants = "black_jeans_white_shoes", hair = "trecky", acc = { "headphones" } }, look = { skin = S5, hair = { "short", BLACK }, shirt = rgb(240, 130, 40), pants = rgb(110, 110, 115), shoes = rgb(240, 240, 240), sleeves = "long", extras = {  }, accent = rgb(30, 30, 30) } },
 	{ id = "diane_foster", name = "Diane Foster", blurb = "Real-estate agent. Already valued the house.",
-		look = { skin = S2, hair = { "bob", AUBURN }, shirt = rgb(110, 60, 150), pants = rgb(110, 60, 150), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "glasses", "blazer" }, accent = rgb(240, 240, 240) } },
+		avatar = { shirt = nil, pants = nil, hair = nil, acc = { "reading_glasses" } }, look = { skin = S2, hair = { "bob", AUBURN }, shirt = rgb(110, 60, 150), pants = rgb(110, 60, 150), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "blazer" }, accent = rgb(240, 240, 240) } },
 	{ id = "tommy_rivers", name = "Tommy Rivers", blurb = "Surf instructor from a state with no ocean.",
-		look = { skin = S2, hair = { "spiky", BLONDE }, shirt = rgb(30, 170, 160), pants = rgb(245, 245, 240), shoes = rgb(200, 160, 110), sleeves = "short", legs = "shorts", extras = { "sunglasses" } } },
+		avatar = { shirt = "teal", pants = "jean_shorts", hair = "pal", acc = { "sunglasses" } }, look = { skin = S2, hair = { "spiky", BLONDE }, shirt = rgb(30, 170, 160), pants = rgb(245, 245, 240), shoes = rgb(200, 160, 110), sleeves = "short", legs = "shorts", extras = {  } } },
 	{ id = "evelyn_hart", name = "Evelyn Hart", blurb = "Former lounge singer. Still dressed for it.",
-		look = { skin = S1, hair = { "curly", BROWN }, shirt = rgb(180, 25, 40), pants = rgb(180, 25, 40), shoes = rgb(180, 25, 40), sleeves = "short", legs = "dress", extras = { "wide_hat", "pearls" }, accent = rgb(180, 25, 40) } },
+		avatar = { shirt = nil, pants = nil, hair = "sun_hat_brown", acc = { "jade_necklace" } }, look = { skin = S1, hair = { "curly", BROWN }, shirt = rgb(180, 25, 40), pants = rgb(180, 25, 40), shoes = rgb(180, 25, 40), sleeves = "short", legs = "dress", extras = { "pearls" }, accent = rgb(180, 25, 40) } },
 	{ id = "frank_mason", name = "Frank Mason", blurb = "Mechanic. Has already looked at Doris.",
-		look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(240, 240, 240), pants = rgb(50, 80, 140), shoes = rgb(90, 60, 35), sleeves = "short", extras = { "overalls", "beard", "cap" }, accent = rgb(50, 80, 140) } },
+		avatar = { shirt = nil, pants = "jeans", hair = nil, acc = { "red_cap", "beard" } }, look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(240, 240, 240), pants = rgb(50, 80, 140), shoes = rgb(90, 60, 35), sleeves = "short", extras = { "overalls" }, accent = rgb(50, 80, 140) } },
 	{ id = "grace_kim", name = "Grace Kim", blurb = "Violinist. Practises at 6am. The neighbours know.",
-		look = { skin = S1, hair = { "long", BLACK }, shirt = rgb(170, 230, 200), pants = rgb(245, 245, 240), shoes = rgb(250, 250, 250), sleeves = "long", extras = { "headband" }, accent = rgb(240, 120, 150) } },
+		avatar = { shirt = "purple_teal", pants = nil, hair = nil, acc = {  } }, look = { skin = S1, hair = { "long", BLACK }, shirt = rgb(170, 230, 200), pants = rgb(245, 245, 240), shoes = rgb(250, 250, 250), sleeves = "long", extras = { "headband" }, accent = rgb(240, 120, 150) } },
 	{ id = "leo_castillo", name = "Leo Castillo", blurb = "Owns a vintage motorbike. Mentions it.",
-		look = { skin = S3, hair = { "slick", BLACK }, shirt = rgb(110, 70, 40), pants = rgb(30, 30, 32), shoes = rgb(30, 30, 32), sleeves = "long", extras = { "mustache" } } },
+		avatar = { shirt = "motorcycle", pants = "black_jeans", hair = "scene", acc = {  } }, look = { skin = S3, hair = { "slick", BLACK }, shirt = rgb(110, 70, 40), pants = rgb(30, 30, 32), shoes = rgb(30, 30, 32), sleeves = "long", extras = { "mustache" } } },
 	{ id = "molly_quinn", name = "Molly Quinn", blurb = "Art student. Paints everything orange.",
-		look = { skin = S1, hair = { "pigtails", RED }, shirt = rgb(60, 140, 80), pants = rgb(70, 100, 160), shoes = rgb(150, 40, 40), sleeves = "short", legs = "skirt", extras = { "beret" }, accent = rgb(150, 40, 40) } },
+		avatar = { shirt = "striped_denim", pants = "beautiful_you_jeans", hair = nil, acc = { "red_beret" } }, look = { skin = S1, hair = { "pigtails", RED }, shirt = rgb(60, 140, 80), pants = rgb(70, 100, 160), shoes = rgb(150, 40, 40), sleeves = "short", legs = "skirt", extras = {  }, accent = rgb(150, 40, 40) } },
 	{ id = "walter_brooks", name = "Walter Brooks", blurb = "Small-town mayor. Has never lost a ribbon-cutting.",
-		look = { skin = S4, hair = { "short", WHITE }, shirt = rgb(110, 112, 118), pants = rgb(110, 112, 118), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "glasses", "blazer", "tie" }, accent = rgb(180, 30, 40) } },
+		avatar = { shirt = "white_suit", pants = "white_suit", hair = nil, acc = { "nerd_glasses", "blue_tie" } }, look = { skin = S4, hair = { "short", WHITE }, shirt = rgb(110, 112, 118), pants = rgb(110, 112, 118), shoes = rgb(30, 30, 30), sleeves = "long", extras = {  }, accent = rgb(180, 30, 40) } },
 	{ id = "priya_patel", name = "Priya Patel", blurb = "Pediatrician and undefeated trivia captain.",
-		look = { skin = S4, hair = { "ponytail", BLACK }, shirt = rgb(30, 140, 140), pants = rgb(30, 40, 80), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "blazer" }, accent = rgb(240, 240, 240) } },
+		avatar = { shirt = nil, pants = "dark_green_jeans", hair = nil, acc = {  } }, look = { skin = S4, hair = { "ponytail", BLACK }, shirt = rgb(30, 140, 140), pants = rgb(30, 40, 80), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "blazer" }, accent = rgb(240, 240, 240) } },
 	{ id = "dwayne_carter", name = "Dwayne Carter", blurb = "High-school football coach. Blows a whistle at birds.",
-		look = { skin = S6, hair = { "buzz", BLACK }, shirt = rgb(180, 30, 40), pants = rgb(60, 85, 130), shoes = rgb(240, 240, 240), sleeves = "long", extras = { "chain" }, accent = rgb(240, 240, 240) } },
+		avatar = { shirt = "roblox_jacket", pants = "black_jeans_white_shoes", hair = nil, acc = {  } }, look = { skin = S6, hair = { "buzz", BLACK }, shirt = rgb(180, 30, 40), pants = rgb(60, 85, 130), shoes = rgb(240, 240, 240), sleeves = "long", extras = { "chain" }, accent = rgb(240, 240, 240) } },
 	{ id = "nora_fitzgerald", name = "Nora Fitzgerald", blurb = "Librarian. Has shushed a thunderstorm.",
-		look = { skin = S1, hair = { "bun", GREY }, shirt = rgb(190, 170, 220), pants = rgb(100, 40, 90), shoes = rgb(60, 40, 30), sleeves = "long", legs = "skirt", extras = { "glasses", "pearls" } } },
+		avatar = { shirt = nil, pants = nil, hair = nil, acc = { "reading_glasses", "jade_necklace" } }, look = { skin = S1, hair = { "bun", GREY }, shirt = rgb(190, 170, 220), pants = rgb(100, 40, 90), shoes = rgb(60, 40, 30), sleeves = "long", legs = "skirt", extras = {  } } },
 	{ id = "buck_wilson", name = "Buck Wilson", blurb = "Rancher. Says 'well I'll be' a lot.",
-		look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(200, 170, 120), pants = rgb(60, 85, 130), shoes = rgb(110, 70, 35), sleeves = "long", extras = { "cowboy", "mustache", "bandana" }, accent = rgb(170, 30, 40) } },
+		avatar = { shirt = nil, pants = "jeans", hair = nil, acc = { "cowboy_hat" } }, look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(200, 170, 120), pants = rgb(60, 85, 130), shoes = rgb(110, 70, 35), sleeves = "long", extras = { "mustache", "bandana" }, accent = rgb(170, 30, 40) } },
 	{ id = "sophie_laurent", name = "Sophie Laurent", blurb = "Pastry chef. Judges your croissant silently.",
-		look = { skin = S1, hair = { "bob", BLONDE }, shirt = rgb(240, 240, 240), pants = rgb(190, 35, 45), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "stripes", "beret" }, accent = rgb(30, 40, 90) } },
+		avatar = { shirt = "pastel_gray_jacket", pants = nil, hair = "messy", acc = { "red_beret" } }, look = { skin = S1, hair = { "bob", BLONDE }, shirt = rgb(240, 240, 240), pants = rgb(190, 35, 45), shoes = rgb(30, 30, 30), sleeves = "long", extras = {  }, accent = rgb(30, 40, 90) } },
 }
 
 Characters.ById = {}
@@ -4820,21 +5818,34 @@ function Characters.dress(player: Player, c: { [string]: any }, keepOutfit: bool
 		return
 	end
 	local look = c.look
-	for _, d in character:GetChildren() do
-		if isClothing(d) then
-			d:Destroy()
-		end
-	end
-	-- Avatar items can still be streaming in: strip those too.
-	if not character:GetAttribute("CastWatch") then
-		character:SetAttribute("CastWatch", true)
-		character.ChildAdded:Connect(function(d)
-			if player:GetAttribute("CharacterId") and not player:GetAttribute("KeepOutfit") and isClothing(d) then
-				task.defer(function()
-					d:Destroy()
-				end)
-			end
+	local avatar = c.avatar or {}
+	-- Let the player's own avatar finish loading, then swap in the character's
+	-- catalog outfit (shirt, pants, hair, accessories, skin tone).
+	if not player:HasAppearanceLoaded() then
+		local loaded = false
+		local conn = player.CharacterAppearanceLoaded:Connect(function()
+			loaded = true
 		end)
+		local t0 = os.clock()
+		while not loaded and os.clock() - t0 < 5 do
+			task.wait(0.1)
+		end
+		conn:Disconnect()
+	end
+	local applied = false
+	if humanoid then
+		applied = pcall(function()
+			humanoid:ApplyDescription(Avatars.describe({ skin = look.skin, shirt = avatar.shirt, pants = avatar.pants, hair = avatar.hair, acc = avatar.acc }))
+		end)
+	end
+	if not applied then
+		-- No catalog access: strip the player's own items and use painted colours only.
+		for _, d in character:GetChildren() do
+			if isClothing(d) then
+				d:Destroy()
+			end
+		end
+		avatar = {}
 	end
 	local legs = look.legs or "pants"
 	for _, part in character:GetChildren() do
@@ -4858,7 +5869,12 @@ function Characters.dress(player: Player, c: { [string]: any }, keepOutfit: bool
 			elseif FEET[n] then
 				color = look.shoes
 			end
-			part.Color = color
+			-- Catalog clothing covers its own parts; only paint what it doesn't
+			local covered = (avatar.shirt and (SHIRT_PARTS[n] or ARM_UPPER[n] or ARM_LOWER[n]))
+				or (avatar.pants and (n == "LowerTorso" or LEG_UPPER[n] or LEG_LOWER[n] or FEET[n]))
+			if not covered then
+				part.Color = color
+			end
 		end
 	end
 	local head = character:FindFirstChild("Head") :: BasePart?
@@ -4867,7 +5883,9 @@ function Characters.dress(player: Player, c: { [string]: any }, keepOutfit: bool
 	end
 	local model = Instance.new("Model")
 	model.Name = "CastLook"
-	hair(model, head, look.hair[1], look.hair[2])
+	if not avatar.hair then
+		hair(model, head, look.hair[1], look.hair[2])
+	end
 	extras(model, character, head, look)
 	model.Parent = character
 end
@@ -4911,12 +5929,12 @@ function Characters.release(player: Player)
 end
 
 return Characters
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001E"><Properties><string name="Name">Cosmetics</string><ProtectedString name="Source"><![CDATA[-- Passes, the Envelope shop and everything you wear.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000023"><Properties><string name="Name">Cosmetics</string><ProtectedString name="Source"><![CDATA[-- Passes, the Envelope shop and everything you wear.
 --
 -- Pass perks (Config.PassInfo):
 --   VIP      seat choice, custom seat color, 5,000 Envelopes (once), crown chat tag
 --   Season   this season's chairs, hats, trail and pet
---   GOLD     VIP + golden chair + GOLD chat tag + gold name
+--   GOLD     VIP + golden throne + GOLD chat tag + gold name
 --   STAR     GOLD + STAR chat tag + every item and season forever + Custom Outfit
 --   Custom Outfit  keep your own clothes instead of your random character's look
 -- Shop items (Config.ShopItems) are bought with Envelopes, or unlocked by the
@@ -5234,7 +6252,7 @@ end
 ---------------------------------------------------------------------------
 
 -- How this player's studio chair looks: { style, color? }
-function Cosmetics.seatLook(player: Player): { style: string, color: Color3?, gold: boolean }
+function Cosmetics.seatLook(player: Player): { style: string, color: Color3?, gold: boolean, champion: boolean? }
 	local profile = PlayerData.get(player)
 	local chair = equipped(player, "chair")
 	local choice = profile and profile.cosmetics.seatColor
@@ -5366,7 +6384,7 @@ function Cosmetics.init()
 end
 
 return Cosmetics
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001F"><Properties><string name="Name">Filter</string><ProtectedString name="Source"><![CDATA[-- Roblox text filtering for anything a player types that others will see
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000024"><Properties><string name="Name">Filter</string><ProtectedString name="Source"><![CDATA[-- Roblox text filtering for anything a player types that others will see
 -- (written answers, Taskman shout-outs). Required by Roblox's community rules.
 
 local TextService = game:GetService("TextService")
@@ -5396,7 +6414,7 @@ function Filter.broadcast(player: Player, text: string): string
 end
 
 return Filter
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000020"><Properties><string name="Name">Judge</string><ProtectedString name="Source"><![CDATA[-- The AI judge for opinion-based tasks (writing, drawing, building), used
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000025"><Properties><string name="Name">Judge</string><ProtectedString name="Source"><![CDATA[-- The AI judge for opinion-based tasks (writing, drawing, building), used
 -- whenever no player is the Taskman (or the human Taskman runs out of time).
 --
 -- Built-in heuristics score every entry type. If Config.AIJudge.UseClaude is
@@ -5731,7 +6749,7 @@ function Judge.scoreAll(taskId: string, prompt: string, entries: { [Player]: { [
 end
 
 return Judge
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000021"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Global leaderboards and task records.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000026"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Global leaderboards and task records.
 --
 --   * Top-10 boards (OrderedDataStores): task wins, game wins, lifetime
 --     points, hidden notes found. Refreshed every two minutes.
@@ -5839,6 +6857,13 @@ local function mergeLocal(player: Player, profile: { [string]: any })
 		end
 		boardCache[b.key] = list
 	end
+end
+
+-- The userId at the top of a board (e.g. "GameWins"), if anyone.
+function Leaderboards.leader(key: string): number?
+	local list = boardCache[key]
+	local top = list and list[1]
+	return top and top.value > 0 and top.userId or nil
 end
 
 function Leaderboards.refresh()
@@ -6142,8 +7167,8 @@ function Leaderboards.init(parent: Instance, defs: { any }, format: (any, number
 	local folder = Instance.new("Folder")
 	folder.Name = "WallsOfFame"
 	folder.Parent = parent
-	-- Beside the front walk, facing the gate; and inside the barn on the left wall.
-	buildBoard(folder, CFrame.lookAt(Vector3.new(-16, 0, 60), Vector3.new(-16, 0, 80)))
+	-- Inside the studio barn (the lobby), on both side walls of the audience area.
+	buildBoard(folder, CFrame.lookAt(Vector3.new(41.8, 0.5, -150), Vector3.new(20, 0.5, -150)))
 	buildBoard(folder, CFrame.lookAt(Vector3.new(-1.8, 0.5, -150), Vector3.new(20, 0.5, -150)))
 
 	task.spawn(function()
@@ -6160,7 +7185,67 @@ function Leaderboards.init(parent: Instance, defs: { any }, format: (any, number
 end
 
 return Leaderboards
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000022"><Properties><string name="Name">Party</string><ProtectedString name="Source"><![CDATA[-- Parties and private games.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000027"><Properties><string name="Name">MaterialPacks</string><ProtectedString name="Source"><![CDATA[-- Loads the free PBR material packs listed in Shared/Assets and uses them to
+-- override Roblox's base materials (grass, brick, wood, plaster...), which
+-- upgrades the whole house, grounds and studio at once. Runs in the
+-- background; anything that fails to load is skipped with a warning.
+
+local InsertService = game:GetService("InsertService")
+local MaterialService = game:GetService("MaterialService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Assets = require(ReplicatedStorage:WaitForChild("Shared").Assets)
+
+local MaterialPacks = {}
+
+MaterialPacks.loaded = {} :: { string }
+MaterialPacks.overrides = {} :: { [string]: string }
+
+local function skipped(name: string): boolean
+	for _, word in Assets.SkipVariants do
+		if string.find(string.lower(name), string.lower(word), 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+function MaterialPacks.load()
+	local taken: { [Enum.Material]: boolean } = {}
+	for _, pack in Assets.MaterialPacks do
+		local ok, model = pcall(function()
+			return InsertService:LoadAsset(pack.id)
+		end)
+		if not ok or not model then
+			warn(string.format("[Taskgames] Material pack %s (%d) didn't load. Open https://create.roblox.com/store/asset/%d and press Get. (%s)", pack.name, pack.id, pack.id, tostring(model)))
+			continue
+		end
+		table.insert(MaterialPacks.loaded, pack.name)
+		for _, d in model:GetDescendants() do
+			if d:IsA("MaterialVariant") and not skipped(d.Name) then
+				d.Parent = MaterialService
+				local base = d.BaseMaterial
+				if not taken[base] then
+					local set = pcall(function()
+						MaterialService:SetBaseMaterialOverride(base, d.Name)
+					end)
+					if set then
+						taken[base] = true
+						MaterialPacks.overrides[base.Name] = d.Name
+					end
+				end
+			end
+		end
+		model:Destroy()
+	end
+end
+
+function MaterialPacks.start()
+	task.spawn(MaterialPacks.load)
+end
+
+return MaterialPacks
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000028"><Properties><string name="Name">Party</string><ProtectedString name="Source"><![CDATA[-- Parties and private games.
 --
 -- Anyone can start a party and invite FRIENDS who are in the same server.
 -- The leader can then take the party to a private (reserved) server where
@@ -6517,7 +7602,7 @@ function Party.init()
 end
 
 return Party
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000023"><Properties><string name="Name">PlayerData</string><ProtectedString name="Source"><![CDATA[-- Player profiles: lifetime stats, personal bests and cosmetic choices,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000029"><Properties><string name="Name">PlayerData</string><ProtectedString name="Source"><![CDATA[-- Player profiles: lifetime stats, personal bests and cosmetic choices,
 -- saved in a DataStore. Also owns leaderstats (Points this episode, lifetime
 -- Wins and Task Wins).
 --
@@ -6788,7 +7873,269 @@ function PlayerData.addWin(player: Player)
 end
 
 return PlayerData
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000024"><Properties><string name="Name">Roles</string><ProtectedString name="Source"><![CDATA[-- Gamepasses and the Taskman / Pip roles.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002A"><Properties><string name="Name">PropModels</string><ProtectedString name="Source"><![CDATA[-- Loads the detailed prop models listed in Shared/Assets.PropModels and hands
+-- them to Props as templates. Runs in the background; anything that fails to
+-- load (or has scripts in it) is skipped and the built-in prop is used.
+
+local InsertService = game:GetService("InsertService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Assets = require(ReplicatedStorage:WaitForChild("Shared").Assets)
+local Props = require(script.Parent.Parent.Props)
+
+local PropModels = {}
+PropModels.loaded = {} :: { string }
+
+function PropModels.load()
+	local folder = Instance.new("Folder")
+	folder.Name = "PropTemplates"
+	folder.Parent = ServerStorage
+	for kind, id in Assets.PropModels do
+		if not Props.has(kind) then
+			continue
+		end
+		local ok, asset = pcall(function()
+			return InsertService:LoadAsset(id)
+		end)
+		if not ok or not asset then
+			warn(string.format("[Taskgames] Prop model %s (%d) didn't load; using the built-in one. Open https://create.roblox.com/store/asset/%d and press Get. (%s)", kind, id, id, tostring(asset)))
+			continue
+		end
+		local hasParts = false
+		for _, d in asset:GetDescendants() do
+			if d:IsA("BaseScript") or d:IsA("ModuleScript") or d:IsA("Sound") or d:IsA("ProximityPrompt") or d:IsA("ClickDetector") then
+				d:Destroy()
+			elseif d:IsA("BasePart") then
+				hasParts = true
+			end
+		end
+		if hasParts then
+			local template = Instance.new("Model")
+			template.Name = kind
+			for _, c in asset:GetChildren() do
+				c.Parent = template
+			end
+			template.Parent = folder
+			Props.templates[kind] = template
+			table.insert(PropModels.loaded, kind)
+		end
+		asset:Destroy()
+	end
+end
+
+function PropModels.start()
+	task.spawn(PropModels.load)
+end
+
+return PropModels
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002B"><Properties><string name="Name">Replay</string><ProtectedString name="Source"><![CDATA[-- Replays: field tasks are played solo and filmed. Back in the studio each
+-- contestant's run is played back, person by person, before the Taskman
+-- rates the task.
+--
+--   * record(players)  samples every contestant's position while a task runs
+--   * snapshot(folder) keeps a copy of the task's set so the replay has props
+--   * ghost(track)     an avatar wearing the contestant's outfit; clients move
+--                      it along the recorded path (UI/Replay.luau)
+--   * solo(players)    contestants can't bump into each other during a task
+--                      (clients also fade everyone else out, see UI/Replay)
+
+local Players = game:GetService("Players")
+local PhysicsService = game:GetService("PhysicsService")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Kit = require(script.Parent.Parent.Kit)
+
+local Replay = {}
+
+Replay.STEP = 0.2 -- seconds between samples
+Replay.GROUP = "SoloContestants"
+
+local groupReady = false
+local function ensureGroup()
+	if groupReady then
+		return
+	end
+	groupReady = true
+	pcall(function()
+		PhysicsService:RegisterCollisionGroup(Replay.GROUP)
+		PhysicsService:CollisionGroupSetCollidable(Replay.GROUP, Replay.GROUP, false)
+	end)
+end
+
+local function setGroup(character: Model?, group: string)
+	if not character then
+		return
+	end
+	for _, d in character:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CollisionGroup = group
+		end
+	end
+end
+
+-- Solo mode on/off for these players' characters.
+function Replay.solo(players: { Player }, on: boolean)
+	ensureGroup()
+	for _, p in players do
+		pcall(setGroup, p.Character, on and Replay.GROUP or "Default")
+	end
+end
+
+export type Track = { frames: { number }, description: HumanoidDescription?, length: number }
+
+-- Start filming. Returns a stop() function that returns player -> Track.
+function Replay.record(players: { Player }): () -> { [Player]: Track }
+	local tracks: { [Player]: Track } = {}
+	for _, p in players do
+		local desc = nil
+		local humanoid = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			pcall(function()
+				desc = humanoid:GetAppliedDescription()
+			end)
+		end
+		tracks[p] = { frames = {}, description = desc, length = 0 }
+	end
+	local started = os.clock()
+	local nextSample = 0
+	local conn = RunService.Heartbeat:Connect(function()
+		local t = os.clock() - started
+		if t < nextSample then
+			return
+		end
+		nextSample = t + Replay.STEP
+		for p, track in tracks do
+			local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root then
+				local cf = root.CFrame
+				local look = cf.LookVector
+				local f = track.frames
+				-- t, x, y, z, yaw (rounded to keep the remote payload small)
+				table.insert(f, math.floor(t * 100) / 100)
+				table.insert(f, math.floor(cf.X * 10) / 10)
+				table.insert(f, math.floor(cf.Y * 10) / 10)
+				table.insert(f, math.floor(cf.Z * 10) / 10)
+				table.insert(f, math.floor(math.atan2(-look.X, -look.Z) * 100) / 100)
+				track.length = t
+			end
+		end
+	end)
+	return function()
+		conn:Disconnect()
+		return tracks
+	end
+end
+
+-- A frozen copy of the task's set (props, card table, plates...), kept in
+-- ServerStorage until its replay.
+function Replay.snapshot(folder: Instance?): Instance?
+	if not folder then
+		return nil
+	end
+	local ok, copy = pcall(function()
+		local was = folder.Archivable
+		folder.Archivable = true
+		local c = folder:Clone()
+		folder.Archivable = was
+		return c
+	end)
+	if not ok or not copy then
+		return nil
+	end
+	copy.Name = "ReplaySet"
+	for _, d in copy:GetDescendants() do
+		if d:IsA("ProximityPrompt") or d:IsA("ClickDetector") or d:IsA("BaseScript") or d:IsA("Sound") or d:IsA("BillboardGui") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+		end
+	end
+	copy.Parent = ServerStorage
+	return copy
+end
+
+local function fallbackGhost(name: string): Model
+	-- No avatar service (Studio offline, etc.): a simple mannequin.
+	local m = Instance.new("Model")
+	m.Name = name
+	local root = Kit.part({ Name = "HumanoidRootPart", Size = Vector3.new(2, 2, 1), Transparency = 1, CanCollide = false, Parent = m })
+	local torso = Kit.part({ Name = "Torso", Size = Vector3.new(2, 2, 1), CFrame = root.CFrame, Color = Color3.fromRGB(90, 140, 255), Material = Enum.Material.SmoothPlastic, CanCollide = false, Anchored = false, Parent = m })
+	local head = Kit.part({ Name = "Head", Shape = Enum.PartType.Ball, Size = Vector3.new(1.3, 1.3, 1.3), CFrame = root.CFrame * CFrame.new(0, 1.65, 0), Color = Color3.fromRGB(240, 200, 160), CanCollide = false, Anchored = false, Parent = m })
+	local legs = Kit.part({ Name = "Legs", Size = Vector3.new(2, 2, 1), CFrame = root.CFrame * CFrame.new(0, -2, 0), Color = Color3.fromRGB(40, 50, 80), CanCollide = false, Anchored = false, Parent = m })
+	Kit.weld(root, torso)
+	Kit.weld(root, head)
+	Kit.weld(root, legs)
+	local h = Instance.new("Humanoid")
+	h.DisplayName = name
+	h.Parent = m
+	m.PrimaryPart = root
+	return m
+end
+
+local folder: Folder? = nil
+local function replayFolder(): Folder
+	if folder and folder.Parent then
+		return folder
+	end
+	local f = Instance.new("Folder")
+	f.Name = "Replays"
+	f.Parent = workspace
+	folder = f
+	return f
+end
+
+-- The ghost actor for one track, standing at the first frame.
+function Replay.ghost(track: Track, name: string): Model
+	local model: Model? = nil
+	if track.description then
+		local ok, m = pcall(function()
+			return Players:CreateHumanoidModelFromDescription(track.description, Enum.HumanoidRigType.R15)
+		end)
+		if ok and m then
+			model = m
+			local animate = m:FindFirstChild("Animate")
+			if animate then
+				animate:Destroy()
+			end
+		end
+	end
+	local m = model or fallbackGhost(name)
+	m.Name = "Replay_" .. name
+	local humanoid = m:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayName = name
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+			d.CanTouch = false
+		end
+	end
+	local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		root.Anchored = true
+	end
+	local f = track.frames
+	if #f >= 5 then
+		m:PivotTo(CFrame.new(f[2], f[3], f[4]) * CFrame.Angles(0, f[5], 0))
+	end
+	m.Parent = replayFolder()
+	return m
+end
+
+function Replay.clear()
+	if folder then
+		folder:ClearAllChildren()
+	end
+end
+
+return Replay
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002C"><Properties><string name="Name">Roles</string><ProtectedString name="Source"><![CDATA[-- Gamepasses and the Taskman / Pip roles.
 --
 -- Five passes (Config.PassInfo): VIP, Season, Gold, Star, CustomOutfit.
 -- They stack: Star includes Gold, Gold includes VIP, and Star also includes
@@ -6985,7 +8332,7 @@ function Roles.init()
 end
 
 return Roles
-]]></ProtectedString></Properties></Item></Item><Item class="ModuleScript" referent="RBX00000031"><Properties><string name="Name">TaskList</string><ProtectedString name="Source"><![CDATA[-- Gathers every task definition from the modules in this folder.
+]]></ProtectedString></Properties></Item></Item><Item class="ModuleScript" referent="RBX00000039"><Properties><string name="Name">TaskList</string><ProtectedString name="Source"><![CDATA[-- Gathers every task definition from the modules in this folder.
 -- Each module returns an array of task tables (see TaskRunner for the fields).
 
 local TaskList = {
@@ -7016,7 +8363,7 @@ table.sort(TaskList.all, function(a, b)
 end)
 
 return TaskList
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000026"><Properties><string name="Name">ActionTasks</string><ProtectedString name="Source"><![CDATA[-- Physical tasks: stacking, racing, rolling, arranging, claiming, enduring,
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX0000002E"><Properties><string name="Name">ActionTasks</string><ProtectedString name="Source"><![CDATA[-- Physical tasks: stacking, racing, rolling, arranging, claiming, enduring,
 -- hiding and filling.
 return {
 	------------------------------------------------------------------ Stack
@@ -7450,7 +8797,7 @@ return {
 		params = { container = "bucket", source = "pond", leak = 5 },
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000027"><Properties><string name="Name">BuildTasks</string><ProtectedString name="Source"><![CDATA[-- Building tasks (judged). Everyone gets a plot and a palette of blocks.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002F"><Properties><string name="Name">BuildTasks</string><ProtectedString name="Source"><![CDATA[-- Building tasks (judged). Everyone gets a plot and a palette of blocks.
 -- Click to place a block, right-click (or the REMOVE tool) to take one away.
 return {
 	{
@@ -7585,7 +8932,7 @@ return {
 		params = { palette = "default", maxParts = 70 },
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000028"><Properties><string name="Name">CollectTasks</string><ProtectedString name="Source"><![CDATA[-- Collecting tasks. Walk into things to collect them, or carry them to a drop pad.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000030"><Properties><string name="Name">CollectTasks</string><ProtectedString name="Source"><![CDATA[-- Collecting tasks. Walk into things to collect them, or carry them to a drop pad.
 return {
 	{
 		id = "collect_duck_census",
@@ -7732,7 +9079,7 @@ return {
 		params = { prop = "donut", count = 28, areas = { "kitchen", "dining_room", "front_hall", "living_room" } },
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000029"><Properties><string name="Name">DeliverTasks</string><ProtectedString name="Source"><![CDATA[-- Delivery tasks. You carry the item automatically; get it to the green pad.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000031"><Properties><string name="Name">DeliverTasks</string><ProtectedString name="Source"><![CDATA[-- Delivery tasks. You carry the item automatically; get it to the green pad.
 return {
 	{
 		id = "deliver_egg_barn",
@@ -7830,7 +9177,7 @@ return {
 		params = { prop = "trophy", to = "barn_yard", fragile = false },
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002A"><Properties><string name="Name">DrawTasks</string><ProtectedString name="Source"><![CDATA[-- Drawing tasks (judged). Everyone paints on a 24x24 canvas on their screen.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000032"><Properties><string name="Name">DrawTasks</string><ProtectedString name="Source"><![CDATA[-- Drawing tasks (judged). Everyone paints on a 24x24 canvas on their screen.
 return {
 	{
 		id = "draw_taskman_portrait",
@@ -8002,7 +9349,7 @@ return {
 		params = {},
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002B"><Properties><string name="Name">FindTasks</string><ProtectedString name="Source"><![CDATA[-- Search tasks. Things are tucked into hiding places in the house or garden:
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000033"><Properties><string name="Name">FindTasks</string><ProtectedString name="Source"><![CDATA[-- Search tasks. Things are tucked into hiding places in the house or garden:
 -- under tables, behind the sofa, in the mailbox... Hold "Search" to look.
 return {
 	{
@@ -8102,7 +9449,7 @@ return {
 		params = { prop = "teacup", count = 2, where = "house", bring = true },
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002C"><Properties><string name="Name">GuessTasks</string><ProtectedString name="Source"><![CDATA[-- Estimation tasks. Type a number on your screen; closest wins.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000034"><Properties><string name="Name">GuessTasks</string><ProtectedString name="Source"><![CDATA[-- Estimation tasks. Type a number on your screen; closest wins.
 return {
 	{
 		id = "guess_pickets",
@@ -8236,7 +9583,7 @@ return {
 		params = { fact = "stairs", prompt = "How many steps?" },
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002D"><Properties><string name="Name">QuizTasks</string><ProtectedString name="Source"><![CDATA[-- Multiple-choice quizzes. Most correct answers wins; ties go to whoever submitted first.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000035"><Properties><string name="Name">QuizTasks</string><ProtectedString name="Source"><![CDATA[-- Multiple-choice quizzes. Most correct answers wins; ties go to whoever submitted first.
 return {
 	{
 		id = "quiz_house_tour",
@@ -8374,7 +9721,7 @@ return {
 		},
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002E"><Properties><string name="Name">ThrowTasks</string><ProtectedString name="Source"><![CDATA[-- Throwing tasks. Equip the item (press 1) and click/tap to throw where you aim.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000036"><Properties><string name="Name">ThrowTasks</string><ProtectedString name="Source"><![CDATA[-- Throwing tasks. Equip the item (press 1) and click/tap to throw where you aim.
 return {
 	{
 		id = "throw_gong",
@@ -8489,7 +9836,7 @@ return {
 		params = { projectile = "tomato", target = "gong", mode = "distance", lane = 120 },
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002F"><Properties><string name="Name">TimingTasks</string><ProtectedString name="Source"><![CDATA[-- Timing tasks. No clock on screen. {T} is replaced by this run's target time.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000037"><Properties><string name="Name">TimingTasks</string><ProtectedString name="Source"><![CDATA[-- Timing tasks. No clock on screen. {T} is replaced by this run's target time.
 return {
 	{
 		id = "timing_plate_front",
@@ -8549,7 +9896,7 @@ return {
 		params = { range = { 30, 55 }, trigger = "button", buttonLabel = "NOW" },
 	},
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000030"><Properties><string name="Name">WriteTasks</string><ProtectedString name="Source"><![CDATA[-- Written tasks (judged by the Taskman or the AI judge).
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000038"><Properties><string name="Name">WriteTasks</string><ProtectedString name="Source"><![CDATA[-- Written tasks (judged by the Taskman or the AI judge).
 return {
 	{
 		id = "write_listing",
@@ -8771,7 +10118,7 @@ return {
 		params = { maxLength = 140 },
 	},
 }
-]]></ProtectedString></Properties></Item></Item><Item class="ModuleScript" referent="RBX00000032"><Properties><string name="Name">TaskRunner</string><ProtectedString name="Source"><![CDATA[-- Runs one task: builds its context, puts the task card on a table at the
+]]></ProtectedString></Properties></Item></Item><Item class="ModuleScript" referent="RBX0000003A"><Properties><string name="Name">TaskRunner</string><ProtectedString name="Source"><![CDATA[-- Runs one task: builds its context, puts the task card on a table at the
 -- start place, hides the clue note (if any), runs the mechanic, collects
 -- results.
 --
@@ -9154,7 +10501,7 @@ function TaskRunner.cleanup(ctx)
 end
 
 return TaskRunner
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003A"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- Builds the whole world: lighting, the house, its interior, grounds and the
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000042"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- Builds the whole world: lighting, the house, its interior, grounds and the
 -- studio barn. Call World.build() once on server start.
 
 local Lighting = game:GetService("Lighting")
@@ -9197,7 +10544,7 @@ local function atmosphere()
 	atmo.Offset = 0.12
 	atmo.Color = Color3.fromRGB(210, 222, 250)
 	atmo.Decay = Color3.fromRGB(150, 110, 160) -- a pink-violet horizon
-	atmo.Glare = 0.5
+	atmo.Glare = 0.9
 	atmo.Haze = 0.8
 
 	local sky = ensure("Sky", "Sky", Lighting)
@@ -9211,7 +10558,7 @@ local function atmosphere()
 	bloom.Threshold = 1.2
 
 	local rays = ensure("SunRaysEffect", "SunRays", Lighting)
-	rays.Intensity = 0.12
+	rays.Intensity = 0.16
 	rays.Spread = 0.7
 
 	local cc = ensure("ColorCorrectionEffect", "Grade", Lighting)
@@ -9241,18 +10588,19 @@ local function atmosphere()
 end
 
 local function lobby(parent: Instance)
-	-- Players arrive on the front walk just inside the gate.
+	-- The lobby is the TV studio: players arrive at the back of the audience
+	-- area in the barn, facing the stage. (The gate sign stays out front.)
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "FrontGateSpawn"
 	spawn.Anchored = true
 	spawn.Size = Vector3.new(6, 0.2, 6)
-	spawn.Position = Vector3.new(0, 0.35, 68)
+	spawn.Position = Vector3.new(20, 0.6, -134)
 	spawn.Transparency = 1
 	spawn.CanCollide = false
 	spawn.Duration = 0
 	spawn.Neutral = true
 	spawn.Parent = parent
-	Places.add("lobby", CFrame.lookAt(Vector3.new(0, 0.3, 66), Vector3.new(0, 0.3, 30)), Vector3.new(30, 1, 14), false)
+	Places.add("lobby", CFrame.lookAt(Vector3.new(20, 0.8, -136), Vector3.new(20, 0.8, -170)), Vector3.new(12, 1, 6), true)
 
 	-- Hanging wooden sign at the gate
 	local post = Kit.part({ Name = "SignPost", Size = Vector3.new(0.6, 9, 0.6), Position = Vector3.new(-9, 4.5, 74), Color = Color3.fromRGB(245, 244, 238), Material = Enum.Material.Wood, Parent = parent })
@@ -9277,7 +10625,7 @@ function World.build()
 end
 
 return World
-]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX00000033"><Properties><string name="Name">Building</string><ProtectedString name="Source"><![CDATA[-- Architectural building blocks: clad walls with openings, windows with
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX0000003B"><Properties><string name="Name">Building</string><ProtectedString name="Source"><![CDATA[-- Architectural building blocks: clad walls with openings, windows with
 -- muntins and louvered shutters, doors, gable roofs.
 --
 -- Walls are described by two floor-level endpoints. Local axes of a wall:
@@ -9648,7 +10996,7 @@ function Building.partition(parent: Instance, a: Vector3, b: Vector3, height: nu
 end
 
 return Building
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000034"><Properties><string name="Name">Furniture</string><ProtectedString name="Source"><![CDATA[-- Furniture built from parts. Every function takes a CFrame at floor level
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003C"><Properties><string name="Name">Furniture</string><ProtectedString name="Source"><![CDATA[-- Furniture built from parts. Every function takes a CFrame at floor level
 -- (the piece's footprint centre) facing the direction the piece "faces"
 -- (a chair faces where you look when sitting in it; LookVector = -Z local).
 
@@ -9854,7 +11202,7 @@ function Furniture.cabinetRun(parent: Instance, cf: CFrame, w: number, body: Col
 end
 
 return Furniture
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000035"><Properties><string name="Name">Grounds</string><ProtectedString name="Source"><![CDATA[-- Terrain, street, front yard (picket fence, brick walk, boxwoods, driveway),
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003D"><Properties><string name="Name">Grounds</string><ProtectedString name="Source"><![CDATA[-- Terrain, street, front yard (picket fence, brick walk, boxwoods, driveway),
 -- back yard (patio, vegetable garden, pond and dock, shed, orchard) and the
 -- back field used for the big outdoor tasks.
 
@@ -10240,7 +11588,7 @@ function Grounds.build(parent: Instance)
 end
 
 return Grounds
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000036"><Properties><string name="Name">House</string><ProtectedString name="Source"><![CDATA[-- The Taskman's house: a 1.5-storey Cape Cod.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003E"><Properties><string name="Name">House</string><ProtectedString name="Source"><![CDATA[-- The Taskman's house: a 1.5-storey Cape Cod.
 --   Main block: white clapboard, black louvered shutters, two gabled dormers,
 --               red brick chimney, cedar-shingle roof, columned portico.
 --   Left wing:  grey cedar-shake sunroom with big windows.
@@ -10528,7 +11876,7 @@ function House.build(parent: Instance)
 end
 
 return House
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000037"><Properties><string name="Name">Interior</string><ProtectedString name="Source"><![CDATA[-- Ground floor, attic, sunroom, mudroom and garage interiors.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003F"><Properties><string name="Name">Interior</string><ProtectedString name="Source"><![CDATA[-- Ground floor, attic, sunroom, mudroom and garage interiors.
 --
 -- Floor plan (main block, x -31..31, z -17..17, front door at +Z):
 --   front hall + stairs   x  -8..8   (stairs up the right side, x 4..8)
@@ -10949,7 +12297,7 @@ function Interior.build(parent: Instance)
 end
 
 return Interior
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000038"><Properties><string name="Name">Nature</string><ProtectedString name="Source"><![CDATA[-- Trees, shrubs and flowers from layered parts with natural colour variation.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000040"><Properties><string name="Name">Nature</string><ProtectedString name="Source"><![CDATA[-- Trees, shrubs and flowers from layered parts with natural colour variation.
 
 local Kit = require(script.Parent.Parent.Kit)
 
@@ -11054,7 +12402,7 @@ function Nature.flowers(parent: Instance, from: Vector3, to: Vector3, count: num
 end
 
 return Nature
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000039"><Properties><string name="Name">Studio</string><ProtectedString name="Source"><![CDATA[-- The studio: a big red barn behind the house where tasks are judged.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000041"><Properties><string name="Name">Studio</string><ProtectedString name="Source"><![CDATA[-- The studio: a big red barn behind the house where tasks are judged.
 -- Inside: the Taskman's throne and Pip's desk on the left, contestants'
 -- armchairs on the right, a huge screen in the middle and audience benches.
 
@@ -11084,6 +12432,9 @@ local seatLabels: { { name: TextLabel, points: TextLabel } } = {}
 local seatChairs: { Model } = {}
 local seatInfo: { { cf: CFrame, fabric: Color3, parent: Instance, style: string } } = {}
 local npcs: { [string]: Model } = {}
+local npcHome: { [string]: Instance } = {}
+local hostSeat: Seat? = nil
+local pipSpot: CFrame? = nil
 local ledParts: { BasePart } = {}
 local washLights: { SpotLight } = {}
 
@@ -11262,29 +12613,21 @@ local function interior(parent: Instance)
 	local tb = throneBase + Vector3.new(0, 1, 0)
 	local facing = CFrame.lookAt(tb, tb + Vector3.new(0.6, 0, 1))
 	local leather = Color3.fromRGB(130, 30, 30)
-	part({ Name = "ThroneSeatBase", Size = Vector3.new(5, 2.4, 4.4), CFrame = facing * CFrame.new(0, 1.2, 0), Color = leather, Material = Enum.Material.Leather, Parent = parent })
-	part({ Name = "ThroneBack", Size = Vector3.new(5, 8, 1), CFrame = facing * CFrame.new(0, 5, 2.2), Color = leather, Material = Enum.Material.Leather, Parent = parent })
-	for _, x in { -2.8, 2.8 } do
-		part({ Name = "ThroneWing", Size = Vector3.new(0.9, 3.2, 3.6), CFrame = facing * CFrame.new(x, 5.6, 0.8), Color = leather, Material = Enum.Material.Leather, Parent = parent })
-		part({ Name = "ThroneArm", Size = Vector3.new(0.9, 1.8, 4.4), CFrame = facing * CFrame.new(x, 3.1, 0), Color = leather, Material = Enum.Material.Leather, Parent = parent })
-	end
-	part({ Name = "ThroneCrest", Size = Vector3.new(5.4, 0.6, 1.2), CFrame = facing * CFrame.new(0, 9.2, 2.2), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
-	local throneSeat = Instance.new("Seat")
+	local hostThrone = Studio.throne(parent, facing, { name = "TaskmanThrone", scale = 1.15, body = leather, bodyMat = Enum.Material.Leather, trim = GOLD, trimMat = Enum.Material.Metal, cushion = Color3.fromRGB(150, 36, 40), jewels = true })
+	local throneSeat = hostThrone:FindFirstChildOfClass("Seat") :: Seat
 	throneSeat.Name = "HostSeat"
-	throneSeat.Anchored = true
-	throneSeat.Size = Vector3.new(4, 0.6, 3.4)
-	throneSeat.CFrame = facing * CFrame.new(0, 2.6, -0.3)
-	throneSeat.Color = leather
-	throneSeat.Material = Enum.Material.Leather
-	throneSeat.Parent = parent
-	Places.add("seat_host", facing * CFrame.new(0, 3, -0.3), Vector3.new(4, 1, 4), true)
-	npcs.Taskman = taskmanNPC(parent, facing * CFrame.new(0, 2.3, -0.4))
+	Places.add("seat_host", facing * CFrame.new(0, 4.4, -0.4), Vector3.new(4, 1, 4), true)
+	npcs.Taskman = taskmanNPC(parent, facing * CFrame.new(0, 3.4, -0.4))
+	npcHome.Taskman = parent
+	hostSeat = throneSeat
 
 	local pipBase = Vector3.new(CX - 6, stageY, CZ - 18)
 	Furniture.table(parent, CFrame.lookAt(pipBase + Vector3.new(0, 0, -1.6), pipBase + Vector3.new(0.5, 0, 4)), 4, 2, 3, WHITE)
 	part({ Name = "DeskBell", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), Position = pipBase + Vector3.new(0.8, 3.3, -1.6), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
 	Places.add("seat_pip", CFrame.lookAt(pipBase + Vector3.new(0, 3, 0.6), pipBase + Vector3.new(0.5, 3, 6)), Vector3.new(3, 1, 3), true)
 	npcs.Pip = pipNPC(parent, pipBase + Vector3.new(0, 0, 0.8))
+	npcHome.Pip = parent
+	pipSpot = CFrame.lookAt(pipBase + Vector3.new(0, 3, 0.8), pipBase + Vector3.new(0.5, 3, 6))
 
 	-- Contestants' armchairs (right), each with a nameplate and a score
 	local fabric = { Color3.fromRGB(40, 70, 110), Color3.fromRGB(50, 100, 70), Color3.fromRGB(120, 60, 100), Color3.fromRGB(150, 100, 40), Color3.fromRGB(110, 40, 40), Color3.fromRGB(60, 60, 60) }
@@ -11412,8 +12755,124 @@ local function fab(m: Model, size: Vector3, cf: CFrame, color: Color3, shape: En
 	return part({ Name = "Upholstery", Shape = shape or Enum.PartType.Block, Size = size, CFrame = cf, Color = color, Material = Enum.Material.Fabric, Parent = m })
 end
 
+local BALL, CYL = Enum.PartType.Ball, Enum.PartType.Cylinder
+local DARK_WOOD = Color3.fromRGB(62, 40, 26)
+local BRASS = Color3.fromRGB(200, 160, 80)
+
+-- A tufted wingback armchair: turned legs, piped cushion, rolled arms,
+-- wings, button-tufted back and a row of brass nailheads.
 CHAIRS.armchair = function(parent, cf, color)
-	return Furniture.armchair(parent, cf, color)
+	local m = chairModel(parent, "WingbackChair")
+	local piping = color:Lerp(Color3.new(0, 0, 0), 0.35)
+	for _, x in { -1.75, 1.75 } do
+		for _, z in { -1.5, 1.5 } do
+			part({ Name = "Leg", Shape = CYL, Size = Vector3.new(0.9, 0.38, 0.38), CFrame = cf * CFrame.new(x, 0.45, z) * CFrame.Angles(0, 0, math.rad(90)), Color = DARK_WOOD, Material = Enum.Material.Wood, Parent = m })
+			part({ Name = "LegCap", Shape = BALL, Size = Vector3.new(0.34, 0.34, 0.34), CFrame = cf * CFrame.new(x, 0.08, z), Color = BRASS, Material = Enum.Material.Metal, Parent = m })
+		end
+	end
+	fab(m, Vector3.new(4.1, 1.1, 3.7), cf * CFrame.new(0, 1.45, 0), color) -- seat base
+	part({ Name = "Skirt", Size = Vector3.new(4.15, 0.12, 3.75), CFrame = cf * CFrame.new(0, 0.92, 0), Color = piping, Material = Enum.Material.Fabric, Parent = m })
+	fab(m, Vector3.new(3.1, 0.55, 3.1), cf * CFrame.new(0, 2.25, -0.25), color) -- cushion
+	part({ Name = "Piping", Size = Vector3.new(3.15, 0.1, 3.15), CFrame = cf * CFrame.new(0, 2.52, -0.25), Color = piping, Material = Enum.Material.Fabric, Parent = m })
+	-- back, slightly reclined, with a rounded crown
+	local back = cf * CFrame.new(0, 4.4, 1.55) * CFrame.Angles(math.rad(-8), 0, 0)
+	fab(m, Vector3.new(3.4, 4.4, 0.8), back, color)
+	fab(m, Vector3.new(1.0, 3.4, 3.4), back * CFrame.new(0, 2.1, 0) * CFrame.Angles(0, math.rad(90), 0), color, CYL)
+	for row = 0, 2 do
+		for col = -1, 1 do
+			if (row + col) % 2 == 0 then
+				part({ Name = "Tuft", Shape = BALL, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = back * CFrame.new(col * 0.9, -1.2 + row * 1.1, -0.42), Color = piping, Material = Enum.Material.Fabric, Parent = m })
+			end
+		end
+	end
+	-- wings and rolled arms
+	for _, side in { -1, 1 } do
+		fab(m, Vector3.new(0.5, 2.6, 2.0), cf * CFrame.new(side * 1.9, 4.6, 0.9) * CFrame.Angles(0, side * math.rad(-12), 0), color)
+		fab(m, Vector3.new(0.6, 1.3, 3.5), cf * CFrame.new(side * 1.85, 2.7, -0.1), color)
+		fab(m, Vector3.new(3.5, 0.85, 0.85), cf * CFrame.new(side * 1.9, 3.4, -0.1) * CFrame.Angles(0, math.rad(90), 0), color, CYL)
+		for i = 0, 5 do
+			part({ Name = "Nailhead", Shape = BALL, Size = Vector3.new(0.14, 0.14, 0.14), CFrame = cf * CFrame.new(side * 1.85, 2.2 + i * 0.2, -1.88), Color = BRASS, Material = Enum.Material.Metal, Parent = m })
+		end
+	end
+	local seat = Instance.new("Seat")
+	seat.Anchored = true
+	seat.Transparency = 1
+	seat.Size = Vector3.new(2.8, 0.2, 2.6)
+	seat.CFrame = cf * CFrame.new(0, 2.55, -0.25)
+	seat.Parent = m
+	return m
+end
+
+-- Thrones. o = { name, scale, body, bodyMat, trim, trimMat, cushion, jewels }
+function Studio.throne(parent: Instance, cf: CFrame, o: { [string]: any }): Model
+	local s = o.scale or 1
+	local m = chairModel(parent, o.name or "Throne")
+	local function at(x: number, y: number, z: number): CFrame
+		return cf * CFrame.new(x * s, y * s, z * s)
+	end
+	local function box(name: string, size: Vector3, c: CFrame, color: Color3, mat: Enum.Material, shape: Enum.PartType?)
+		return part({ Name = name, Shape = shape or Enum.PartType.Block, Size = size * s, CFrame = c, Color = color, Material = mat, Parent = m })
+	end
+	local spin = CFrame.Angles(0, math.rad(90), 0)
+	box("ThronePlinth", Vector3.new(5.2, 0.5, 4.8), at(0, 0.25, 0), o.trim, o.trimMat)
+	for _, x in { -2.05, 2.05 } do
+		for _, z in { -1.85, 1.85 } do
+			box("ThroneFoot", Vector3.new(0.95, 0.95, 0.95), at(x, 0.8, z), o.trim, o.trimMat, BALL)
+		end
+	end
+	box("ThroneBase", Vector3.new(4.4, 1.7, 4.2), at(0, 1.55, 0), o.body, o.bodyMat)
+	box("ThroneApron", Vector3.new(4.6, 0.3, 0.3), at(0, 0.85, -2.15), o.trim, o.trimMat)
+	box("Upholstery", Vector3.new(3.4, 0.6, 3.3), at(0, 2.7, -0.25), o.cushion, Enum.Material.Fabric)
+	box("ThroneBack", Vector3.new(4.4, 6.6, 0.8), at(0, 5.4, 1.9), o.body, o.bodyMat)
+	box("Upholstery", Vector3.new(3.2, 5.0, 0.3), at(0, 5.2, 1.42), o.cushion, Enum.Material.Fabric)
+	for row = 0, 2 do
+		for col = -1, 1 do
+			box("Tuft", Vector3.new(0.22, 0.22, 0.22), at(col * 0.9, 3.9 + row * 1.2, 1.25), o.trim, o.trimMat, BALL)
+		end
+	end
+	-- arched crest with a medallion
+	box("ThroneCrest", Vector3.new(4.8, 1.0, 1.0), at(0, 8.9, 1.9), o.trim, o.trimMat)
+	box("ThroneArch", Vector3.new(0.9, 3.0, 3.0), at(0, 9.3, 1.9) * spin, o.trim, o.trimMat, CYL)
+	box("ThroneMedallion", Vector3.new(0.3, 1.6, 1.6), at(0, 9.4, 1.4) * spin, o.body, o.bodyMat, CYL)
+	for _, x in { -2.3, 2.3 } do
+		box("ThronePost", Vector3.new(0.6, 8.6, 0.6), at(x, 4.6, 1.9), o.trim, o.trimMat)
+		box("Finial", Vector3.new(0.85, 0.85, 0.85), at(x, 9.3, 1.9), o.trim, o.trimMat, BALL)
+		-- arms: panel, a rolled top, a ball on the end
+		box("ThroneArm", Vector3.new(0.7, 1.4, 3.6), at(x * 0.87, 3.35, -0.1), o.body, o.bodyMat)
+		box("ArmRoll", Vector3.new(3.8, 0.8, 0.8), at(x * 0.87, 4.15, -0.1) * spin, o.body, o.bodyMat, CYL)
+		box("ArmKnob", Vector3.new(0.9, 0.9, 0.9), at(x * 0.87, 4.15, -2.05), o.trim, o.trimMat, BALL)
+	end
+	if o.jewels then
+		for i, col in { Color3.fromRGB(230, 40, 70), Color3.fromRGB(60, 140, 255), Color3.fromRGB(40, 220, 120) } do
+			box("Jewel", Vector3.new(0.42, 0.42, 0.25), at(-1.3 + (i - 1) * 1.3, 8.9, 1.33) * CFrame.Angles(0, 0, math.rad(45)), col, Enum.Material.Neon)
+		end
+	end
+	if o.plaque then
+		local plaque = box("ThronePlaque", Vector3.new(2.4, 0.7, 0.12), at(0, 1.7, -2.16), Color3.fromRGB(30, 28, 32), Enum.Material.SmoothPlastic)
+		Kit.surfaceText(plaque, o.plaque, Enum.NormalId.Front, GOLD)
+	end
+	local seat = Instance.new("Seat")
+	seat.Anchored = true
+	seat.Transparency = 1
+	seat.Size = Vector3.new(3.2, 0.3, 3) * s
+	seat.CFrame = at(0, 3.05, -0.25)
+	seat.Parent = m
+	return m
+end
+
+-- GOLD / STAR pass: a golden throne with red velvet.
+CHAIRS.gold_throne = function(parent, cf, color)
+	local m = Studio.throne(parent, cf, { name = "GoldenThrone", scale = 0.82, body = GOLD, bodyMat = Enum.Material.Foil, trim = Color3.fromRGB(255, 215, 110), trimMat = Enum.Material.Metal, cushion = Color3.fromRGB(150, 20, 40), jewels = true })
+	local glow = m:FindFirstChild("ThroneArch") :: BasePart?
+	if glow then
+		Kit.light(glow, "PointLight", { Range = 9, Brightness = 0.6, Color = Color3.fromRGB(255, 210, 120), Shadows = false })
+	end
+	return m
+end
+
+-- The #1 player on the MOST GAME WINS board: a replica of the Taskman's own throne.
+CHAIRS.taskman_throne = function(parent, cf, color)
+	return Studio.throne(parent, cf, { name = "TaskmanThroneReplica", scale = 0.82, body = Color3.fromRGB(130, 30, 30), bodyMat = Enum.Material.Leather, trim = GOLD, trimMat = Enum.Material.Metal, cushion = Color3.fromRGB(150, 36, 40), jewels = true, plaque = "No.1" })
 end
 
 CHAIRS.recliner = function(parent, cf, color)
@@ -11521,15 +12980,21 @@ function Studio.setSeat(index: number, name: string, points: number?, look: { [s
 	local l = look or {}
 	local s = seatLabels[index]
 	if s then
-		s.name.Text = (l.gold and "\u{2605} " or "") .. name
-		s.name.TextColor3 = l.gold and GOLD or Color3.new(1, 1, 1)
+		s.name.Text = (l.champion and "No.1 " or (l.gold and "\u{2605} " or "")) .. name
+		s.name.TextColor3 = (l.gold or l.champion) and GOLD or Color3.new(1, 1, 1)
 		s.points.Text = points and (tostring(points) .. " pts") or ""
 	end
 	local info = seatInfo[index]
 	if not info then
 		return
 	end
-	local style = CHAIRS[l.style or "armchair"] and (l.style or "armchair") or "armchair"
+	local wanted = l.style or "armchair"
+	if l.champion then
+		wanted = "taskman_throne"
+	elseif l.gold then
+		wanted = "gold_throne"
+	end
+	local style = CHAIRS[wanted] and wanted or "armchair"
 	local color = l.color or info.fabric
 	if style ~= info.style or not seatChairs[index] or seatChairs[index]:GetAttribute("Color") ~= color:ToHex() then
 		if seatChairs[index] then
@@ -11537,13 +13002,6 @@ function Studio.setSeat(index: number, name: string, points: number?, look: { [s
 		end
 		local chair = CHAIRS[style](info.parent, info.cf, color)
 		chair:SetAttribute("Color", color:ToHex())
-		if l.gold then
-			for _, d in chair:GetDescendants() do
-				if d:IsA("BasePart") and d.Material == Enum.Material.Fabric or (d:IsA("BasePart") and d.Material == Enum.Material.Leather) then
-					d.Material = Enum.Material.Foil
-				end
-			end
-		end
 		seatChairs[index] = chair
 		info.style = style
 	end
@@ -11556,22 +13014,48 @@ function Studio.clearSeats()
 end
 
 -- Show or hide the AI host/assistant figures (hidden when a player has the role).
+-- Show or hide the AI host/assistant (hidden when a player has the role).
 function Studio.showNPC(role: string, visible: boolean)
 	local m = npcs[role]
 	if not m then
 		return
 	end
-	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") then
-			d.Transparency = visible and (d:GetAttribute("BaseTransparency") or 0) or 1
-		elseif d:IsA("BillboardGui") then
-			d.Enabled = visible
+	m.Parent = visible and npcHome[role] or game:GetService("ServerStorage")
+end
+
+-- Replace the stand-in figures with real Roblox avatars (built from catalog
+-- items; see Systems/Avatars). Keeps the stand-ins if the catalog is unreachable.
+function Studio.useAvatars()
+	local Avatars = require(script.Parent.Parent.Systems.Avatars)
+	local taskman = Avatars.makeNPC(Avatars.Taskman, "The Taskman")
+	if taskman and hostSeat then
+		local old = npcs.Taskman
+		taskman.Parent = old and old.Parent or npcHome.Taskman
+		if old then
+			old:Destroy()
+		end
+		npcs.Taskman = taskman
+		Avatars.seat(taskman, hostSeat :: Seat)
+	end
+	local pip = Avatars.makeNPC(Avatars.Pip, "Pip")
+	if pip and pipSpot then
+		local old = npcs.Pip
+		pip.Parent = old and old.Parent or npcHome.Pip
+		if old then
+			old:Destroy()
+		end
+		npcs.Pip = pip
+		Avatars.stand(pip, pipSpot :: CFrame)
+		local board = Avatars.hold(pip, { Name = "Clipboard", Size = Vector3.new(1.3, 0.12, 1.8), Color = Color3.fromRGB(150, 110, 70), Material = Enum.Material.Wood })
+		if board then
+			Kit.part({ Name = "Paper", Size = Vector3.new(1.1, 0.02, 1.5), CFrame = board.CFrame * CFrame.new(0, 0.07, 0.05), Color = Color3.new(1, 1, 1), Anchored = false, CanCollide = false, Massless = true, Parent = pip })
+			Kit.weld(board, pip:FindFirstChild("Paper") :: BasePart)
 		end
 	end
 end
 
 return Studio
-]]></ProtectedString></Properties></Item></Item></Item></Item><Item class="StarterPlayer" referent="RBX0000004A"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000049"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX00000046"><Properties><string name="Name">Client</string><ProtectedString name="Source"><![CDATA[-- Taskgames client: builds the UI and routes server events to it.
+]]></ProtectedString></Properties></Item></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000053"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000052"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000004F"><Properties><string name="Name">Client</string><ProtectedString name="Source"><![CDATA[-- Taskgames client: builds the UI and routes server events to it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11586,6 +13070,7 @@ local Studio = require(script.UI.Studio)
 local Lobby = require(script.UI.Lobby)
 local Controls = require(script.UI.Controls)
 local Transitions = require(script.UI.Transitions)
+local Replay = require(script.UI.Replay)
 
 local player = Players.LocalPlayer
 
@@ -11603,6 +13088,7 @@ Inputs.init(gui)
 Studio.init(gui)
 Lobby.init(gui)
 Controls.init(gui)
+Replay.init(gui)
 -- Transitions sit above everything, edge to edge
 Transitions.init(Theme.make("ScreenGui", {
 	Name = "TaskgamesTransitions",
@@ -11693,6 +13179,20 @@ end
 function handlers.Present(d)
 	Card.hide()
 	Studio.present(d)
+end
+
+function handlers.Replay(d)
+	Card.hide()
+	Replay.play(d)
+end
+
+function handlers.PrizeReveal(d)
+	Card.hide()
+	Replay.prize(d)
+end
+
+function handlers.Solo(d)
+	Replay.solo(d)
 end
 
 function handlers.Results(d)
@@ -11789,7 +13289,7 @@ Net.GameEvent.OnClientEvent:Connect(function(kind: string, data)
 end)
 
 Net.Request:FireServer("Hello")
-]]></ProtectedString></Properties><Item class="Folder" referent="RBX00000045"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX0000003C"><Properties><string name="Name">Card</string><ProtectedString name="Source"><![CDATA[-- The task card: cream card stock with a gold border. FLIP to read the back.
+]]></ProtectedString></Properties><Item class="Folder" referent="RBX0000004E"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX00000044"><Properties><string name="Name">Card</string><ProtectedString name="Source"><![CDATA[-- The task card: cream card stock with a gold border. FLIP to read the back.
 -- Notes found in hiding places are pinned underneath.
 
 local TweenService = game:GetService("TweenService")
@@ -11819,6 +13319,7 @@ local PLACE_NAMES = {
 	front_lawn = "the front lawn", front_porch = "the front porch", driveway = "the driveway", street = "the street",
 	back_patio = "the back patio", vegetable_garden = "the vegetable garden", shed_yard = "the garden shed",
 	pond = "the pond", orchard = "the orchard", back_lawn = "the back lawn", back_field = "the back field", barn_yard = "the barn yard",
+	studio = "the studio stage",
 }
 
 local function render()
@@ -11932,7 +13433,7 @@ function Card.hide()
 end
 
 return Card
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003D"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- In-task controls: the DROP button / F key while carrying, and aiming
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000045"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- In-task controls: the DROP button / F key while carrying, and aiming
 -- throwable tools at where you click or tap.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -12013,7 +13514,7 @@ function Controls.init(gui: ScreenGui)
 end
 
 return Controls
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003E"><Properties><string name="Name">EntryView</string><ProtectedString name="Source"><![CDATA[-- Renders a judged entry (text, drawing or build) into a frame.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000046"><Properties><string name="Name">EntryView</string><ProtectedString name="Source"><![CDATA[-- Renders a judged entry (text, drawing or build) into a frame.
 
 local Theme = require(script.Parent.Theme)
 
@@ -12108,7 +13609,7 @@ function EntryView.render(parent: GuiObject, entry: { [string]: any }?)
 end
 
 return EntryView
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003F"><Properties><string name="Name">Hud</string><ProtectedString name="Source"><![CDATA[-- Always-on HUD: status bar with timer, task hint line, countdown splash,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000047"><Properties><string name="Name">Hud</string><ProtectedString name="Source"><![CDATA[-- Always-on HUD: status bar with timer, task hint line, countdown splash,
 -- host speech bubble and toasts.
 
 local RunService = game:GetService("RunService")
@@ -12265,7 +13766,7 @@ function Hud.toast(text: string, color: Color3?)
 end
 
 return Hud
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000040"><Properties><string name="Name">Inputs</string><ProtectedString name="Source"><![CDATA[-- Task input panels driven by the server's "TaskInput" event:
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000048"><Properties><string name="Name">Inputs</string><ProtectedString name="Source"><![CDATA[-- Task input panels driven by the server's "TaskInput" event:
 --   text, number, draw, quiz, button, kick, build, close.
 -- Unsent text/number/drawing answers are submitted automatically on close.
 
@@ -12686,7 +14187,7 @@ function Inputs.handle(spec: { [string]: any })
 end
 
 return Inputs
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000041"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- The TASKGAMES menu: gamepasses and roles, parties and private games, help.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000049"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- The TASKGAMES menu: gamepasses and roles, parties and private games, help.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13114,9 +14615,9 @@ end
 
 local function helpTab()
 	local s = section("HOW TO PLAY", 1)
-	line(s, "Each episode has five tasks. Read the task card carefully: everything you need to know is on it.", 1, Theme.White)
+	line(s, "Each episode: four tasks you play ON YOUR OWN at the house or off site (they're filmed), then the PRIZE TASK live in the studio, the tapes, and a LIVE final task. Read every task card carefully: everything you need to know is on it.", 1, Theme.White)
 	line(s, "Some cards have something written on the back. FLIP THE CARD. Some tasks have notes hidden under tables, behind the sofa, in the mailbox... Look around before you rush off.", 2, Theme.White)
-	line(s, "After each task you'll go to the studio barn, where the Taskman (a player with the Taskman pass, or the AI) awards 5, 4, 3, 2 or 1 points. Most points at the end wins the crown.", 3, Theme.White)
+	line(s, "Prize task: type what you \"brought in\". Every item on the Taskman's secret board is worth 1 to 100; anything else is worth nothing. In the studio everyone's replays are shown one person at a time, then the Taskman (a player, or the AI) awards 5, 4, 3, 2 or 1 points. Most points at the end wins the crown.", 3, Theme.White)
 	local c = section("CONTROLS", 2)
 	line(c, "E: pick up / use     F: drop     1: equip throwables, then click to throw     K: hold to kick\nPaint, write, guess and build with the panel on your screen.", 1, Theme.White)
 end
@@ -13236,7 +14737,289 @@ function Lobby.invite(data: { [string]: any })
 end
 
 return Lobby
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000042"><Properties><string name="Name">Studio</string><ProtectedString name="Source"><![CDATA[-- Studio screens: entry presentations, results, final standings, the human
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004A"><Properties><string name="Name">Replay</string><ProtectedString name="Source"><![CDATA[-- Studio replays, the prize reveal card, and solo mode.
+--   Replay {ghost, frames, speed, seconds, name, title} | {close}
+--     The server creates a ghost avatar; this moves it along the recorded
+--     path locally (smooth, no network jitter) and films it with a TV-style
+--     camera under a letterboxed "REPLAY" overlay.
+--   PrizeReveal {name, item, value, onBoard, question, seconds} | {close}
+--   Solo {on, ids}: during field tasks, everyone else fades to a faint ghost.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Theme = require(script.Parent.Theme)
+local make = Theme.make
+local label = Theme.label
+
+local Replay = {}
+
+local player = Players.LocalPlayer
+local gui: ScreenGui
+local overlay: Frame
+local nameLabel: TextLabel
+local titleLabel: TextLabel
+local dot: Frame
+local prizeCard: Frame
+local prizeName: TextLabel
+local prizeItem: TextLabel
+local prizeValue: TextLabel
+local prizeBadge: Frame
+local prizeQuestion: TextLabel
+
+local WALK = "rbxassetid://507777826" -- R15Walk (Roblox)
+local IDLE = "rbxassetid://507766388" -- R15Idle (Roblox)
+
+local playing: { conn: RBXScriptConnection?, tracks: { AnimationTrack } }? = nil
+local soloIds: { [number]: boolean } = {}
+local soloConn: RBXScriptConnection? = nil
+
+function Replay.init(screen: ScreenGui)
+	gui = screen
+	overlay = make("Frame", { Name = "ReplayOverlay", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 40, Parent = gui })
+	for _, top in { true, false } do
+		make("Frame", {
+			AnchorPoint = Vector2.new(0, top and 0 or 1),
+			Position = UDim2.fromScale(0, top and 0 or 1),
+			Size = UDim2.new(1, 0, 0.11, 0),
+			BackgroundColor3 = Color3.new(0, 0, 0),
+			BorderSizePixel = 0,
+			ZIndex = 40,
+			Parent = overlay,
+		})
+	end
+	dot = make("Frame", { Position = UDim2.new(0, 28, 0.035, 0), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = Color3.fromRGB(255, 40, 60), ZIndex = 41, Parent = overlay }, { Theme.corner(9) })
+	label({ Position = UDim2.new(0, 54, 0.025, 0), Size = UDim2.fromOffset(200, 34), Font = Theme.Title, TextSize = 30, TextXAlignment = Enum.TextXAlignment.Left, Text = "REPLAY", ZIndex = 41, Parent = overlay })
+	titleLabel = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0.025, 0), Size = UDim2.fromOffset(420, 34), Font = Theme.Title, TextSize = 24, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Right, Text = "", ZIndex = 41, Parent = overlay })
+	local plate = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 28, 0.86, 0), Size = UDim2.fromOffset(0, 54), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, ZIndex = 41, Parent = overlay }, { Theme.corner(10), Theme.stroke(Theme.Gold, 2), Theme.pad(10) })
+	make("UIGradient", { Color = ColorSequence.new(Theme.PanelLight, Theme.Panel), Rotation = 90, Parent = plate })
+	nameLabel = label({ Size = UDim2.fromOffset(0, 34), AutomaticSize = Enum.AutomaticSize.X, Font = Theme.Title, TextSize = 30, TextWrapped = false, Text = "", ZIndex = 42, Parent = plate })
+
+	-- Prize reveal: a big cream card with the item and its value
+	prizeCard = make("Frame", { Name = "PrizeReveal", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(560, 330), BackgroundColor3 = Theme.Cream, Visible = false, ZIndex = 30, Parent = gui }, { Theme.corner(18), Theme.stroke(Theme.Gold, 4) })
+	prizeQuestion = label({ Position = UDim2.fromOffset(24, 16), Size = UDim2.new(1, -48, 0, 44), Font = Theme.Serif, TextSize = 16, TextColor3 = Theme.Ink, Text = "", ZIndex = 31, Parent = prizeCard })
+	prizeName = label({ Position = UDim2.fromOffset(24, 66), Size = UDim2.new(1, -48, 0, 34), Font = Theme.Title, TextSize = 26, TextColor3 = Color3.fromRGB(150, 40, 70), Text = "", ZIndex = 31, Parent = prizeCard })
+	prizeItem = label({ Position = UDim2.fromOffset(24, 104), Size = UDim2.new(1, -48, 0, 90), Font = Theme.Title, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 31, Parent = prizeCard })
+	prizeBadge = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 206), Size = UDim2.fromOffset(240, 100), BackgroundColor3 = Theme.Gold, ZIndex = 31, Parent = prizeCard }, { Theme.corner(50), Theme.stroke(Color3.fromRGB(150, 100, 20), 3) })
+	prizeValue = label({ Size = UDim2.fromScale(1, 1), Font = Theme.Title, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 32, Parent = prizeBadge })
+	make("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16), Parent = prizeValue })
+end
+
+---------------------------------------------------------------------------
+-- Replays
+---------------------------------------------------------------------------
+
+local function stopReplay()
+	if playing then
+		if playing.conn then
+			playing.conn:Disconnect()
+		end
+		for _, t in playing.tracks do
+			pcall(function()
+				t:Stop()
+			end)
+		end
+		playing = nil
+	end
+	overlay.Visible = false
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Custom
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		camera.CameraSubject = humanoid
+	end
+end
+
+local function loadTrack(model: Model, id: string): AnimationTrack?
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return nil
+	end
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+	local anim = Instance.new("Animation")
+	anim.AnimationId = id
+	local ok, track = pcall(function()
+		return (animator :: Animator):LoadAnimation(anim)
+	end)
+	if ok and track then
+		track.Looped = true
+		return track
+	end
+	return nil
+end
+
+-- frames: flat { t, x, y, z, yaw, t, x, ... }
+local function sample(frames: { number }, t: number): (CFrame, number)
+	local n = #frames // 5
+	if n == 0 then
+		return CFrame.new(), 0
+	end
+	local i = 1
+	-- frames are evenly spaced, so jump close and walk
+	while i < n and frames[(i * 5) + 1] <= t do
+		i += 1
+	end
+	local a = (i - 1) * 5
+	local b = math.min(i, n - 1) * 5
+	local t0, t1 = frames[a + 1], frames[b + 1]
+	local alpha = t1 > t0 and math.clamp((t - t0) / (t1 - t0), 0, 1) or 0
+	local p0 = Vector3.new(frames[a + 2], frames[a + 3], frames[a + 4])
+	local p1 = Vector3.new(frames[b + 2], frames[b + 3], frames[b + 4])
+	local y0, y1 = frames[a + 5], frames[b + 5]
+	local dy = (y1 - y0 + math.pi) % (2 * math.pi) - math.pi
+	local pos = p0:Lerp(p1, alpha)
+	local speed = t1 > t0 and (Vector3.new(p1.X - p0.X, 0, p1.Z - p0.Z)).Magnitude / (t1 - t0) or 0
+	return CFrame.new(pos) * CFrame.Angles(0, y0 + dy * alpha, 0), speed
+end
+
+function Replay.play(d: { [string]: any })
+	stopReplay()
+	if d.close then
+		return
+	end
+	local ghost = d.ghost :: Model?
+	local frames = d.frames :: { number }?
+	if not (ghost and frames and #frames >= 10) then
+		return
+	end
+	local root = ghost:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	overlay.Visible = true
+	nameLabel.Text = string.upper(d.name or "")
+	titleLabel.Text = d.title or ""
+	local walk = loadTrack(ghost, WALK)
+	local idle = loadTrack(ghost, IDLE)
+	local tracks = {}
+	if walk then
+		table.insert(tracks, walk)
+	end
+	if idle then
+		table.insert(tracks, idle)
+		idle:Play()
+	end
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Scriptable
+	local speed = d.speed or 1
+	local started = os.clock()
+	local camPos: Vector3? = nil
+	local walking = false
+	local state = { conn = nil :: RBXScriptConnection?, tracks = tracks }
+	playing = state
+	state.conn = RunService.RenderStepped:Connect(function(dt)
+		local t = (os.clock() - started) * speed
+		local cf, v = sample(frames, t)
+		-- the root sits about 3 studs above the floor, like the original character
+		ghost:PivotTo(cf)
+		local moving = v > 1.5
+		if moving ~= walking and walk and idle then
+			walking = moving
+			if moving then
+				idle:Stop(0.2)
+				walk:Play(0.2)
+			else
+				walk:Stop(0.2)
+				idle:Play(0.2)
+			end
+		end
+		if walk and walking then
+			walk:AdjustSpeed(math.clamp(v / 14, 0.6, 2.5))
+		end
+		-- TV camera: behind and above, gently drifting after the ghost
+		local want = cf.Position - cf.LookVector * 13 + Vector3.new(0, 7, 0)
+		camPos = camPos and camPos:Lerp(want, math.clamp(dt * 2.5, 0, 1)) or want
+		camera.CFrame = CFrame.lookAt(camPos :: Vector3, cf.Position + Vector3.new(0, 1, 0))
+		dot.BackgroundTransparency = (math.floor(os.clock() * 2) % 2 == 0) and 0 or 0.7
+	end)
+	task.delay((d.seconds or 8) + 1, function()
+		if playing == state then
+			stopReplay()
+		end
+	end)
+end
+
+---------------------------------------------------------------------------
+-- Prize reveal
+---------------------------------------------------------------------------
+
+local revealToken = 0
+function Replay.prize(d: { [string]: any })
+	revealToken += 1
+	local token = revealToken
+	if d.close then
+		prizeCard.Visible = false
+		return
+	end
+	prizeQuestion.Text = d.question or ""
+	prizeName.Text = string.upper(d.name or "") .. " BROUGHT IN..."
+	prizeItem.Text = (d.item and d.item ~= "") and d.item or "...nothing at all"
+	prizeBadge.Visible = false
+	Theme.pop(prizeCard)
+	task.delay(math.max(1, (d.seconds or 4) * 0.45), function()
+		if token ~= revealToken then
+			return
+		end
+		prizeBadge.Visible = true
+		if d.onBoard then
+			prizeBadge.BackgroundColor3 = Theme.Gold
+			prizeValue.Text = "WORTH " .. tostring(d.value)
+		else
+			prizeBadge.BackgroundColor3 = Color3.fromRGB(200, 200, 210)
+			prizeValue.Text = "NOT ON THE BOARD"
+		end
+		local scale = prizeBadge:FindFirstChildOfClass("UIScale") or make("UIScale", { Parent = prizeBadge })
+		scale.Scale = 1.6
+		TweenService:Create(scale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end)
+end
+
+---------------------------------------------------------------------------
+-- Solo mode
+---------------------------------------------------------------------------
+
+local function fade(character: Model?, amount: number)
+	if not character then
+		return
+	end
+	for _, d in character:GetDescendants() do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			(d :: any).LocalTransparencyModifier = amount
+		end
+	end
+end
+
+function Replay.solo(d: { [string]: any })
+	table.clear(soloIds)
+	if soloConn then
+		soloConn:Disconnect()
+		soloConn = nil
+	end
+	if d.on then
+		for _, id in d.ids or {} do
+			if id ~= player.UserId then
+				soloIds[id] = true
+			end
+		end
+		soloConn = RunService.RenderStepped:Connect(function()
+			for _, p in Players:GetPlayers() do
+				if soloIds[p.UserId] then
+					fade(p.Character, 0.85)
+				end
+			end
+		end)
+	else
+		for _, p in Players:GetPlayers() do
+			if p ~= player then
+				fade(p.Character, 0)
+			end
+		end
+	end
+end
+
+return Replay
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004B"><Properties><string name="Name">Studio</string><ProtectedString name="Source"><![CDATA[-- Studio screens: entry presentations, results, final standings, the human
 -- Taskman's judging panel, and the role/spectator tools used during tasks.
 
 local Players = game:GetService("Players")
@@ -13516,7 +15299,7 @@ function Studio.judgePanel(data: { [string]: any })
 end
 
 return Studio
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000043"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[-- Colours, fonts and tiny helpers for building UI in code.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004C"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[-- Colours, fonts and tiny helpers for building UI in code.
 
 local TweenService = game:GetService("TweenService")
 
@@ -13653,7 +15436,7 @@ function Theme.panel(parent: Instance, name: string, size: UDim2, title: string)
 end
 
 return Theme
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000044"><Properties><string name="Name">Transitions</string><ProtectedString name="Source"><![CDATA[-- Full-screen transition screens. The server sends a "Transition" event a
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004D"><Properties><string name="Name">Transitions</string><ProtectedString name="Source"><![CDATA[-- Full-screen transition screens. The server sends a "Transition" event a
 -- moment before it teleports anyone, so the wipe covers the jump.
 --
 --   episode  : sunburst title card ("TASKGAMES", tonight's Taskman)
@@ -13825,7 +15608,7 @@ local function taskWipe(data: { [string]: any })
 		tween(p, 0.45, { Position = UDim2.fromScale(0.5, 0.5 + (i == 1 and -0.26 or 0.26)) })
 		panels[i] = p
 	end
-	local top = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.7, 0.08), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = string.format("TASK %d OF %d", data.index or 1, data.total or 5), ZIndex = 53, Parent = root })
+	local top = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.7, 0.08), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = data.label or string.format("TASK %d OF %d", data.index or 1, data.total or 5), ZIndex = 53, Parent = root })
 	slam(top, 0.3)
 	local title = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.fromScale(0.85, 0.16), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(255, 240, 120), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(40, 20, 60), Text = string.upper(data.title or ""), ZIndex = 53, Parent = root })
 	slam(title, 0.45)

@@ -5,6 +5,7 @@
 -- clothes but still play as the character.
 
 local Kit = require(script.Parent.Parent.Kit)
+local Avatars = require(script.Parent.Avatars)
 
 local Characters = {}
 
@@ -27,45 +28,45 @@ local BLACK, BROWN, AUBURN, BLONDE, RED, GREY, WHITE = rgb(30, 26, 24), rgb(95, 
 --   beanie, overalls, stripes, blazer
 Characters.List = {
 	{ id = "william_scott", name = "William Scott", blurb = "Retired dentist. Very calm. Suspiciously calm.",
-		look = { skin = S2, hair = { "side_part", BROWN }, shirt = rgb(35, 50, 90), pants = rgb(200, 180, 140), shoes = rgb(70, 45, 30), sleeves = "long", extras = { "glasses", "blazer", "tie" }, accent = rgb(170, 40, 45) } },
+		avatar = { shirt = "grey_suit", pants = "black_slacks", hair = "stylish_brown", acc = { "horn_rimmed", "blue_tie" } }, look = { skin = S2, hair = { "side_part", BROWN }, shirt = rgb(35, 50, 90), pants = rgb(200, 180, 140), shoes = rgb(70, 45, 30), sleeves = "long", extras = {  }, accent = rgb(170, 40, 45) } },
 	{ id = "jake_turner", name = "Jake Turner", blurb = "Builds decks. Has opinions about decks.",
-		look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(170, 40, 40), pants = rgb(60, 85, 130), shoes = rgb(110, 75, 40), sleeves = "long", extras = { "beard", "trucker" }, accent = rgb(240, 240, 240) } },
+		avatar = { shirt = "blue_plaid", pants = "jeans", hair = "brown", acc = { "red_cap", "beard" } }, look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(170, 40, 40), pants = rgb(60, 85, 130), shoes = rgb(110, 75, 40), sleeves = "long", extras = {  }, accent = rgb(240, 240, 240) } },
 	{ id = "angela_black", name = "Angela Black", blurb = "Mystery novelist. Writing about you right now.",
-		look = { skin = S4, hair = { "bob", BLACK }, shirt = rgb(25, 25, 28), pants = rgb(25, 25, 28), shoes = rgb(140, 20, 30), sleeves = "long", extras = { "earrings" }, accent = rgb(230, 185, 70) } },
+		avatar = { shirt = "guitar_black_jacket", pants = "black_jeans", hair = nil, acc = {  } }, look = { skin = S4, hair = { "bob", BLACK }, shirt = rgb(25, 25, 28), pants = rgb(25, 25, 28), shoes = rgb(140, 20, 30), sleeves = "long", extras = { "earrings" }, accent = rgb(230, 185, 70) } },
 	{ id = "rosa_martinez", name = "Rosa Martinez", blurb = "Runs the best taco truck in three counties.",
-		look = { skin = S3, hair = { "long", BLACK }, shirt = rgb(245, 200, 50), pants = rgb(245, 200, 50), shoes = rgb(240, 240, 240), sleeves = "short", legs = "dress", extras = { "sunglasses" } } },
+		avatar = { shirt = nil, pants = nil, hair = "straw_hat", acc = { "sunglasses" } }, look = { skin = S3, hair = { "long", BLACK }, shirt = rgb(245, 200, 50), pants = rgb(245, 200, 50), shoes = rgb(240, 240, 240), sleeves = "short", legs = "dress", extras = {  } } },
 	{ id = "harold_greene", name = "Harold Greene", blurb = "Grows prize-winning zucchini. Will tell you about them.",
-		look = { skin = S1, hair = { "bald", GREY }, shirt = rgb(60, 110, 60), pants = rgb(120, 120, 125), shoes = rgb(60, 40, 30), sleeves = "long", extras = { "mustache", "bowtie" }, accent = rgb(190, 40, 45) } },
+		avatar = { shirt = "green_jersey", pants = "black_slacks", hair = nil, acc = { "white_mustache", "bow_tie" } }, look = { skin = S1, hair = { "bald", GREY }, shirt = rgb(60, 110, 60), pants = rgb(120, 120, 125), shoes = rgb(60, 40, 30), sleeves = "long", extras = {  }, accent = rgb(190, 40, 45) } },
 	{ id = "betty_lou_parker", name = "Betty Lou Parker", blurb = "Bake-sale champion, 1987 to present.",
-		look = { skin = S1, hair = { "beehive", BLONDE }, shirt = rgb(245, 150, 190), pants = rgb(250, 250, 250), shoes = rgb(245, 150, 190), sleeves = "long", legs = "skirt", extras = { "pearls" } } },
+		avatar = { shirt = nil, pants = "white_skirt", hair = nil, acc = { "jade_necklace" } }, look = { skin = S1, hair = { "beehive", BLONDE }, shirt = rgb(245, 150, 190), pants = rgb(250, 250, 250), shoes = rgb(245, 150, 190), sleeves = "long", legs = "skirt", extras = {  } } },
 	{ id = "marcus_bell", name = "Marcus Bell", blurb = "Podcaster. Episode 400 is about this.",
-		look = { skin = S5, hair = { "short", BLACK }, shirt = rgb(240, 130, 40), pants = rgb(110, 110, 115), shoes = rgb(240, 240, 240), sleeves = "long", extras = { "headphones" }, accent = rgb(30, 30, 30) } },
+		avatar = { shirt = "denim_hoodie", pants = "black_jeans_white_shoes", hair = "trecky", acc = { "headphones" } }, look = { skin = S5, hair = { "short", BLACK }, shirt = rgb(240, 130, 40), pants = rgb(110, 110, 115), shoes = rgb(240, 240, 240), sleeves = "long", extras = {  }, accent = rgb(30, 30, 30) } },
 	{ id = "diane_foster", name = "Diane Foster", blurb = "Real-estate agent. Already valued the house.",
-		look = { skin = S2, hair = { "bob", AUBURN }, shirt = rgb(110, 60, 150), pants = rgb(110, 60, 150), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "glasses", "blazer" }, accent = rgb(240, 240, 240) } },
+		avatar = { shirt = nil, pants = nil, hair = nil, acc = { "reading_glasses" } }, look = { skin = S2, hair = { "bob", AUBURN }, shirt = rgb(110, 60, 150), pants = rgb(110, 60, 150), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "blazer" }, accent = rgb(240, 240, 240) } },
 	{ id = "tommy_rivers", name = "Tommy Rivers", blurb = "Surf instructor from a state with no ocean.",
-		look = { skin = S2, hair = { "spiky", BLONDE }, shirt = rgb(30, 170, 160), pants = rgb(245, 245, 240), shoes = rgb(200, 160, 110), sleeves = "short", legs = "shorts", extras = { "sunglasses" } } },
+		avatar = { shirt = "teal", pants = "jean_shorts", hair = "pal", acc = { "sunglasses" } }, look = { skin = S2, hair = { "spiky", BLONDE }, shirt = rgb(30, 170, 160), pants = rgb(245, 245, 240), shoes = rgb(200, 160, 110), sleeves = "short", legs = "shorts", extras = {  } } },
 	{ id = "evelyn_hart", name = "Evelyn Hart", blurb = "Former lounge singer. Still dressed for it.",
-		look = { skin = S1, hair = { "curly", BROWN }, shirt = rgb(180, 25, 40), pants = rgb(180, 25, 40), shoes = rgb(180, 25, 40), sleeves = "short", legs = "dress", extras = { "wide_hat", "pearls" }, accent = rgb(180, 25, 40) } },
+		avatar = { shirt = nil, pants = nil, hair = "sun_hat_brown", acc = { "jade_necklace" } }, look = { skin = S1, hair = { "curly", BROWN }, shirt = rgb(180, 25, 40), pants = rgb(180, 25, 40), shoes = rgb(180, 25, 40), sleeves = "short", legs = "dress", extras = { "pearls" }, accent = rgb(180, 25, 40) } },
 	{ id = "frank_mason", name = "Frank Mason", blurb = "Mechanic. Has already looked at Doris.",
-		look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(240, 240, 240), pants = rgb(50, 80, 140), shoes = rgb(90, 60, 35), sleeves = "short", extras = { "overalls", "beard", "cap" }, accent = rgb(50, 80, 140) } },
+		avatar = { shirt = nil, pants = "jeans", hair = nil, acc = { "red_cap", "beard" } }, look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(240, 240, 240), pants = rgb(50, 80, 140), shoes = rgb(90, 60, 35), sleeves = "short", extras = { "overalls" }, accent = rgb(50, 80, 140) } },
 	{ id = "grace_kim", name = "Grace Kim", blurb = "Violinist. Practises at 6am. The neighbours know.",
-		look = { skin = S1, hair = { "long", BLACK }, shirt = rgb(170, 230, 200), pants = rgb(245, 245, 240), shoes = rgb(250, 250, 250), sleeves = "long", extras = { "headband" }, accent = rgb(240, 120, 150) } },
+		avatar = { shirt = "purple_teal", pants = nil, hair = nil, acc = {  } }, look = { skin = S1, hair = { "long", BLACK }, shirt = rgb(170, 230, 200), pants = rgb(245, 245, 240), shoes = rgb(250, 250, 250), sleeves = "long", extras = { "headband" }, accent = rgb(240, 120, 150) } },
 	{ id = "leo_castillo", name = "Leo Castillo", blurb = "Owns a vintage motorbike. Mentions it.",
-		look = { skin = S3, hair = { "slick", BLACK }, shirt = rgb(110, 70, 40), pants = rgb(30, 30, 32), shoes = rgb(30, 30, 32), sleeves = "long", extras = { "mustache" } } },
+		avatar = { shirt = "motorcycle", pants = "black_jeans", hair = "scene", acc = {  } }, look = { skin = S3, hair = { "slick", BLACK }, shirt = rgb(110, 70, 40), pants = rgb(30, 30, 32), shoes = rgb(30, 30, 32), sleeves = "long", extras = { "mustache" } } },
 	{ id = "molly_quinn", name = "Molly Quinn", blurb = "Art student. Paints everything orange.",
-		look = { skin = S1, hair = { "pigtails", RED }, shirt = rgb(60, 140, 80), pants = rgb(70, 100, 160), shoes = rgb(150, 40, 40), sleeves = "short", legs = "skirt", extras = { "beret" }, accent = rgb(150, 40, 40) } },
+		avatar = { shirt = "striped_denim", pants = "beautiful_you_jeans", hair = nil, acc = { "red_beret" } }, look = { skin = S1, hair = { "pigtails", RED }, shirt = rgb(60, 140, 80), pants = rgb(70, 100, 160), shoes = rgb(150, 40, 40), sleeves = "short", legs = "skirt", extras = {  }, accent = rgb(150, 40, 40) } },
 	{ id = "walter_brooks", name = "Walter Brooks", blurb = "Small-town mayor. Has never lost a ribbon-cutting.",
-		look = { skin = S4, hair = { "short", WHITE }, shirt = rgb(110, 112, 118), pants = rgb(110, 112, 118), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "glasses", "blazer", "tie" }, accent = rgb(180, 30, 40) } },
+		avatar = { shirt = "white_suit", pants = "white_suit", hair = nil, acc = { "nerd_glasses", "blue_tie" } }, look = { skin = S4, hair = { "short", WHITE }, shirt = rgb(110, 112, 118), pants = rgb(110, 112, 118), shoes = rgb(30, 30, 30), sleeves = "long", extras = {  }, accent = rgb(180, 30, 40) } },
 	{ id = "priya_patel", name = "Priya Patel", blurb = "Pediatrician and undefeated trivia captain.",
-		look = { skin = S4, hair = { "ponytail", BLACK }, shirt = rgb(30, 140, 140), pants = rgb(30, 40, 80), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "blazer" }, accent = rgb(240, 240, 240) } },
+		avatar = { shirt = nil, pants = "dark_green_jeans", hair = nil, acc = {  } }, look = { skin = S4, hair = { "ponytail", BLACK }, shirt = rgb(30, 140, 140), pants = rgb(30, 40, 80), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "blazer" }, accent = rgb(240, 240, 240) } },
 	{ id = "dwayne_carter", name = "Dwayne Carter", blurb = "High-school football coach. Blows a whistle at birds.",
-		look = { skin = S6, hair = { "buzz", BLACK }, shirt = rgb(180, 30, 40), pants = rgb(60, 85, 130), shoes = rgb(240, 240, 240), sleeves = "long", extras = { "chain" }, accent = rgb(240, 240, 240) } },
+		avatar = { shirt = "roblox_jacket", pants = "black_jeans_white_shoes", hair = nil, acc = {  } }, look = { skin = S6, hair = { "buzz", BLACK }, shirt = rgb(180, 30, 40), pants = rgb(60, 85, 130), shoes = rgb(240, 240, 240), sleeves = "long", extras = { "chain" }, accent = rgb(240, 240, 240) } },
 	{ id = "nora_fitzgerald", name = "Nora Fitzgerald", blurb = "Librarian. Has shushed a thunderstorm.",
-		look = { skin = S1, hair = { "bun", GREY }, shirt = rgb(190, 170, 220), pants = rgb(100, 40, 90), shoes = rgb(60, 40, 30), sleeves = "long", legs = "skirt", extras = { "glasses", "pearls" } } },
+		avatar = { shirt = nil, pants = nil, hair = nil, acc = { "reading_glasses", "jade_necklace" } }, look = { skin = S1, hair = { "bun", GREY }, shirt = rgb(190, 170, 220), pants = rgb(100, 40, 90), shoes = rgb(60, 40, 30), sleeves = "long", legs = "skirt", extras = {  } } },
 	{ id = "buck_wilson", name = "Buck Wilson", blurb = "Rancher. Says 'well I'll be' a lot.",
-		look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(200, 170, 120), pants = rgb(60, 85, 130), shoes = rgb(110, 70, 35), sleeves = "long", extras = { "cowboy", "mustache", "bandana" }, accent = rgb(170, 30, 40) } },
+		avatar = { shirt = nil, pants = "jeans", hair = nil, acc = { "cowboy_hat" } }, look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(200, 170, 120), pants = rgb(60, 85, 130), shoes = rgb(110, 70, 35), sleeves = "long", extras = { "mustache", "bandana" }, accent = rgb(170, 30, 40) } },
 	{ id = "sophie_laurent", name = "Sophie Laurent", blurb = "Pastry chef. Judges your croissant silently.",
-		look = { skin = S1, hair = { "bob", BLONDE }, shirt = rgb(240, 240, 240), pants = rgb(190, 35, 45), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "stripes", "beret" }, accent = rgb(30, 40, 90) } },
+		avatar = { shirt = "pastel_gray_jacket", pants = nil, hair = "messy", acc = { "red_beret" } }, look = { skin = S1, hair = { "bob", BLONDE }, shirt = rgb(240, 240, 240), pants = rgb(190, 35, 45), shoes = rgb(30, 30, 30), sleeves = "long", extras = {  }, accent = rgb(30, 40, 90) } },
 }
 
 Characters.ById = {}
@@ -260,21 +261,34 @@ function Characters.dress(player: Player, c: { [string]: any }, keepOutfit: bool
 		return
 	end
 	local look = c.look
-	for _, d in character:GetChildren() do
-		if isClothing(d) then
-			d:Destroy()
-		end
-	end
-	-- Avatar items can still be streaming in: strip those too.
-	if not character:GetAttribute("CastWatch") then
-		character:SetAttribute("CastWatch", true)
-		character.ChildAdded:Connect(function(d)
-			if player:GetAttribute("CharacterId") and not player:GetAttribute("KeepOutfit") and isClothing(d) then
-				task.defer(function()
-					d:Destroy()
-				end)
-			end
+	local avatar = c.avatar or {}
+	-- Let the player's own avatar finish loading, then swap in the character's
+	-- catalog outfit (shirt, pants, hair, accessories, skin tone).
+	if not player:HasAppearanceLoaded() then
+		local loaded = false
+		local conn = player.CharacterAppearanceLoaded:Connect(function()
+			loaded = true
 		end)
+		local t0 = os.clock()
+		while not loaded and os.clock() - t0 < 5 do
+			task.wait(0.1)
+		end
+		conn:Disconnect()
+	end
+	local applied = false
+	if humanoid then
+		applied = pcall(function()
+			humanoid:ApplyDescription(Avatars.describe({ skin = look.skin, shirt = avatar.shirt, pants = avatar.pants, hair = avatar.hair, acc = avatar.acc }))
+		end)
+	end
+	if not applied then
+		-- No catalog access: strip the player's own items and use painted colours only.
+		for _, d in character:GetChildren() do
+			if isClothing(d) then
+				d:Destroy()
+			end
+		end
+		avatar = {}
 	end
 	local legs = look.legs or "pants"
 	for _, part in character:GetChildren() do
@@ -298,7 +312,12 @@ function Characters.dress(player: Player, c: { [string]: any }, keepOutfit: bool
 			elseif FEET[n] then
 				color = look.shoes
 			end
-			part.Color = color
+			-- Catalog clothing covers its own parts; only paint what it doesn't
+			local covered = (avatar.shirt and (SHIRT_PARTS[n] or ARM_UPPER[n] or ARM_LOWER[n]))
+				or (avatar.pants and (n == "LowerTorso" or LEG_UPPER[n] or LEG_LOWER[n] or FEET[n]))
+			if not covered then
+				part.Color = color
+			end
 		end
 	end
 	local head = character:FindFirstChild("Head") :: BasePart?
@@ -307,7 +326,9 @@ function Characters.dress(player: Player, c: { [string]: any }, keepOutfit: bool
 	end
 	local model = Instance.new("Model")
 	model.Name = "CastLook"
-	hair(model, head, look.hair[1], look.hair[2])
+	if not avatar.hair then
+		hair(model, head, look.hair[1], look.hair[2])
+	end
 	extras(model, character, head, look)
 	model.Parent = character
 end

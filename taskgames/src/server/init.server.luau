@@ -10,7 +10,13 @@ local TaskList = require(script.TaskList)
 local TaskRunner = require(script.TaskRunner)
 local RoundManager = require(script.RoundManager)
 
+local MaterialPacks = require(script.Systems.MaterialPacks)
+local PropModels = require(script.Systems.PropModels)
+
 local root = World.build()
+MaterialPacks.start() -- high-res textures load in the background
+PropModels.start() -- detailed prop models replace the built-in ones as they load
+task.spawn(World.Studio.useAvatars) -- real avatars for the Taskman and Pip
 PlayerData.init()
 Roles.getProfileView = function(player)
 	local profile = PlayerData.get(player)

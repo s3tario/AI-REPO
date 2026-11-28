@@ -328,10 +328,77 @@ function Props.height(kind: string): number
 	return b and b.height or 1
 end
 
+-- Detailed models that replace a built-in prop (filled by Systems/PropModels).
+Props.templates = {} :: { [string]: Model }
+
+-- Build a prop from a detailed template: scaled to the prop's height, sat on
+-- its bottom-centre, with an invisible box as the PrimaryPart so carrying,
+-- touching and physics behave exactly like the built-in props.
+local function fromTemplate(kind: string, template: Model, cf: CFrame, height: number, o: { [string]: any }): Model?
+	local copy = template:Clone()
+	local parts = {}
+	for _, d in copy:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(parts, d)
+		end
+	end
+	if #parts == 0 then
+		copy:Destroy()
+		return nil
+	end
+	local box, size = copy:GetBoundingBox()
+	if size.Y <= 0.01 then
+		copy:Destroy()
+		return nil
+	end
+	local k = height / size.Y
+	local bottom = box * CFrame.new(0, -size.Y / 2, 0)
+	local target = cf
+	for _, d in parts do
+		local rel = bottom:ToObjectSpace(d.CFrame)
+		d.Size *= k
+		d.CFrame = target * (CFrame.new(rel.Position * k) * rel.Rotation)
+		d.Anchored = true
+		d.CanCollide = false
+		d.Massless = true
+		local mesh = d:FindFirstChildOfClass("SpecialMesh")
+		if mesh then
+			mesh.Scale *= k
+		end
+	end
+	local model = Instance.new("Model")
+	model.Name = kind
+	local hit = Instance.new("Part")
+	hit.Name = "PropHitbox"
+	hit.Size = size * k
+	hit.CFrame = target * CFrame.new(0, size.Y * k / 2, 0)
+	hit.Transparency = 1
+	hit.Anchored = true
+	hit.Parent = model
+	for _, d in parts do
+		d.Parent = model
+	end
+	copy:Destroy()
+	model.PrimaryPart = hit
+	Kit.rig(model, o.anchored ~= false)
+	model:SetAttribute("PropKind", kind)
+	if o.parent then
+		model.Parent = o.parent
+	end
+	return model
+end
+
 function Props.make(kind: string, cf: CFrame, opts: { [string]: any }?): Model
 	local o = opts or {}
 	local b = builders[kind]
 	assert(b, "Unknown prop: " .. tostring(kind))
+	local template = Props.templates[kind]
+	if template and o.color == nil and not o.builtIn then
+		local ok, made = pcall(fromTemplate, kind, template, cf, b.height * (o.scale or 1), o)
+		if ok and made then
+			return made
+		end
+	end
 	local model = Instance.new("Model")
 	model.Name = kind
 	local scale = o.scale or 1

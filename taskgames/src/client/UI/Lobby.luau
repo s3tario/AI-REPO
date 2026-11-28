@@ -426,9 +426,9 @@ end
 
 local function helpTab()
 	local s = section("HOW TO PLAY", 1)
-	line(s, "Each episode has five tasks. Read the task card carefully: everything you need to know is on it.", 1, Theme.White)
+	line(s, "Each episode: four tasks you play ON YOUR OWN at the house or off site (they're filmed), then the PRIZE TASK live in the studio, the tapes, and a LIVE final task. Read every task card carefully: everything you need to know is on it.", 1, Theme.White)
 	line(s, "Some cards have something written on the back. FLIP THE CARD. Some tasks have notes hidden under tables, behind the sofa, in the mailbox... Look around before you rush off.", 2, Theme.White)
-	line(s, "After each task you'll go to the studio barn, where the Taskman (a player with the Taskman pass, or the AI) awards 5, 4, 3, 2 or 1 points. Most points at the end wins the crown.", 3, Theme.White)
+	line(s, "Prize task: type what you \"brought in\". Every item on the Taskman's secret board is worth 1 to 100; anything else is worth nothing. In the studio everyone's replays are shown one person at a time, then the Taskman (a player, or the AI) awards 5, 4, 3, 2 or 1 points. Most points at the end wins the crown.", 3, Theme.White)
 	local c = section("CONTROLS", 2)
 	line(c, "E: pick up / use     F: drop     1: equip throwables, then click to throw     K: hold to kick\nPaint, write, guess and build with the panel on your screen.", 1, Theme.White)
 end

@@ -28,6 +28,9 @@ local seatLabels: { { name: TextLabel, points: TextLabel } } = {}
 local seatChairs: { Model } = {}
 local seatInfo: { { cf: CFrame, fabric: Color3, parent: Instance, style: string } } = {}
 local npcs: { [string]: Model } = {}
+local npcHome: { [string]: Instance } = {}
+local hostSeat: Seat? = nil
+local pipSpot: CFrame? = nil
 local ledParts: { BasePart } = {}
 local washLights: { SpotLight } = {}
 
@@ -206,29 +209,21 @@ local function interior(parent: Instance)
 	local tb = throneBase + Vector3.new(0, 1, 0)
 	local facing = CFrame.lookAt(tb, tb + Vector3.new(0.6, 0, 1))
 	local leather = Color3.fromRGB(130, 30, 30)
-	part({ Name = "ThroneSeatBase", Size = Vector3.new(5, 2.4, 4.4), CFrame = facing * CFrame.new(0, 1.2, 0), Color = leather, Material = Enum.Material.Leather, Parent = parent })
-	part({ Name = "ThroneBack", Size = Vector3.new(5, 8, 1), CFrame = facing * CFrame.new(0, 5, 2.2), Color = leather, Material = Enum.Material.Leather, Parent = parent })
-	for _, x in { -2.8, 2.8 } do
-		part({ Name = "ThroneWing", Size = Vector3.new(0.9, 3.2, 3.6), CFrame = facing * CFrame.new(x, 5.6, 0.8), Color = leather, Material = Enum.Material.Leather, Parent = parent })
-		part({ Name = "ThroneArm", Size = Vector3.new(0.9, 1.8, 4.4), CFrame = facing * CFrame.new(x, 3.1, 0), Color = leather, Material = Enum.Material.Leather, Parent = parent })
-	end
-	part({ Name = "ThroneCrest", Size = Vector3.new(5.4, 0.6, 1.2), CFrame = facing * CFrame.new(0, 9.2, 2.2), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
-	local throneSeat = Instance.new("Seat")
+	local hostThrone = Studio.throne(parent, facing, { name = "TaskmanThrone", scale = 1.15, body = leather, bodyMat = Enum.Material.Leather, trim = GOLD, trimMat = Enum.Material.Metal, cushion = Color3.fromRGB(150, 36, 40), jewels = true })
+	local throneSeat = hostThrone:FindFirstChildOfClass("Seat") :: Seat
 	throneSeat.Name = "HostSeat"
-	throneSeat.Anchored = true
-	throneSeat.Size = Vector3.new(4, 0.6, 3.4)
-	throneSeat.CFrame = facing * CFrame.new(0, 2.6, -0.3)
-	throneSeat.Color = leather
-	throneSeat.Material = Enum.Material.Leather
-	throneSeat.Parent = parent
-	Places.add("seat_host", facing * CFrame.new(0, 3, -0.3), Vector3.new(4, 1, 4), true)
-	npcs.Taskman = taskmanNPC(parent, facing * CFrame.new(0, 2.3, -0.4))
+	Places.add("seat_host", facing * CFrame.new(0, 4.4, -0.4), Vector3.new(4, 1, 4), true)
+	npcs.Taskman = taskmanNPC(parent, facing * CFrame.new(0, 3.4, -0.4))
+	npcHome.Taskman = parent
+	hostSeat = throneSeat
 
 	local pipBase = Vector3.new(CX - 6, stageY, CZ - 18)
 	Furniture.table(parent, CFrame.lookAt(pipBase + Vector3.new(0, 0, -1.6), pipBase + Vector3.new(0.5, 0, 4)), 4, 2, 3, WHITE)
 	part({ Name = "DeskBell", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), Position = pipBase + Vector3.new(0.8, 3.3, -1.6), Color = GOLD, Material = Enum.Material.Metal, Parent = parent })
 	Places.add("seat_pip", CFrame.lookAt(pipBase + Vector3.new(0, 3, 0.6), pipBase + Vector3.new(0.5, 3, 6)), Vector3.new(3, 1, 3), true)
 	npcs.Pip = pipNPC(parent, pipBase + Vector3.new(0, 0, 0.8))
+	npcHome.Pip = parent
+	pipSpot = CFrame.lookAt(pipBase + Vector3.new(0, 3, 0.8), pipBase + Vector3.new(0.5, 3, 6))
 
 	-- Contestants' armchairs (right), each with a nameplate and a score
 	local fabric = { Color3.fromRGB(40, 70, 110), Color3.fromRGB(50, 100, 70), Color3.fromRGB(120, 60, 100), Color3.fromRGB(150, 100, 40), Color3.fromRGB(110, 40, 40), Color3.fromRGB(60, 60, 60) }
@@ -356,8 +351,124 @@ local function fab(m: Model, size: Vector3, cf: CFrame, color: Color3, shape: En
 	return part({ Name = "Upholstery", Shape = shape or Enum.PartType.Block, Size = size, CFrame = cf, Color = color, Material = Enum.Material.Fabric, Parent = m })
 end
 
+local BALL, CYL = Enum.PartType.Ball, Enum.PartType.Cylinder
+local DARK_WOOD = Color3.fromRGB(62, 40, 26)
+local BRASS = Color3.fromRGB(200, 160, 80)
+
+-- A tufted wingback armchair: turned legs, piped cushion, rolled arms,
+-- wings, button-tufted back and a row of brass nailheads.
 CHAIRS.armchair = function(parent, cf, color)
-	return Furniture.armchair(parent, cf, color)
+	local m = chairModel(parent, "WingbackChair")
+	local piping = color:Lerp(Color3.new(0, 0, 0), 0.35)
+	for _, x in { -1.75, 1.75 } do
+		for _, z in { -1.5, 1.5 } do
+			part({ Name = "Leg", Shape = CYL, Size = Vector3.new(0.9, 0.38, 0.38), CFrame = cf * CFrame.new(x, 0.45, z) * CFrame.Angles(0, 0, math.rad(90)), Color = DARK_WOOD, Material = Enum.Material.Wood, Parent = m })
+			part({ Name = "LegCap", Shape = BALL, Size = Vector3.new(0.34, 0.34, 0.34), CFrame = cf * CFrame.new(x, 0.08, z), Color = BRASS, Material = Enum.Material.Metal, Parent = m })
+		end
+	end
+	fab(m, Vector3.new(4.1, 1.1, 3.7), cf * CFrame.new(0, 1.45, 0), color) -- seat base
+	part({ Name = "Skirt", Size = Vector3.new(4.15, 0.12, 3.75), CFrame = cf * CFrame.new(0, 0.92, 0), Color = piping, Material = Enum.Material.Fabric, Parent = m })
+	fab(m, Vector3.new(3.1, 0.55, 3.1), cf * CFrame.new(0, 2.25, -0.25), color) -- cushion
+	part({ Name = "Piping", Size = Vector3.new(3.15, 0.1, 3.15), CFrame = cf * CFrame.new(0, 2.52, -0.25), Color = piping, Material = Enum.Material.Fabric, Parent = m })
+	-- back, slightly reclined, with a rounded crown
+	local back = cf * CFrame.new(0, 4.4, 1.55) * CFrame.Angles(math.rad(-8), 0, 0)
+	fab(m, Vector3.new(3.4, 4.4, 0.8), back, color)
+	fab(m, Vector3.new(1.0, 3.4, 3.4), back * CFrame.new(0, 2.1, 0) * CFrame.Angles(0, math.rad(90), 0), color, CYL)
+	for row = 0, 2 do
+		for col = -1, 1 do
+			if (row + col) % 2 == 0 then
+				part({ Name = "Tuft", Shape = BALL, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = back * CFrame.new(col * 0.9, -1.2 + row * 1.1, -0.42), Color = piping, Material = Enum.Material.Fabric, Parent = m })
+			end
+		end
+	end
+	-- wings and rolled arms
+	for _, side in { -1, 1 } do
+		fab(m, Vector3.new(0.5, 2.6, 2.0), cf * CFrame.new(side * 1.9, 4.6, 0.9) * CFrame.Angles(0, side * math.rad(-12), 0), color)
+		fab(m, Vector3.new(0.6, 1.3, 3.5), cf * CFrame.new(side * 1.85, 2.7, -0.1), color)
+		fab(m, Vector3.new(3.5, 0.85, 0.85), cf * CFrame.new(side * 1.9, 3.4, -0.1) * CFrame.Angles(0, math.rad(90), 0), color, CYL)
+		for i = 0, 5 do
+			part({ Name = "Nailhead", Shape = BALL, Size = Vector3.new(0.14, 0.14, 0.14), CFrame = cf * CFrame.new(side * 1.85, 2.2 + i * 0.2, -1.88), Color = BRASS, Material = Enum.Material.Metal, Parent = m })
+		end
+	end
+	local seat = Instance.new("Seat")
+	seat.Anchored = true
+	seat.Transparency = 1
+	seat.Size = Vector3.new(2.8, 0.2, 2.6)
+	seat.CFrame = cf * CFrame.new(0, 2.55, -0.25)
+	seat.Parent = m
+	return m
+end
+
+-- Thrones. o = { name, scale, body, bodyMat, trim, trimMat, cushion, jewels }
+function Studio.throne(parent: Instance, cf: CFrame, o: { [string]: any }): Model
+	local s = o.scale or 1
+	local m = chairModel(parent, o.name or "Throne")
+	local function at(x: number, y: number, z: number): CFrame
+		return cf * CFrame.new(x * s, y * s, z * s)
+	end
+	local function box(name: string, size: Vector3, c: CFrame, color: Color3, mat: Enum.Material, shape: Enum.PartType?)
+		return part({ Name = name, Shape = shape or Enum.PartType.Block, Size = size * s, CFrame = c, Color = color, Material = mat, Parent = m })
+	end
+	local spin = CFrame.Angles(0, math.rad(90), 0)
+	box("ThronePlinth", Vector3.new(5.2, 0.5, 4.8), at(0, 0.25, 0), o.trim, o.trimMat)
+	for _, x in { -2.05, 2.05 } do
+		for _, z in { -1.85, 1.85 } do
+			box("ThroneFoot", Vector3.new(0.95, 0.95, 0.95), at(x, 0.8, z), o.trim, o.trimMat, BALL)
+		end
+	end
+	box("ThroneBase", Vector3.new(4.4, 1.7, 4.2), at(0, 1.55, 0), o.body, o.bodyMat)
+	box("ThroneApron", Vector3.new(4.6, 0.3, 0.3), at(0, 0.85, -2.15), o.trim, o.trimMat)
+	box("Upholstery", Vector3.new(3.4, 0.6, 3.3), at(0, 2.7, -0.25), o.cushion, Enum.Material.Fabric)
+	box("ThroneBack", Vector3.new(4.4, 6.6, 0.8), at(0, 5.4, 1.9), o.body, o.bodyMat)
+	box("Upholstery", Vector3.new(3.2, 5.0, 0.3), at(0, 5.2, 1.42), o.cushion, Enum.Material.Fabric)
+	for row = 0, 2 do
+		for col = -1, 1 do
+			box("Tuft", Vector3.new(0.22, 0.22, 0.22), at(col * 0.9, 3.9 + row * 1.2, 1.25), o.trim, o.trimMat, BALL)
+		end
+	end
+	-- arched crest with a medallion
+	box("ThroneCrest", Vector3.new(4.8, 1.0, 1.0), at(0, 8.9, 1.9), o.trim, o.trimMat)
+	box("ThroneArch", Vector3.new(0.9, 3.0, 3.0), at(0, 9.3, 1.9) * spin, o.trim, o.trimMat, CYL)
+	box("ThroneMedallion", Vector3.new(0.3, 1.6, 1.6), at(0, 9.4, 1.4) * spin, o.body, o.bodyMat, CYL)
+	for _, x in { -2.3, 2.3 } do
+		box("ThronePost", Vector3.new(0.6, 8.6, 0.6), at(x, 4.6, 1.9), o.trim, o.trimMat)
+		box("Finial", Vector3.new(0.85, 0.85, 0.85), at(x, 9.3, 1.9), o.trim, o.trimMat, BALL)
+		-- arms: panel, a rolled top, a ball on the end
+		box("ThroneArm", Vector3.new(0.7, 1.4, 3.6), at(x * 0.87, 3.35, -0.1), o.body, o.bodyMat)
+		box("ArmRoll", Vector3.new(3.8, 0.8, 0.8), at(x * 0.87, 4.15, -0.1) * spin, o.body, o.bodyMat, CYL)
+		box("ArmKnob", Vector3.new(0.9, 0.9, 0.9), at(x * 0.87, 4.15, -2.05), o.trim, o.trimMat, BALL)
+	end
+	if o.jewels then
+		for i, col in { Color3.fromRGB(230, 40, 70), Color3.fromRGB(60, 140, 255), Color3.fromRGB(40, 220, 120) } do
+			box("Jewel", Vector3.new(0.42, 0.42, 0.25), at(-1.3 + (i - 1) * 1.3, 8.9, 1.33) * CFrame.Angles(0, 0, math.rad(45)), col, Enum.Material.Neon)
+		end
+	end
+	if o.plaque then
+		local plaque = box("ThronePlaque", Vector3.new(2.4, 0.7, 0.12), at(0, 1.7, -2.16), Color3.fromRGB(30, 28, 32), Enum.Material.SmoothPlastic)
+		Kit.surfaceText(plaque, o.plaque, Enum.NormalId.Front, GOLD)
+	end
+	local seat = Instance.new("Seat")
+	seat.Anchored = true
+	seat.Transparency = 1
+	seat.Size = Vector3.new(3.2, 0.3, 3) * s
+	seat.CFrame = at(0, 3.05, -0.25)
+	seat.Parent = m
+	return m
+end
+
+-- GOLD / STAR pass: a golden throne with red velvet.
+CHAIRS.gold_throne = function(parent, cf, color)
+	local m = Studio.throne(parent, cf, { name = "GoldenThrone", scale = 0.82, body = GOLD, bodyMat = Enum.Material.Foil, trim = Color3.fromRGB(255, 215, 110), trimMat = Enum.Material.Metal, cushion = Color3.fromRGB(150, 20, 40), jewels = true })
+	local glow = m:FindFirstChild("ThroneArch") :: BasePart?
+	if glow then
+		Kit.light(glow, "PointLight", { Range = 9, Brightness = 0.6, Color = Color3.fromRGB(255, 210, 120), Shadows = false })
+	end
+	return m
+end
+
+-- The #1 player on the MOST GAME WINS board: a replica of the Taskman's own throne.
+CHAIRS.taskman_throne = function(parent, cf, color)
+	return Studio.throne(parent, cf, { name = "TaskmanThroneReplica", scale = 0.82, body = Color3.fromRGB(130, 30, 30), bodyMat = Enum.Material.Leather, trim = GOLD, trimMat = Enum.Material.Metal, cushion = Color3.fromRGB(150, 36, 40), jewels = true, plaque = "No.1" })
 end
 
 CHAIRS.recliner = function(parent, cf, color)
@@ -465,15 +576,21 @@ function Studio.setSeat(index: number, name: string, points: number?, look: { [s
 	local l = look or {}
 	local s = seatLabels[index]
 	if s then
-		s.name.Text = (l.gold and "\u{2605} " or "") .. name
-		s.name.TextColor3 = l.gold and GOLD or Color3.new(1, 1, 1)
+		s.name.Text = (l.champion and "No.1 " or (l.gold and "\u{2605} " or "")) .. name
+		s.name.TextColor3 = (l.gold or l.champion) and GOLD or Color3.new(1, 1, 1)
 		s.points.Text = points and (tostring(points) .. " pts") or ""
 	end
 	local info = seatInfo[index]
 	if not info then
 		return
 	end
-	local style = CHAIRS[l.style or "armchair"] and (l.style or "armchair") or "armchair"
+	local wanted = l.style or "armchair"
+	if l.champion then
+		wanted = "taskman_throne"
+	elseif l.gold then
+		wanted = "gold_throne"
+	end
+	local style = CHAIRS[wanted] and wanted or "armchair"
 	local color = l.color or info.fabric
 	if style ~= info.style or not seatChairs[index] or seatChairs[index]:GetAttribute("Color") ~= color:ToHex() then
 		if seatChairs[index] then
@@ -481,13 +598,6 @@ function Studio.setSeat(index: number, name: string, points: number?, look: { [s
 		end
 		local chair = CHAIRS[style](info.parent, info.cf, color)
 		chair:SetAttribute("Color", color:ToHex())
-		if l.gold then
-			for _, d in chair:GetDescendants() do
-				if d:IsA("BasePart") and d.Material == Enum.Material.Fabric or (d:IsA("BasePart") and d.Material == Enum.Material.Leather) then
-					d.Material = Enum.Material.Foil
-				end
-			end
-		end
 		seatChairs[index] = chair
 		info.style = style
 	end
@@ -500,16 +610,42 @@ function Studio.clearSeats()
 end
 
 -- Show or hide the AI host/assistant figures (hidden when a player has the role).
+-- Show or hide the AI host/assistant (hidden when a player has the role).
 function Studio.showNPC(role: string, visible: boolean)
 	local m = npcs[role]
 	if not m then
 		return
 	end
-	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") then
-			d.Transparency = visible and (d:GetAttribute("BaseTransparency") or 0) or 1
-		elseif d:IsA("BillboardGui") then
-			d.Enabled = visible
+	m.Parent = visible and npcHome[role] or game:GetService("ServerStorage")
+end
+
+-- Replace the stand-in figures with real Roblox avatars (built from catalog
+-- items; see Systems/Avatars). Keeps the stand-ins if the catalog is unreachable.
+function Studio.useAvatars()
+	local Avatars = require(script.Parent.Parent.Systems.Avatars)
+	local taskman = Avatars.makeNPC(Avatars.Taskman, "The Taskman")
+	if taskman and hostSeat then
+		local old = npcs.Taskman
+		taskman.Parent = old and old.Parent or npcHome.Taskman
+		if old then
+			old:Destroy()
+		end
+		npcs.Taskman = taskman
+		Avatars.seat(taskman, hostSeat :: Seat)
+	end
+	local pip = Avatars.makeNPC(Avatars.Pip, "Pip")
+	if pip and pipSpot then
+		local old = npcs.Pip
+		pip.Parent = old and old.Parent or npcHome.Pip
+		if old then
+			old:Destroy()
+		end
+		npcs.Pip = pip
+		Avatars.stand(pip, pipSpot :: CFrame)
+		local board = Avatars.hold(pip, { Name = "Clipboard", Size = Vector3.new(1.3, 0.12, 1.8), Color = Color3.fromRGB(150, 110, 70), Material = Enum.Material.Wood })
+		if board then
+			Kit.part({ Name = "Paper", Size = Vector3.new(1.1, 0.02, 1.5), CFrame = board.CFrame * CFrame.new(0, 0.07, 0.05), Color = Color3.new(1, 1, 1), Anchored = false, CanCollide = false, Massless = true, Parent = pip })
+			Kit.weld(board, pip:FindFirstChild("Paper") :: BasePart)
 		end
 	end
 end

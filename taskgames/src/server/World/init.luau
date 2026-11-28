@@ -41,7 +41,7 @@ local function atmosphere()
 	atmo.Offset = 0.12
 	atmo.Color = Color3.fromRGB(210, 222, 250)
 	atmo.Decay = Color3.fromRGB(150, 110, 160) -- a pink-violet horizon
-	atmo.Glare = 0.5
+	atmo.Glare = 0.9
 	atmo.Haze = 0.8
 
 	local sky = ensure("Sky", "Sky", Lighting)
@@ -55,7 +55,7 @@ local function atmosphere()
 	bloom.Threshold = 1.2
 
 	local rays = ensure("SunRaysEffect", "SunRays", Lighting)
-	rays.Intensity = 0.12
+	rays.Intensity = 0.16
 	rays.Spread = 0.7
 
 	local cc = ensure("ColorCorrectionEffect", "Grade", Lighting)
@@ -85,18 +85,19 @@ local function atmosphere()
 end
 
 local function lobby(parent: Instance)
-	-- Players arrive on the front walk just inside the gate.
+	-- The lobby is the TV studio: players arrive at the back of the audience
+	-- area in the barn, facing the stage. (The gate sign stays out front.)
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "FrontGateSpawn"
 	spawn.Anchored = true
 	spawn.Size = Vector3.new(6, 0.2, 6)
-	spawn.Position = Vector3.new(0, 0.35, 68)
+	spawn.Position = Vector3.new(20, 0.6, -134)
 	spawn.Transparency = 1
 	spawn.CanCollide = false
 	spawn.Duration = 0
 	spawn.Neutral = true
 	spawn.Parent = parent
-	Places.add("lobby", CFrame.lookAt(Vector3.new(0, 0.3, 66), Vector3.new(0, 0.3, 30)), Vector3.new(30, 1, 14), false)
+	Places.add("lobby", CFrame.lookAt(Vector3.new(20, 0.8, -136), Vector3.new(20, 0.8, -170)), Vector3.new(12, 1, 6), true)
 
 	-- Hanging wooden sign at the gate
 	local post = Kit.part({ Name = "SignPost", Size = Vector3.new(0.6, 9, 0.6), Position = Vector3.new(-9, 4.5, 74), Color = Color3.fromRGB(245, 244, 238), Material = Enum.Material.Wood, Parent = parent })

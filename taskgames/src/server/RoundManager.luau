@@ -1,9 +1,11 @@
 -- Episode flow:
---   intermission on the front lawn
+--   lobby in the studio barn (intermission)
 --   -> pick the Taskman / Pip (gamepass volunteers, a Custom Game party's
---      choice, or the AI) and up to five contestants
---   -> for each task: read the card, do the task, go to the studio barn,
---      get judged (by the human Taskman or the AI), points awarded
+--      choice, or the AI) and up to five contestants; deal characters
+--   -> four field tasks, each played solo at the house or off site and filmed
+--   -> back in the studio, live: the prize task ("bring in the best...")
+--   -> the tapes: each field task replayed person by person, then rated
+--   -> the live final task on the studio stage
 --   -> champion crowned, lifetime Wins saved.
 
 local Players = game:GetService("Players")
@@ -27,6 +29,9 @@ local Studio = require(script.Parent.World.Studio)
 local Leaderboards = require(script.Parent.Systems.Leaderboards)
 local Cosmetics = require(script.Parent.Systems.Cosmetics)
 local Characters = require(script.Parent.Systems.Characters)
+local Replay = require(script.Parent.Systems.Replay)
+local PrizeTask = require(script.Parent.PrizeTask)
+local LiveTasks = require(script.Parent.LiveTasks)
 
 local RoundManager = {}
 
@@ -116,7 +121,10 @@ local function refreshSeats()
 	end
 	for p, i in cast.seats do
 		if p.Parent then
-			Studio.setSeat(i, Kit.nameOf(p), PlayerData.getPoints(p), Cosmetics.seatLook(p))
+			local look = Cosmetics.seatLook(p)
+			-- No.1 on the MOST GAME WINS board sits in a replica of the Taskman's throne
+			look.champion = Leaderboards.leader("GameWins") == p.UserId
+			Studio.setSeat(i, Kit.nameOf(p), PlayerData.getPoints(p), look)
 		end
 	end
 	Studio.showNPC("Taskman", cast.taskman == nil)
@@ -299,215 +307,69 @@ local function humanJudging(taskman: Player, payload: { [string]: any }): ({ [nu
 end
 
 ---------------------------------------------------------------------------
--- One task
+-- Points, stats and the results board (shared by every kind of task)
 ---------------------------------------------------------------------------
 
-local function runTask(def, index: number, total: number)
-	assert(cast)
-	local contestants = {}
-	for _, p in cast.contestants do
-		if p.Parent then
-			table.insert(contestants, p)
-		end
-	end
-	if #contestants == 0 then
-		return
-	end
-	local observers = {}
-	for _, p in { cast.taskman, cast.pip } do
-		if p and p.Parent then
-			table.insert(observers, p)
-		end
-	end
-
-	local ok, ctx, inst = pcall(TaskRunner.prepare, def, contestants, observers)
-	if not ok then
-		warn("[Taskgames] Task failed to set up:", def.id, ctx)
-		local f = workspace:FindFirstChild("ActiveTask")
-		if f then
-			f:Destroy()
-		end
-		return
-	end
-	ctx.duration = def.duration
-	current = { def = def, ctx = ctx, inst = inst, phase = "briefing" }
-	table.clear(pipFlags)
-
-	-- Wipe the screen, then move everyone while it's covered.
-	broadcast("Transition", { kind = "task", index = index, total = total, title = def.title, mechanic = def.kind, seconds = 2.2 })
-	task.wait(0.6)
-
-	-- Positions: contestants at their marks (frozen while reading), Taskman and Pip nearby.
-	for _, p in contestants do
-		Kit.teleport(p, ctx.spawns[p])
-		Kit.setFrozen(p, true)
-	end
-	local watch = Kit.ring(ctx.cardCFrame.Position, 16, math.max(#observers, 1), 3)
-	for i, p in observers do
-		Kit.teleport(p, watch[i])
-	end
-	broadcast("Episode", castInfo() or {})
-	for _, p in Players:GetPlayers() do
-		TaskRunner.sendCard(ctx, p, true)
-	end
-	status(string.format("Task %d of %d: %s", index, total, def.title), Config.CardReadSeconds)
-	task.wait(Config.CardReadSeconds)
-
-	for n = Config.CountdownSeconds, 1, -1 do
-		broadcast("Countdown", { n = n })
-		task.wait(1)
-	end
-	broadcast("Countdown", { n = 0 })
-	for _, p in contestants do
-		Kit.setFrozen(p, false)
-	end
-	ctx.active = true
-	ctx.startedAt = os.clock()
-	current.phase = "running"
-	local startOk, startErr = pcall(inst.Start, inst)
-	if not startOk then
-		warn("[Taskgames] Task Start failed:", def.id, startErr)
-	end
-	status(def.title, def.duration, def.kind == "Timing")
-
-	local deadline = os.clock() + def.duration
-	while os.clock() < deadline do
-		task.wait(0.25)
-		if #ctx.livePlayers() == 0 then
-			break
-		end
-		if inst.IsComplete then
-			local okDone, done = pcall(inst.IsComplete, inst)
-			if okDone and done then
-				task.wait(1.5)
-				break
-			end
-		end
-	end
-
-	ctx.endedAt = os.clock()
-	current.phase = "results"
-	pcall(inst.Stop, inst)
-	ctx.active = false
-	broadcast("TimeUp", {})
-	for _, p in contestants do
-		if p.Parent then
-			Net.GameEvent:FireClient(p, "TaskInput", { mode = "close" })
-		end
-	end
-	status("Time's up! Pip is measuring...")
-	task.wait(2.5) -- let last-second answers arrive
-
-	local judged = TaskRunner.isJudged(def)
-	local higher = TaskRunner.higherIsBetter(def)
-	local scores, entries = nil, nil
-	local rawScores: { [Player]: number } = {}
-	if judged then
-		local okE, e = pcall(inst.GetEntries, inst)
-		entries = okE and e or {}
-	else
-		local okS, s = pcall(inst.GetScores, inst)
-		scores = okS and s or {}
-		rawScores = table.clone(scores)
-		TaskRunner.applyClueEffects(ctx, scores, higher)
-	end
-	local notes = {}
-	for _, p in contestants do
-		if inst.GetNote then
-			local okN, note = pcall(inst.GetNote, inst, p)
-			if okN and note then
-				notes[p] = note
-			end
-		end
-	end
-	local found = table.clone(ctx.found)
-	local clueEffect = ctx.clueEffect
-	TaskRunner.cleanup(ctx)
-	current = nil
-
-	-- Studio
-	broadcast("Transition", { kind = "studio", title = "BACK TO THE STUDIO", subtitle = def.title, seconds = 1.8 })
-	task.wait(0.7)
-	toStudio()
-	refreshSeats()
-	Studio.setScreen(def.title, judged and "Let's see what you made." or "Let's see how you did.")
-	task.wait(2)
-
-	local rows
-	local comments: { [Player]: string } = {}
-	local verdict: string
-	if judged then
-		-- Show every entry on the big screen
-		local order = table.clone(contestants)
-		for i = #order, 2, -1 do
-			local j = math.random(1, i)
-			order[i], order[j] = order[j], order[i]
-		end
-		for _, p in order do
+local function liveContestants(): { Player }
+	local list = {}
+	if cast then
+		for _, p in cast.contestants do
 			if p.Parent then
-				local entry = entries[p]
-				Studio.setScreen(def.title, Kit.nameOf(p) .. "'s entry")
-				broadcast("Present", { title = def.title, name = Kit.nameOf(p), entry = entry or { kind = "none" } })
-				task.wait(entry and 5 or 2)
+				table.insert(list, p)
 			end
 		end
-		broadcast("Present", { close = true })
-
-		local verdicts = Judge.scoreAll(def.id, def.front, entries)
-		local values = {}
-		for p, v in verdicts do
-			values[p] = v.score
-			comments[p] = v.comment
-		end
-		rows = rank(contestants, values, true)
-		verdict = Quips.pick(Quips.JudgedLines)
-	else
-		rows = rank(contestants, scores, higher)
-		verdict = verdictLine(rows)
 	end
+	return list
+end
 
-	-- A human Taskman can confirm or override the points.
-	if cast.taskman and cast.taskman.Parent then
-		local panelRows = {}
+-- The human Taskman (if there is one) confirms or overrides the points.
+-- describe(row) -> text shown next to each name. Returns the Taskman's own verdict line, if any.
+local function hostReview(title: string, judged: boolean, rows, describe, entryOf, flags): (string?, boolean)
+	if not (cast and cast.taskman and cast.taskman.Parent) then
+		return nil, false
+	end
+	local panelRows = {}
+	for _, r in rows do
+		table.insert(panelRows, {
+			userId = r.player.UserId,
+			name = Kit.nameOf(r.player),
+			valueText = describe(r),
+			entry = entryOf and entryOf(r) or nil,
+			suggested = r.points,
+			flags = flags and flags[r.player.UserId] or nil,
+		})
+	end
+	local picked, line = humanJudging(cast.taskman, { title = title, judged = judged, rows = panelRows, seconds = Config.HostJudgingSeconds })
+	if picked then
 		for _, r in rows do
-			table.insert(panelRows, {
-				userId = r.player.UserId,
-				name = Kit.nameOf(r.player),
-				valueText = judged and (comments[r.player] and ("AI suggests: " .. comments[r.player]) or "No entry") or (r.value ~= nil and TaskRunner.format(def, r.value) or "Did not finish"),
-				entry = judged and entries[r.player] or nil,
-				suggested = r.points,
-				flags = pipFlags[r.player.UserId],
-			})
-		end
-		local picked, line = humanJudging(cast.taskman, { title = def.title, judged = judged, rows = panelRows, seconds = Config.HostJudgingSeconds })
-		if picked then
-			for _, r in rows do
-				local v = picked[r.player.UserId]
-				if type(v) == "number" then
-					r.points = math.clamp(math.floor(v), 0, 5)
-					r.overridden = true
-				end
+			local v = picked[r.player.UserId]
+			if type(v) == "number" then
+				r.points = math.clamp(math.floor(v), 0, 5)
+				r.overridden = true
 			end
-			comments = {}
-		end
-		if line and line ~= "" then
-			verdict = line
 		end
 	end
+	return (line and line ~= "") and line or nil, picked ~= nil
+end
 
+-- Hand out points, Envelopes and lifetime stats, then show the results board.
+-- info = { title, rows, verdict, valueText = (row) -> string, found?, clueEffect?,
+--          recordDef? (measured field tasks: personal bests / house records), rawScores?, hidden?, back? }
+local function award(info)
+	local rows = info.rows
+	local found = info.found or {}
+	local rawScores = info.rawScores or {}
 	-- Task winners: the top points award (ties share it), before clue bonuses.
 	local topPoints = 0
 	for _, r in rows do
 		topPoints = math.max(topPoints, r.points)
 	end
 	local counts = #rows >= Config.StatsMinContestants
-
-	-- Clue bonus points
-	if clueEffect and clueEffect.type == "bonus" then
+	if info.clueEffect and info.clueEffect.type == "bonus" then
 		for _, r in rows do
 			if found[r.player] then
-				r.points += clueEffect.amount
-				r.bonus = clueEffect.amount
+				r.points += info.clueEffect.amount
+				r.bonus = info.clueEffect.amount
 			end
 		end
 	end
@@ -518,7 +380,6 @@ local function runTask(def, index: number, total: number)
 		if r.points > 0 then
 			PlayerData.addPoints(r.player, r.points)
 		end
-		-- Lifetime stats
 		local wonTask = topPoints > 0 and r.points - (r.bonus or 0) == topPoints
 		if counts then
 			PlayerData.bump(r.player, "tasksPlayed", 1)
@@ -542,24 +403,16 @@ local function runTask(def, index: number, total: number)
 		-- Records and personal bests (measured tasks only, raw value before clue effects)
 		local tag = nil
 		local raw = rawScores[r.player]
-		if not judged and raw ~= nil then
-			local res = Leaderboards.submit(def, r.player, raw, #rows)
+		if info.recordDef and raw ~= nil then
+			local res = Leaderboards.submit(info.recordDef, r.player, raw, #rows)
 			if res.record then
 				tag = "NEW HOUSE RECORD!"
-				table.insert(recordLines, string.format("%s set a new house record: %s!", Kit.nameOf(r.player), TaskRunner.format(def, raw)))
+				table.insert(recordLines, string.format("%s set a new house record: %s!", Kit.nameOf(r.player), TaskRunner.format(info.recordDef, raw)))
 			elseif res.pb then
 				tag = "Personal best!"
 			end
 		end
-		local valueText
-		if judged then
-			valueText = comments[r.player] or (entries[r.player] and "Judged by the Taskman" or "No entry")
-		else
-			valueText = r.value ~= nil and TaskRunner.format(def, r.value) or "Did not finish"
-		end
-		if notes[r.player] then
-			valueText ..= "  (" .. notes[r.player] .. ")"
-		end
+		local valueText = info.valueText(r)
 		if r.bonus then
 			valueText ..= "  +" .. r.bonus .. " clue bonus"
 		end
@@ -583,14 +436,447 @@ local function runTask(def, index: number, total: number)
 	end)
 
 	refreshSeats()
-	Studio.setScreen(def.title, verdict)
-	hostSays(verdict, cast.taskman and Kit.nameOf(cast.taskman) .. " (Taskman)" or nil)
-	broadcast("Results", { title = def.title, verdict = verdict, rows = out, seconds = Config.ResultsSeconds, hidden = def.hidden and def.hidden.text or nil, back = def.back })
+	Studio.setScreen(info.title, info.verdict)
+	hostSays(info.verdict, cast and cast.taskman and Kit.nameOf(cast.taskman) .. " (Taskman)" or nil)
+	broadcast("Results", { title = info.title, verdict = info.verdict, rows = out, seconds = Config.ResultsSeconds, hidden = info.hidden, back = info.back })
 	for _, line in recordLines do
 		broadcast("Record", { text = line })
 	end
-	status("Results: " .. def.title, Config.ResultsSeconds)
+	status("Results: " .. info.title, Config.ResultsSeconds)
 	task.wait(Config.ResultsSeconds)
+end
+
+---------------------------------------------------------------------------
+-- One task, part 1: play it (solo, filmed) out at the house or off site.
+-- Returns a record that judgeTask() scores later in the studio.
+---------------------------------------------------------------------------
+
+local function playTask(def, label: string, opts: { live: boolean? }?)
+	assert(cast)
+	local live = opts and opts.live == true
+	local contestants = liveContestants()
+	if #contestants == 0 then
+		return nil
+	end
+	local observers = {}
+	if not live then
+		for _, p in { cast.taskman, cast.pip } do
+			if p and p.Parent then
+				table.insert(observers, p)
+			end
+		end
+	end
+
+	local ok, ctx, inst = pcall(TaskRunner.prepare, def, contestants, observers)
+	if not ok then
+		warn("[Taskgames] Task failed to set up:", def.id, ctx)
+		local f = workspace:FindFirstChild("ActiveTask")
+		if f then
+			f:Destroy()
+		end
+		return nil
+	end
+	ctx.duration = def.duration
+	current = { def = def, ctx = ctx, inst = inst, phase = "briefing" }
+	pipFlags = {}
+
+	-- Wipe the screen, then move everyone while it's covered.
+	broadcast("Transition", { kind = "task", label = label, title = def.title, mechanic = def.kind, seconds = 2.2 })
+	task.wait(0.6)
+
+	for _, p in contestants do
+		Kit.teleport(p, ctx.spawns[p])
+		Kit.setFrozen(p, true)
+	end
+	local watch = Kit.ring(ctx.cardCFrame.Position, 16, math.max(#observers, 1), 3)
+	for i, p in observers do
+		Kit.teleport(p, watch[i])
+	end
+	broadcast("Episode", castInfo() or {})
+	for _, p in Players:GetPlayers() do
+		TaskRunner.sendCard(ctx, p, true)
+	end
+	status(label .. ": " .. def.title, Config.CardReadSeconds)
+	task.wait(Config.CardReadSeconds)
+
+	for n = Config.CountdownSeconds, 1, -1 do
+		broadcast("Countdown", { n = n })
+		task.wait(1)
+	end
+	broadcast("Countdown", { n = 0 })
+	for _, p in contestants do
+		Kit.setFrozen(p, false)
+	end
+	ctx.active = true
+	ctx.startedAt = os.clock()
+	current.phase = "running"
+	local startOk, startErr = pcall(inst.Start, inst)
+	if not startOk then
+		warn("[Taskgames] Task Start failed:", def.id, startErr)
+	end
+	-- Field tasks are done alone: nobody can bump into (or copy) anyone else, and it's all filmed.
+	local stopFilming = nil
+	local stage = nil
+	if not live then
+		local ids = {}
+		for _, p in contestants do
+			table.insert(ids, p.UserId)
+		end
+		Replay.solo(contestants, true)
+		broadcast("Solo", { on = true, ids = ids })
+		stage = Replay.snapshot(ctx.folder)
+		stopFilming = Replay.record(contestants)
+	end
+	status(def.title, def.duration, def.kind == "Timing")
+
+	local deadline = os.clock() + def.duration
+	while os.clock() < deadline do
+		task.wait(0.25)
+		if #ctx.livePlayers() == 0 then
+			break
+		end
+		if inst.IsComplete then
+			local okDone, done = pcall(inst.IsComplete, inst)
+			if okDone and done then
+				task.wait(1.5)
+				break
+			end
+		end
+	end
+
+	ctx.endedAt = os.clock()
+	current.phase = "results"
+	pcall(inst.Stop, inst)
+	ctx.active = false
+	local tracks = stopFilming and stopFilming() or nil
+	if not live then
+		Replay.solo(contestants, false)
+		broadcast("Solo", { on = false })
+	end
+	broadcast("TimeUp", {})
+	for _, p in contestants do
+		if p.Parent then
+			Net.GameEvent:FireClient(p, "TaskInput", { mode = "close" })
+		end
+	end
+	status(live and "Time's up!" or "Time's up! The footage goes to the Taskman.")
+	task.wait(2.5) -- let last-second answers arrive
+
+	local judged = TaskRunner.isJudged(def)
+	local higher = TaskRunner.higherIsBetter(def)
+	local scores, entries = {}, {}
+	local rawScores: { [Player]: number } = {}
+	if judged then
+		local okE, e = pcall(inst.GetEntries, inst)
+		entries = okE and e or {}
+	else
+		local okS, s = pcall(inst.GetScores, inst)
+		scores = okS and s or {}
+		rawScores = table.clone(scores)
+		TaskRunner.applyClueEffects(ctx, scores, higher)
+	end
+	local notes = {}
+	for _, p in contestants do
+		if inst.GetNote then
+			local okN, note = pcall(inst.GetNote, inst, p)
+			if okN and note then
+				notes[p] = note
+			end
+		end
+	end
+	local record = {
+		def = def,
+		label = label,
+		title = def.title,
+		judged = judged,
+		higher = higher,
+		scores = scores,
+		entries = entries,
+		rawScores = rawScores,
+		notes = notes,
+		found = table.clone(ctx.found),
+		clueEffect = ctx.clueEffect,
+		contestants = contestants,
+		flags = pipFlags,
+		replay = tracks and { tracks = tracks, stage = stage } or nil,
+		live = live,
+	}
+	TaskRunner.cleanup(ctx)
+	current = nil
+	if not tracks and stage then
+		stage:Destroy()
+	end
+	return record
+end
+
+---------------------------------------------------------------------------
+-- One task, part 2: in the studio, watch each contestant's tape, then the
+-- Taskman rates everyone.
+---------------------------------------------------------------------------
+
+local function describeResult(rec, p: Player): string
+	if rec.judged then
+		return rec.entries[p] and "Entry submitted" or "No entry"
+	end
+	local v = rec.scores[p]
+	local text = v ~= nil and TaskRunner.format(rec.def, v) or "Did not finish"
+	if rec.notes[p] then
+		text ..= "  (" .. rec.notes[p] .. ")"
+	end
+	return text
+end
+
+local function showReplay(rec, p: Player)
+	local track = rec.replay and rec.replay.tracks[p]
+	if not track or #track.frames < 10 or track.length < 1 then
+		return
+	end
+	local seconds = math.min(Config.ReplaySeconds, math.max(3, track.length))
+	local ghost = Replay.ghost(track, Kit.nameOf(p))
+	Studio.setScreen(rec.title, "REPLAY: " .. Kit.nameOf(p))
+	broadcast("Replay", {
+		ghost = ghost,
+		frames = track.frames,
+		speed = track.length / seconds,
+		seconds = seconds,
+		name = Kit.nameOf(p),
+		title = rec.title,
+	})
+	task.wait(seconds + 0.4)
+	broadcast("Replay", { close = true })
+	ghost:Destroy()
+end
+
+local function judgeTask(rec)
+	assert(cast)
+	local def = rec.def
+	pipFlags = rec.flags
+	local judged = rec.judged
+	if not rec.live then
+		broadcast("Transition", { kind = "studio", title = string.upper(rec.label), subtitle = def.title .. ": let's see the tapes", seconds = 1.8 })
+		task.wait(0.7)
+		toStudio()
+	end
+	refreshSeats()
+	Studio.setScreen(def.title, judged and "Let's see what you made." or "Let's see how you did.")
+	hostSays(Quips.format(Quips.TapeLines, def.title))
+	-- Read the card again for the audience
+	for _, p in Players:GetPlayers() do
+		Net.GameEvent:FireClient(p, "TaskCard", { title = def.title, front = def.front, back = def.back or "", place = def.place, duration = 0, auto = true, recap = true })
+	end
+	task.wait(4)
+
+	local stage = rec.replay and rec.replay.stage
+	if stage then
+		stage.Parent = workspace
+	end
+	-- Person by person: their tape, then what they ended up with
+	local order = {}
+	for _, p in rec.contestants do
+		if p.Parent then
+			table.insert(order, p)
+		end
+	end
+	table.sort(order, function(a, b)
+		return (cast.seats[a] or 9) < (cast.seats[b] or 9)
+	end)
+	for _, p in order do
+		showReplay(rec, p)
+		if not p.Parent then
+			continue
+		end
+		local entry = judged and rec.entries[p] or nil
+		if judged then
+			Studio.setScreen(def.title, Kit.nameOf(p) .. "'s entry")
+			broadcast("Present", { title = def.title, name = Kit.nameOf(p), entry = entry or { kind = "none" } })
+			task.wait(entry and 5 or 2)
+		else
+			local text = describeResult(rec, p)
+			Studio.setScreen(def.title, Kit.nameOf(p) .. ": " .. text)
+			broadcast("Present", { title = def.title, name = Kit.nameOf(p), entry = { kind = "text", text = text } })
+			task.wait(3)
+		end
+	end
+	broadcast("Present", { close = true })
+	if stage then
+		stage:Destroy()
+	end
+	Replay.clear()
+
+	-- The Taskman rates them all
+	local rows
+	local comments: { [Player]: string } = {}
+	local verdict: string
+	local contestants = liveContestants()
+	if judged then
+		local verdicts = Judge.scoreAll(def.id, def.front, rec.entries)
+		local values = {}
+		for p, v in verdicts do
+			values[p] = v.score
+			comments[p] = v.comment
+		end
+		rows = rank(contestants, values, true)
+		verdict = Quips.pick(Quips.JudgedLines)
+	else
+		rows = rank(contestants, rec.scores, rec.higher)
+		verdict = verdictLine(rows)
+	end
+	local line, overridden = hostReview(def.title, judged, rows, function(r)
+		if judged then
+			return comments[r.player] and ("AI suggests: " .. comments[r.player]) or "No entry"
+		end
+		return r.value ~= nil and TaskRunner.format(def, r.value) or "Did not finish"
+	end, function(r)
+		return judged and rec.entries[r.player] or nil
+	end, rec.flags)
+	if overridden then
+		comments = {}
+	end
+	verdict = line or verdict
+
+	award({
+		title = def.title,
+		rows = rows,
+		verdict = verdict,
+		found = rec.found,
+		clueEffect = rec.clueEffect,
+		recordDef = (not judged and not rec.live) and def or nil,
+		rawScores = rec.rawScores,
+		hidden = def.hidden and def.hidden.text or nil,
+		back = def.back,
+		valueText = function(r)
+			local text
+			if judged then
+				text = comments[r.player] or (rec.entries[r.player] and "Judged by the Taskman" or "No entry")
+			else
+				text = r.value ~= nil and TaskRunner.format(def, r.value) or "Did not finish"
+			end
+			if rec.notes[r.player] then
+				text ..= "  (" .. rec.notes[r.player] .. ")"
+			end
+			return text
+		end,
+	})
+end
+
+---------------------------------------------------------------------------
+-- The prize task: everyone was told to "bring in" something. They type what
+-- they brought; it's looked up on the Taskman's secret board (1-100).
+---------------------------------------------------------------------------
+
+local function runPrizeTask()
+	assert(cast)
+	local contestants = liveContestants()
+	if #contestants == 0 then
+		return
+	end
+	local question = PrizeTask.pick()
+	local title = "The Prize Task"
+	broadcast("Transition", { kind = "task", label = "PRIZE TASK", title = string.upper(title), mechanic = "Write", seconds = 2.2 })
+	task.wait(0.6)
+	toStudio()
+	refreshSeats()
+	local front = question.q .. "\n\nType what you brought in. Everything is worth something on the Taskman's secret board (1 to 100). Most valuable item wins. One answer each."
+	for _, p in Players:GetPlayers() do
+		Net.GameEvent:FireClient(p, "TaskCard", { title = title, front = front, back = "Not on the board? It's worth nothing. Choose wisely.", place = "studio", duration = Config.PrizeSeconds, auto = true })
+	end
+	Studio.setScreen("THE PRIZE TASK", question.q)
+	hostSays(question.q)
+	task.wait(Config.CardReadSeconds)
+
+	local state = { answers = {} :: { [Player]: string }, contestants = contestants }
+	current = { phase = "running", prize = state }
+	for _, p in contestants do
+		Net.GameEvent:FireClient(p, "TaskInput", { mode = "text", maxLength = 60, placeholder = "I brought in..." })
+	end
+	status("What did you bring in?", Config.PrizeSeconds)
+	local deadline = os.clock() + Config.PrizeSeconds
+	while os.clock() < deadline do
+		task.wait(0.25)
+		local waiting = false
+		for _, p in contestants do
+			if p.Parent and state.answers[p] == nil then
+				waiting = true
+			end
+		end
+		if not waiting then
+			task.wait(1)
+			break
+		end
+	end
+	current = nil
+	for _, p in contestants do
+		if p.Parent then
+			Net.GameEvent:FireClient(p, "TaskInput", { mode = "close" })
+		end
+	end
+	broadcast("TimeUp", {})
+	task.wait(1.5)
+
+	-- Reveal, seat by seat
+	local values: { [Player]: number } = {}
+	local shown: { [Player]: string } = {}
+	local matched: { [Player]: any } = {}
+	local order = liveContestants()
+	table.sort(order, function(a, b)
+		return (cast.seats[a] or 9) < (cast.seats[b] or 9)
+	end)
+	for _, p in order do
+		local raw = state.answers[p]
+		local answer = raw and PrizeTask.match(question, raw) or nil
+		local text = raw and Filter.broadcast(p, raw) or ""
+		if answer and (text == "" or string.find(text, "#", 1, true)) then
+			text = answer.name
+		end
+		shown[p] = text
+		matched[p] = answer
+		if answer then
+			values[p] = answer.value
+		end
+		Studio.setScreen("THE PRIZE TASK", Kit.nameOf(p) .. " brought in...")
+		broadcast("PrizeReveal", {
+			name = Kit.nameOf(p),
+			item = raw and text or "",
+			value = answer and answer.value or 0,
+			onBoard = answer ~= nil,
+			question = question.q,
+			seconds = Config.PrizeRevealSeconds,
+		})
+		task.wait(Config.PrizeRevealSeconds)
+		if answer then
+			Studio.setScreen("THE PRIZE TASK", string.format("%s: %s  (worth %d)", Kit.nameOf(p), text, answer.value))
+		else
+			Studio.setScreen("THE PRIZE TASK", Kit.nameOf(p) .. ": " .. (raw and (text .. " (not on the board)") or "nothing"))
+		end
+	end
+	broadcast("PrizeReveal", { close = true })
+
+	local rows = rank(liveContestants(), values, true)
+	local function describe(r)
+		local item = shown[r.player]
+		if not state.answers[r.player] then
+			return "Brought nothing"
+		elseif matched[r.player] then
+			return string.format("\"%s\" (worth %d)", item, matched[r.player].value)
+		end
+		return string.format("\"%s\" (not on the board)", item)
+	end
+	local verdict = verdictLine(rows)
+	local line = hostReview(title, true, rows, describe, function(r)
+		return state.answers[r.player] and { kind = "text", text = shown[r.player] } or nil
+	end, nil)
+	local top = {}
+	for i = 1, math.min(5, #question.answers) do
+		local a = question.answers[i]
+		table.insert(top, string.format("%s (%d)", a.name, a.value))
+	end
+	award({
+		title = title,
+		rows = rows,
+		verdict = line or verdict,
+		valueText = describe,
+		back = "Top of the board: " .. table.concat(top, ", "),
+	})
 end
 
 ---------------------------------------------------------------------------
@@ -755,18 +1041,45 @@ local function runEpisode()
 	status("The Taskman welcomes the contestants", 7)
 	task.wait(7)
 
+	-- 1. Field tasks: each contestant plays them alone at the house or off site, on camera.
 	local tasks = chooseTasks(override and override.settings)
+	local records = {}
 	for i, def in tasks do
-		local alive = false
-		for _, p in cast.contestants do
-			if p.Parent then
-				alive = true
-			end
-		end
-		if not alive then
+		if #liveContestants() == 0 then
 			break
 		end
-		runTask(def, i, #tasks)
+		local rec = playTask(def, string.format("TASK %d OF %d", i, #tasks))
+		if rec then
+			table.insert(records, rec)
+		end
+	end
+
+	-- 2. Back to the studio, live: the prize task.
+	if #liveContestants() > 0 then
+		runPrizeTask()
+	end
+
+	-- 3. The tapes: each field task, person by person, then the Taskman rates it.
+	for _, rec in records do
+		if #liveContestants() == 0 then
+			break
+		end
+		judgeTask(rec)
+	end
+	for _, rec in records do
+		local stage = rec.replay and rec.replay.stage
+		if stage and stage.Parent then
+			stage:Destroy()
+		end
+	end
+
+	-- 4. The live final task, on the studio stage.
+	if #liveContestants() > 0 and #LiveTasks > 0 then
+		local def = LiveTasks[math.random(1, #LiveTasks)]
+		local rec = playTask(def, "LIVE FINAL TASK", { live = true })
+		if rec then
+			judgeTask(rec)
+		end
 	end
 
 	-- Champion(s)
@@ -902,6 +1215,9 @@ RoundManager._test = {
 		return runEpisode()
 	end,
 	chooseTasks = chooseTasks,
+	runPrizeTask = function()
+		return runPrizeTask()
+	end,
 	rank = rank,
 	verdictLine = verdictLine,
 }
@@ -922,7 +1238,17 @@ function RoundManager.start()
 			return
 		end
 		local c = current
-		if c and c.phase == "running" and c.ctx.isParticipant(player) then
+		if c and c.prize then
+			local st = c.prize
+			if action == "Submit" and type(payload) == "table" and type(payload.text) == "string" and table.find(st.contestants, player) and st.answers[player] == nil then
+				local text = string.sub(payload.text, 1, 60)
+				if string.match(text, "%S") then
+					st.answers[player] = text
+					Net.GameEvent:FireClient(player, "TaskInput", { mode = "close" })
+					Net.GameEvent:FireClient(player, "Toast", { text = "Locked in. Pip has put it on your chair." })
+				end
+			end
+		elseif c and c.phase == "running" and c.ctx.isParticipant(player) then
 			TaskRunner.action(c.ctx, c.inst, player, action, payload)
 		end
 	end)
@@ -935,7 +1261,7 @@ function RoundManager.start()
 				crown(player)
 			end
 			local c = current
-			if c and c.ctx.isParticipant(player) then
+			if c and c.ctx and c.ctx.isParticipant(player) then
 				local spawn = c.ctx.spawns[player]
 				if spawn then
 					Kit.teleport(player, spawn)
@@ -945,7 +1271,7 @@ function RoundManager.start()
 				elseif c.phase == "running" then
 					TaskRunner.respawned(c.ctx, c.inst, player)
 				end
-			elseif cast and not c then
+			elseif cast and not (c and c.ctx) then
 				Kit.teleport(player, studioSpot(player))
 			end
 		end)

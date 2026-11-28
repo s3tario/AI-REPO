@@ -42,6 +42,13 @@ Quips.JudgedLines = {
 	"Some of these made me laugh. Some made me worry. Here are the points.",
 }
 
+Quips.TapeLines = {
+	"Roll the tape for %s. Pip, the popcorn.",
+	"Let's watch %s. I've already seen it. I've seen things.",
+	"%s. The footage doesn't lie. Unlike some of you.",
+	"Here comes %s. Brace yourselves.",
+}
+
 Quips.ChampionLines = {
 	"%s is tonight's Taskgames champion. Wear the crown. Try not to be insufferable.",
 	"The episode goes to %s. I'm contractually obliged to say well done. Well done.",

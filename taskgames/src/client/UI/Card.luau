@@ -28,6 +28,7 @@ local PLACE_NAMES = {
 	front_lawn = "the front lawn", front_porch = "the front porch", driveway = "the driveway", street = "the street",
 	back_patio = "the back patio", vegetable_garden = "the vegetable garden", shed_yard = "the garden shed",
 	pond = "the pond", orchard = "the orchard", back_lawn = "the back lawn", back_field = "the back field", barn_yard = "the barn yard",
+	studio = "the studio stage",
 }
 
 local function render()
