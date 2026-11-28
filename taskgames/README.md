@@ -14,14 +14,26 @@ A Roblox party game in the "ridiculous tasks, grumpy judge" genre, set at **the 
 
 ## Running it
 
-The project uses [Rojo](https://rojo.space) 7.x.
+### Easiest: open the place file
+
+1. Download **`Taskgames.rbxlx`** from this folder. On GitHub, open the file and press the download button.
+2. Double-click it, or in Roblox Studio use **File > Open from File**.
+3. In the Explorer, select **Lighting** and set **Technology** to **Future**. Optionally, select **Workspace > Terrain** and tick **Decoration** for grass blades.
+4. Press **Play**. The house, grounds and studio build themselves when the game starts. They aren't visible in edit mode, only once you press Play.
+5. Save it to Roblox with **File > Publish to Roblox**.
+
+After changing code in `src/`, rebuild the file with `python3 tools/build_rbxlx.py`.
+
+### For developers: Rojo live sync
+
+The project also works with [Rojo](https://rojo.space) 7.x (this applies Lighting and Terrain settings automatically):
 
 ```sh
 rojo serve                                   # live-sync into Studio (Rojo plugin > Connect)
-rojo build -o Taskgames.rbxl                 # or build a place file
+rojo build -o Taskgames.rbxl                 # or build a binary place file
 ```
 
-Start from an empty Baseplate and delete the default baseplate. The world builds itself when the server starts. `Config.MinContestants = 1`, so you can play solo in Studio. In Studio every gamepass counts as owned (`Config.StudioOwnsAllPasses`), so you can test the Taskman and Pip roles. Use Studio's multi-client test (Test > Clients and Servers) to try the roles properly.
+Start from an empty Baseplate and delete the default baseplate. `Config.MinContestants = 1`, so you can play solo in Studio. In Studio every gamepass counts as owned (`Config.StudioOwnsAllPasses`), so you can test everything. Use Studio's multi-client test (Test > Clients and Servers) to try the roles properly.
 
 ### Before publishing
 

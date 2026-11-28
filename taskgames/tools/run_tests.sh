@@ -13,3 +13,4 @@ done
 python3 tools/bundle.py tools/list_tasks.luau > "$OUT/list.luau"
 "$LUAU" "$OUT/list.luau" > TASKS.md
 echo "TASKS.md regenerated."
+python3 tools/build_rbxlx.py
