@@ -112,12 +112,14 @@ function Furniture.armchair(parent: Instance, cf: CFrame, fabric: Color3)
 	return Furniture.sofa(parent, cf, 4, fabric)
 end
 
-function Furniture.rug(parent: Instance, cf: CFrame, w: number, d: number, color: Color3, border: Color3?)
-	p(parent, "Rug", Vector3.new(w, 0.08, d), cf * CFrame.new(0, 0.04, 0), color, Enum.Material.Fabric, { CanCollide = false })
+-- Returns the top surface (for a pattern, see Decor.rug).
+function Furniture.rug(parent: Instance, cf: CFrame, w: number, d: number, color: Color3, border: Color3?): BasePart
+	local top = p(parent, "Rug", Vector3.new(w, 0.08, d), cf * CFrame.new(0, 0.04, 0), color, Enum.Material.Fabric, { CanCollide = false })
 	if border then
 		p(parent, "RugBorder", Vector3.new(w - 1, 0.1, d - 1), cf * CFrame.new(0, 0.05, 0), border, Enum.Material.Fabric, { CanCollide = false })
-		p(parent, "RugField", Vector3.new(w - 1.6, 0.12, d - 1.6), cf * CFrame.new(0, 0.06, 0), color, Enum.Material.Fabric, { CanCollide = false })
+		top = p(parent, "RugField", Vector3.new(w - 1.6, 0.12, d - 1.6), cf * CFrame.new(0, 0.06, 0), color, Enum.Material.Fabric, { CanCollide = false })
 	end
+	return top
 end
 
 function Furniture.lamp(parent: Instance, cf: CFrame, height: number, shade: Color3?)

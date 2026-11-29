@@ -1,7 +1,7 @@
 -- Real Roblox avatars built from catalog items (HumanoidDescription):
 --   * the AI Taskman, sitting on his throne in the studio
 --   * Pip, a human assistant with glasses and a clipboard
---   * the 20 contestant characters (see Characters.luau)
+--   * the 20 contestant outfits (see Wardrobe.luau)
 -- Item IDs live in Shared/Assets.
 
 local Players = game:GetService("Players")

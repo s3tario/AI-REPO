@@ -29,7 +29,7 @@ Config.PassInfo = {
 	{ key = "Season", name = "Season Pass", price = 250, perks = { "This season's cool chairs", "This season's hats, trail and pet" } },
 	{ key = "Gold", name = "GOLD PASS", price = 1000, perks = { "Everything in VIP", "Golden throne in the studio", "GOLD tag in chat", "Gold name" } },
 	{ key = "Star", name = "STAR PASS", price = 5000, perks = { "Everything in GOLD PASS", "STAR tag in chat", "Unlocks everything forever: every shop item, every season, Custom Outfit and Custom Games" } },
-	{ key = "CustomOutfit", name = "Custom Outfit", price = 200, perks = { "Play in your own avatar's clothes instead of your random character's" } },
+	{ key = "CustomOutfit", name = "Custom Outfit", price = 200, perks = { "Play in your own avatar's clothes instead of the wardrobe's outfit" } },
 }
 
 -- Who may do what. "free" = anyone; otherwise the pass that unlocks it

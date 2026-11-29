@@ -200,19 +200,21 @@ TextChatService.OnIncomingMessage = function(message)
 	return props
 end
 
--- "Tonight's cast" card: who everyone is playing this episode.
-local castPanel, castContent = Theme.panel(gui, "Cast", UDim2.fromOffset(520, 440), "TONIGHT'S CAST")
-local castList = Theme.make("ScrollingFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = castContent }, { Theme.list(6) })
+-- "Tonight's contestants": the line-up and what wardrobe put everyone in.
+local castPanel, castContent = Theme.panel(gui, "Cast", UDim2.fromOffset(520, 440), "Tonight's contestants")
+local castList = Theme.make("ScrollingFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = Theme.Gold, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = castContent }, { Theme.list(6) })
 
 function handlers.Cast(d)
 	Theme.clear(castList, true)
 	for i, c in d.cast or {} do
 		local me = c.userId == player.UserId
-		local row = Theme.make("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = me and Color3.fromRGB(80, 64, 32) or Theme.PanelLight, LayoutOrder = me and 0 or i, Parent = castList }, { Theme.corner(8), Theme.pad(8), Theme.list(2) })
-		Theme.label({ Size = UDim2.new(1, 0, 0, 24), Font = Theme.Title, TextSize = 20, TextColor3 = me and Theme.Gold or Theme.White, TextXAlignment = Enum.TextXAlignment.Left, Text = (me and "YOU ARE " or "") .. string.upper(c.name) .. "   (" .. c.player .. ")", Parent = row })
-		Theme.label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 14, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, Text = c.blurb .. (c.ownOutfit and "  (wearing their own outfit)" or ""), Parent = row })
-		if me then
-			Hud.splash("You are " .. c.name, 3, 54)
+		local row = Theme.make("Frame", { Size = UDim2.new(1, -8, 0, 50), BackgroundColor3 = me and Color3.fromRGB(58, 48, 34) or Theme.PanelLight, BackgroundTransparency = 0.1, LayoutOrder = i, Parent = castList }, { Theme.corner(3), Theme.stroke(me and Theme.Gold or Theme.Line, 1, me and 0.2 or 0.5) })
+		local num = Theme.make("Frame", { Size = UDim2.new(0, 44, 1, 0), BackgroundColor3 = Color3.fromRGB(28, 27, 36), Parent = row }, { Theme.corner(3) })
+		Theme.label({ Size = UDim2.fromScale(1, 1), Font = Theme.Mono, TextSize = 20, TextColor3 = Theme.Gold, Text = string.format("%02d", i), Parent = num })
+		Theme.label({ Position = UDim2.fromOffset(56, 5), Size = UDim2.new(1, -66, 0, 22), Font = Theme.Title, TextSize = 20, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, Text = string.upper(c.player) .. (me and "  (YOU)" or ""), Parent = row })
+		Theme.label({ Position = UDim2.fromOffset(56, 28), Size = UDim2.new(1, -66, 0, 16), TextSize = 13, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, Text = c.ownOutfit and "Wearing their own outfit" or ("Wardrobe: " .. (c.outfit or "studio outfit")), Parent = row })
+		if me and not c.ownOutfit and c.outfit then
+			Hud.toast("Wardrobe has dressed you in: " .. c.outfit)
 		end
 	end
 	Theme.pop(castPanel)

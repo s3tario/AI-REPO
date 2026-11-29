@@ -36,15 +36,15 @@ local function close(autoSubmit: boolean)
 		fn()
 	end
 	table.clear(cleanup)
-	Theme.clear(panel)
+	Theme.clear(panel, true)
 	panel.Visible = false
 	current = nil
 end
 
 local function frame(size: UDim2, title: string): Frame
-	Theme.clear(panel)
+	Theme.clear(panel, true)
 	panel.Size = size
-	local heading = label({ Size = UDim2.new(1, 0, 0, 28), Font = Theme.Title, TextSize = 22, TextColor3 = Theme.Gold, Text = title, Parent = panel })
+	local heading = label({ Size = UDim2.new(1, 0, 0, 28), Font = Theme.Title, TextSize = 22, TextColor3 = Theme.Gold, Text = string.upper(title), Parent = panel })
 	heading.Name = "Heading"
 	local body = make("Frame", { Name = "Body", Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 1, -34), BackgroundTransparency = 1, Parent = panel })
 	Theme.pop(panel)
@@ -54,7 +54,7 @@ end
 local function textMode(spec)
 	local body = frame(UDim2.fromOffset(520, 230), "YOUR ANSWER")
 	local maxLength = spec.maxLength or 150
-	local box = make("TextBox", { Size = UDim2.new(1, 0, 1, -50), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Serif, TextSize = 18, TextWrapped = true, MultiLine = true, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, PlaceholderText = spec.placeholder or "Type here...", Text = "", Parent = body }, { Theme.corner(8), Theme.pad(8) })
+	local box = make("TextBox", { Size = UDim2.new(1, 0, 1, -50), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Serif, TextSize = 18, TextWrapped = true, MultiLine = true, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, PlaceholderText = spec.placeholder or "Type here...", Text = "", Parent = body }, { Theme.corner(2), Theme.stroke(Theme.GoldDeep, 1, 0.3), Theme.pad(8) })
 	local counter = label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(200, 40), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Theme.Muted, Text = "0 / " .. maxLength, Parent = body })
 	local send = Theme.button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(140, 40), Text = "SUBMIT", Parent = body })
 	local lastSent = nil
@@ -77,7 +77,7 @@ end
 
 local function numberMode(spec)
 	local body = frame(UDim2.fromOffset(380, 150), spec.prompt or "YOUR GUESS")
-	local box = make("TextBox", { Size = UDim2.new(1, -150, 0, 48), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Title, TextSize = 28, ClearTextOnFocus = false, PlaceholderText = "0", Text = "", Parent = body }, { Theme.corner(8) })
+	local box = make("TextBox", { Size = UDim2.new(1, -150, 0, 48), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Mono, TextSize = 28, ClearTextOnFocus = false, PlaceholderText = "0", Text = "", Parent = body }, { Theme.corner(2), Theme.stroke(Theme.GoldDeep, 1, 0.3) })
 	local send = Theme.button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(140, 48), Text = "SUBMIT", Parent = body })
 	local note = label({ Position = UDim2.fromOffset(0, 56), Size = UDim2.new(1, 0, 0, 40), TextColor3 = Theme.Muted, TextSize = 14, Text = "You can change your guess until time is up.", Parent = body })
 	local lastSent = nil
@@ -205,12 +205,12 @@ local function quizMode(spec)
 	local scroll = make("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -52), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body }, { Theme.list(10) })
 	local answers = {}
 	for i, q in qs do
-		local block = make("Frame", { Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.PanelLight, LayoutOrder = i, Parent = scroll }, { Theme.corner(8), Theme.pad(8), Theme.list(6) })
+		local block = make("Frame", { Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.PanelLight, LayoutOrder = i, Parent = scroll }, { Theme.corner(3), Theme.stroke(Theme.Line, 1, 0.4), Theme.pad(8), Theme.list(6) })
 		label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Theme.Bold, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Text = i .. ". " .. q.q, LayoutOrder = 0, Parent = block })
 		local row = make("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, LayoutOrder = 1, Parent = block }, { make("UIGridLayout", { CellSize = UDim2.new(0.25, -6, 0, 34), CellPadding = UDim2.fromOffset(6, 0) }) })
 		local buttons = {}
 		for j, opt in q.options or {} do
-			local b = make("TextButton", { Text = tostring(opt), Font = Theme.Body, TextSize = 14, TextWrapped = true, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, Parent = row }, { Theme.corner(6) })
+			local b = make("TextButton", { Text = tostring(opt), Font = Theme.Body, TextSize = 14, TextWrapped = true, AutoButtonColor = false, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, Parent = row }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.65) })
 			buttons[j] = b
 			b.Activated:Connect(function()
 				answers[i] = j
@@ -250,8 +250,8 @@ end
 
 local function kickMode()
 	local body = frame(UDim2.fromOffset(300, 150), "KICK")
-	local barBack = make("Frame", { Size = UDim2.new(1, 0, 0, 18), BackgroundColor3 = Theme.PanelLight, Parent = body }, { Theme.corner(9) })
-	local bar = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Theme.Gold, Parent = barBack }, { Theme.corner(9) })
+	local barBack = make("Frame", { Size = UDim2.new(1, 0, 0, 18), BackgroundColor3 = Theme.PanelLight, Parent = body }, { Theme.corner(2) })
+	local bar = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Theme.Gold, Parent = barBack }, { Theme.corner(2) })
 	local b = Theme.button({ Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, 0, 0, 60), TextSize = 28, Text = "HOLD TO KICK (K)", Parent = body })
 	local charging, started = false, 0
 	local function power(): number
@@ -301,7 +301,7 @@ local function buildMode(spec)
 	local function group(names: { string }, key: string, width: number)
 		local buttons = {}
 		for i, n in names do
-			local b = make("TextButton", { Size = UDim2.fromOffset(width, 34), Text = n, Font = Theme.Bold, TextSize = 12, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = #row:GetChildren(), Parent = row }, { Theme.corner(6) })
+			local b = make("TextButton", { Size = UDim2.fromOffset(width, 34), Text = n, Font = Theme.Title, TextSize = 13, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = #row:GetChildren(), Parent = row }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.65) })
 			buttons[i] = b
 			b.Activated:Connect(function()
 				state[key] = i
@@ -327,7 +327,7 @@ local function buildMode(spec)
 			end
 		end)
 	end
-	local rot = make("TextButton", { Size = UDim2.fromOffset(54, 34), Text = "ROT (R)", Font = Theme.Bold, TextSize = 11, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = 200, Parent = row }, { Theme.corner(6) })
+	local rot = make("TextButton", { Size = UDim2.fromOffset(54, 34), Text = "ROT (R)", Font = Theme.Bold, TextSize = 11, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = 200, Parent = row }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.65) })
 	local rem = make("TextButton", { Size = UDim2.fromOffset(64, 34), Text = "REMOVE", Font = Theme.Bold, TextSize = 11, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = 201, Parent = row }, { Theme.corner(6) })
 	rot.Activated:Connect(function()
 		state.rot = (state.rot + 1) % 4
@@ -386,7 +386,9 @@ end
 
 function Inputs.init(screen: ScreenGui)
 	gui = screen
-	panel = make("Frame", { Name = "TaskInput", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -150), Size = UDim2.fromOffset(500, 220), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, Visible = false, Parent = gui }, { Theme.corner(14), Theme.stroke(Theme.Gold, 2), Theme.pad(12) })
+	panel = make("Frame", { Name = "TaskInput", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -150), Size = UDim2.fromOffset(500, 220), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, Visible = false, Parent = gui }, { Theme.corner(5), Theme.stroke(Color3.new(0, 0, 0), 2, 0.25), Theme.pad(14) })
+	Theme.surface(panel, { corner = 5 })
+	Theme.brackets(panel, 6, 12)
 end
 
 function Inputs.handle(spec: { [string]: any })

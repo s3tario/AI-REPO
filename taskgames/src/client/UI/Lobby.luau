@@ -37,9 +37,7 @@ local function isFriend(p: Player): boolean
 end
 
 local function section(title: string, order: number): Frame
-	local f = make("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.PanelLight, LayoutOrder = order, Parent = body }, { Theme.corner(10), Theme.pad(10), Theme.list(6) })
-	label({ Size = UDim2.new(1, 0, 0, 22), Font = Theme.Title, TextSize = 18, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Left, Text = title, LayoutOrder = 0, Parent = f })
-	return f
+	return Theme.section(body, title, order)
 end
 
 local function line(parent: Instance, text: string, order: number, color: Color3?)
@@ -288,7 +286,7 @@ local function perksSettings(order: number)
 	if owned.CustomOutfit then
 		local s = section("CUSTOM OUTFIT", order + 1)
 		local on = cos.ownOutfit ~= false
-		line(s, "You still play as your random character (their name), but wear your own avatar's clothes.", 1)
+		line(s, "Wear your own avatar's clothes instead of the outfit wardrobe hands you. (Everyone plays on the standard body so tasks stay fair.)", 1)
 		local t = Theme.button({ Size = UDim2.fromOffset(260, 34), TextSize = 15, Text = on and "Wear my own outfit: ON" or "Wear my own outfit: OFF", BackgroundColor3 = on and Theme.Green or Theme.Navy, LayoutOrder = 2, Parent = s })
 		t.Activated:Connect(function()
 			Net.Request:FireServer("SetOutfit", not on)
@@ -436,8 +434,11 @@ end
 render = function()
 	Theme.clear(body, true)
 	for name, b in tabButtons do
-		b.BackgroundColor3 = name == tab and Theme.Gold or Theme.Navy
-		b.TextColor3 = name == tab and Theme.Navy or Theme.White
+		b.TextColor3 = name == tab and Theme.Cream or Theme.Muted
+		local u = b:FindFirstChild("Underline")
+		if u then
+			u.Visible = name == tab
+		end
 	end
 	if tab == "Roles" then
 		rolesTab()
@@ -456,13 +457,20 @@ end
 
 function Lobby.init(screen: ScreenGui)
 	gui = screen
-	local toggle = Theme.button({ Name = "MenuButton", Position = UDim2.fromOffset(12, 70), Size = UDim2.fromOffset(140, 40), Text = "TASKGAMES", BackgroundColor3 = Theme.Navy, Parent = gui })
-	Theme.stroke(Theme.Gold, 2).Parent = toggle
+	-- Menu button: a brass-edged plate with the monogram
+	local toggle = Theme.button({ Name = "MenuButton", Position = UDim2.fromOffset(12, 70), Size = UDim2.fromOffset(156, 42), Text = "", BackgroundColor3 = Theme.Panel, Parent = gui })
+	toggle:FindFirstChildOfClass("UIStroke").Color = Theme.Gold
+	toggle:FindFirstChildOfClass("UIStroke").Transparency = 0.3
+	Theme.monogram(toggle, 28, { Position = UDim2.new(0, 7, 0.5, 0) })
+	label({ Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -48, 1, 0), Font = Theme.Title, TextSize = 19, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, Text = "TASKGAMES", Parent = toggle })
 	local content
-	menu, content = Theme.panel(gui, "Menu", UDim2.fromOffset(560, 560), "TASKGAMES")
-	local tabs = make("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Parent = content }, { Theme.list(6, true) })
+	menu, content = Theme.panel(gui, "Menu", UDim2.fromOffset(600, 600), "TASKGAMES")
+	-- Tabs: text with a brass underline under the open one
+	local tabs = make("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Parent = content }, { Theme.list(2, true) })
+	Theme.rule(content, UDim2.fromOffset(0, 36), UDim2.new(1, 0, 0, 1), Theme.Line, 0.2)
 	for i, name in { "Roles", "Shop", "Party", "Stats", "Help" } do
-		local b = Theme.button({ Size = UDim2.fromOffset(100, 34), Text = string.upper(name), TextSize = 15, LayoutOrder = i, Parent = tabs })
+		local b = make("TextButton", { Size = UDim2.new(0.2, -2, 1, 0), BackgroundTransparency = 1, AutoButtonColor = false, Font = Theme.Title, TextSize = 17, TextColor3 = Theme.Muted, Text = string.upper(name), LayoutOrder = i, Parent = tabs })
+		make("Frame", { Name = "Underline", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.new(0.7, 0, 0, 3), BackgroundColor3 = Theme.Gold, BorderSizePixel = 0, Visible = false, Parent = b })
 		tabButtons[name] = b
 		b.Activated:Connect(function()
 			tab = name
@@ -472,11 +480,11 @@ function Lobby.init(screen: ScreenGui)
 			render()
 		end)
 	end
-	local close = Theme.button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -40), Size = UDim2.fromOffset(36, 32), Text = "X", BackgroundColor3 = Theme.Navy, Parent = content })
+	local close = Theme.ghostButton({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -62), Size = UDim2.fromOffset(34, 30), Text = "X", TextSize = 16, Parent = content })
 	close.Activated:Connect(function()
 		menu.Visible = false
 	end)
-	body = make("ScrollingFrame", { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 1, -44), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = content }, { Theme.list(8) })
+	body = make("ScrollingFrame", { Position = UDim2.fromOffset(0, 48), Size = UDim2.new(1, 0, 1, -48), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = Theme.Gold, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = content }, { Theme.list(8) })
 	toggle.Activated:Connect(function()
 		if menu.Visible then
 			menu.Visible = false
@@ -486,7 +494,8 @@ function Lobby.init(screen: ScreenGui)
 		end
 	end)
 
-	invitePopup = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 90), Size = UDim2.fromOffset(380, 110), BackgroundColor3 = Theme.Panel, Visible = false, Parent = gui }, { Theme.corner(12), Theme.stroke(Theme.Gold, 2), Theme.pad(10) })
+	invitePopup = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 90), Size = UDim2.fromOffset(400, 116), BackgroundColor3 = Theme.Panel, Visible = false, Parent = gui }, { Theme.corner(5), Theme.stroke(Theme.Gold, 1, 0.3), Theme.pad(12) })
+	Theme.surface(invitePopup, { corner = 5, hairline = false })
 end
 
 function Lobby.passes(data: { [string]: any })

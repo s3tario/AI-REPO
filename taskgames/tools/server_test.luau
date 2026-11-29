@@ -354,24 +354,32 @@ assert(recRow and recRow.record == "30.0 s" and recRow.mine and recRow.pb == "30
 assert(tt and #tt.rows == 2 and tt.rows[1].me, "TaskTop payload wrong")
 print(string.format("Leaderboards OK: %d records listed, task-wins leader %s", #lb.records, lb.boards[1].rows[1].name))
 
--- Characters: 20 distinct, dealt without repeats, dressed onto the body
-local Characters = MOCK.require(server.Systems.Characters)
-assert(#Characters.List == 20, "need 20 characters")
+-- Wardrobe: 20 distinct catalog outfits, dealt without repeats, no characters
+local Wardrobe = MOCK.require(server.Systems.Wardrobe)
+local Assets = MOCK.require(game.ReplicatedStorage.Shared.Assets)
+assert(#Wardrobe.List == 20, "need 20 outfits")
 local seenNames = {}
-for _, c in Characters.List do
-	assert(not seenNames[c.name], "duplicate character " .. c.name)
-	seenNames[c.name] = true
+for _, o in Wardrobe.List do
+	assert(not seenNames[o.name], "duplicate outfit " .. o.name)
+	seenNames[o.name] = true
+	assert(Assets.Shirts[o.shirt] and Assets.Pants[o.pants], "outfit " .. o.name .. " needs a catalog shirt and pants")
+	assert(o.hair == nil or Assets.Hair[o.hair], "unknown hair in " .. o.name)
+	for _, a in o.acc do
+		assert(Assets.Accessories[a], "unknown accessory " .. a)
+	end
+	local d = Wardrobe.describe(o, nil)
+	assert(d.Head == 0 and d.Torso == 0 and d.HeightScale == 1, "outfit should use the standard body")
 end
-local dealt = Characters.deal(players)
+local dealt = Wardrobe.deal(players)
 local d1, d2, d3 = dealt[players[1]], dealt[players[2]], dealt[players[3]]
-assert(d1 ~= d2 and d2 ~= d3 and d1 ~= d3, "characters dealt twice")
+assert(d1 ~= d2 and d2 ~= d3 and d1 ~= d3, "outfits dealt twice")
 local Kit = MOCK.require(server.Kit)
-assert(Kit.nameOf(players[1]) == d1.name, "nameOf should use the character name")
-for _, c in Characters.List do
-	Characters.dress(players[2], c, false)
-	assert(players[2].Character:FindFirstChild("CastLook"), "no look for " .. c.name)
+assert(Kit.nameOf(players[1]) == players[1].DisplayName, "players keep their own name")
+for _, o in Wardrobe.List do
+	assert(Wardrobe.dress(players[2], o, false), "couldn't dress in " .. o.name)
 end
-print("Characters OK: e.g. Alice is " .. d1.name .. ", Bob is " .. d2.name)
+assert(Wardrobe.dress(players[2], Wardrobe.List[1], true), "custom outfit should still normalise")
+print("Wardrobe OK: e.g. Alice wears " .. d1.name .. ", Bob wears " .. d2.name)
 
 -- Passes, shop and seats (Studio owns every pass)
 local Roles = MOCK.require(server.Systems.Roles)
@@ -466,6 +474,23 @@ do
 	m:Destroy()
 	tinted:Destroy()
 	print("Prop models OK: " .. #PropModels.loaded .. " loaded")
+end
+
+-- Decor: wallpaper on the room walls, real images in the paintings and rugs
+do
+	local papered, images = 0, 0
+	for _, d in workspace:GetDescendants() do
+		if d:IsA("ImageLabel") then
+			if d.Name == "Wallpaper" then
+				papered += 1
+			elseif string.find(d.Image, "rbxthumb://", 1, true) then
+				images += 1
+			end
+		end
+	end
+	assert(papered >= 20, "expected wallpaper on the room walls, got " .. papered)
+	assert(images >= 12, "expected paintings, rugs and the flag, got " .. images)
+	print(string.format("Decor OK: %d papered wall faces, %d other images", papered, images))
 end
 
 -- Prize task boards: 100 questions, every answer 1-100, matching is forgiving

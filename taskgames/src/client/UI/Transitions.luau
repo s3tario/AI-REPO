@@ -21,28 +21,32 @@ local Transitions = {}
 local gui: ScreenGui
 local token = 0
 
--- Bright colour per task mechanic so every transition feels different.
+-- A two-tone grade per task mechanic: deep, printed-ink colours so each
+-- transition feels different without turning into a rainbow.
+local function c(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
 Transitions.KindColors = {
-	Write = { Color3.fromRGB(255, 92, 141), Color3.fromRGB(255, 176, 59) },
-	Draw = { Color3.fromRGB(162, 89, 255), Color3.fromRGB(255, 92, 200) },
-	Build = { Color3.fromRGB(0, 184, 255), Color3.fromRGB(0, 230, 170) },
-	Guess = { Color3.fromRGB(255, 200, 0), Color3.fromRGB(255, 120, 40) },
-	Quiz = { Color3.fromRGB(60, 120, 255), Color3.fromRGB(162, 89, 255) },
-	Timing = { Color3.fromRGB(0, 200, 200), Color3.fromRGB(60, 120, 255) },
-	Collect = { Color3.fromRGB(255, 205, 40), Color3.fromRGB(80, 220, 90) },
-	Deliver = { Color3.fromRGB(80, 220, 90), Color3.fromRGB(0, 184, 255) },
-	Throw = { Color3.fromRGB(255, 70, 70), Color3.fromRGB(255, 176, 59) },
-	Stack = { Color3.fromRGB(255, 140, 40), Color3.fromRGB(255, 70, 110) },
-	Race = { Color3.fromRGB(255, 60, 90), Color3.fromRGB(162, 89, 255) },
-	Find = { Color3.fromRGB(0, 200, 160), Color3.fromRGB(255, 205, 40) },
-	Roll = { Color3.fromRGB(255, 120, 40), Color3.fromRGB(255, 205, 40) },
-	Arrange = { Color3.fromRGB(162, 89, 255), Color3.fromRGB(0, 184, 255) },
-	Claim = { Color3.fromRGB(255, 92, 200), Color3.fromRGB(0, 230, 170) },
-	Endure = { Color3.fromRGB(255, 70, 70), Color3.fromRGB(255, 205, 40) },
-	Hide = { Color3.fromRGB(40, 60, 140), Color3.fromRGB(162, 89, 255) },
-	Fill = { Color3.fromRGB(0, 160, 255), Color3.fromRGB(0, 230, 230) },
+	Write = { c(150, 42, 52), c(196, 120, 52) },
+	Draw = { c(92, 58, 132), c(168, 70, 98) },
+	Build = { c(34, 92, 128), c(42, 126, 110) },
+	Guess = { c(184, 132, 40), c(150, 70, 40) },
+	Quiz = { c(38, 70, 132), c(92, 58, 132) },
+	Timing = { c(30, 104, 112), c(38, 70, 132) },
+	Collect = { c(176, 136, 46), c(66, 122, 70) },
+	Deliver = { c(66, 122, 70), c(34, 92, 128) },
+	Throw = { c(166, 52, 44), c(190, 120, 48) },
+	Stack = { c(184, 98, 40), c(150, 42, 66) },
+	Race = { c(160, 40, 56), c(92, 58, 132) },
+	Find = { c(36, 110, 96), c(176, 136, 46) },
+	Roll = { c(184, 98, 40), c(176, 136, 46) },
+	Arrange = { c(92, 58, 132), c(34, 92, 128) },
+	Claim = { c(150, 52, 100), c(36, 110, 96) },
+	Endure = { c(150, 40, 40), c(176, 136, 46) },
+	Hide = { c(30, 40, 82), c(80, 54, 120) },
+	Fill = { c(30, 96, 140), c(30, 120, 128) },
 }
-local DEFAULT = { Color3.fromRGB(255, 92, 141), Color3.fromRGB(162, 89, 255) }
+local DEFAULT = { c(140, 40, 50), c(70, 48, 110) }
 
 local function tween(inst: Instance, seconds: number, goals: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?): Tween?
 	if not inst.Parent then
@@ -59,7 +63,10 @@ end
 
 -- A fresh full-screen layer for one transition.
 local function layer(): Frame
-	return make("Frame", { Name = "Transition", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = gui })
+	local f = make("Frame", { Name = "Transition", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = gui })
+	-- film grain over the whole wipe, like a broadcast ident
+	make("ImageLabel", { Name = "Grain", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Theme.image(Theme.Textures.Grain), ImageTransparency = 0.9, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(160, 160), ZIndex = 60, Parent = f })
+	return f
 end
 
 local blur: BlurEffect? = nil
@@ -128,13 +135,13 @@ local function episode(data: { [string]: any })
 	local root = layer()
 	local bg = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = root })
 	make("UIGradient", { Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(110, 40, 220)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 60, 140)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 170, 40)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 20, 32)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 28, 44)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(176, 120, 48)),
 	}), Rotation = 30, Parent = bg })
 	tween(bg, 0.35, { BackgroundTransparency = 0 })
 	sunburst(root, Color3.new(1, 1, 1), 18)
-	local title = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.9, 0.22), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(255, 225, 90), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(80, 20, 90), Text = data.title or "TASKGAMES", ZIndex = 53, Parent = root })
+	local title = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.9, 0.22), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(244, 226, 170), TextStrokeTransparency = 0.35, TextStrokeColor3 = Color3.fromRGB(20, 14, 18), Text = data.title or "TASKGAMES", ZIndex = 53, Parent = root })
 	slam(title, 0.2)
 	local sub = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.56, 0), Size = UDim2.fromScale(0.8, 0.07), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), TextTransparency = 1, Text = data.subtitle or "", ZIndex = 53, Parent = root })
 	task.delay(0.6, function()
@@ -172,7 +179,7 @@ local function taskWipe(data: { [string]: any })
 	end
 	local top = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.7, 0.08), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = data.label or string.format("TASK %d OF %d", data.index or 1, data.total or 5), ZIndex = 53, Parent = root })
 	slam(top, 0.3)
-	local title = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.fromScale(0.85, 0.16), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(255, 240, 120), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(40, 20, 60), Text = string.upper(data.title or ""), ZIndex = 53, Parent = root })
+	local title = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.fromScale(0.85, 0.16), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(246, 232, 190), TextStrokeTransparency = 0.35, TextStrokeColor3 = Color3.fromRGB(20, 14, 18), Text = string.upper(data.title or ""), ZIndex = 53, Parent = root })
 	slam(title, 0.45)
 	setBlur(14, 0.4)
 	return root, function()
@@ -199,13 +206,13 @@ local function studio(data: { [string]: any })
 			ZIndex = 51,
 			Parent = root,
 		})
-		gradient(bar, Color3.fromRGB(220, 40, 50), Color3.fromRGB(140, 20, 40), 90)
+		gradient(bar, Color3.fromRGB(150, 36, 44), Color3.fromRGB(70, 16, 26), 90)
 		task.delay(i * 0.04, function()
 			tween(bar, 0.4, { Position = UDim2.fromScale((i - 1) / n, 0) }, Enum.EasingStyle.Back)
 		end)
 		bars[i] = bar
 	end
-	local title = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromScale(0.8, 0.15), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(255, 225, 90), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(70, 10, 20), Text = data.title or "BACK TO THE STUDIO", ZIndex = 53, Parent = root })
+	local title = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromScale(0.8, 0.15), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(244, 226, 170), TextStrokeTransparency = 0.35, TextStrokeColor3 = Color3.fromRGB(20, 14, 18), Text = data.title or "BACK TO THE STUDIO", ZIndex = 53, Parent = root })
 	slam(title, 0.4)
 	local sub = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.54), Size = UDim2.fromScale(0.7, 0.06), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = data.subtitle or "", ZIndex = 53, Parent = root })
 	setBlur(16, 0.4)
@@ -244,14 +251,14 @@ end
 local function champion(data: { [string]: any })
 	local root = layer()
 	local bg = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = root })
-	gradient(bg, Color3.fromRGB(255, 190, 30), Color3.fromRGB(255, 90, 60), 60)
+	gradient(bg, Color3.fromRGB(196, 150, 70), Color3.fromRGB(110, 34, 40), 60)
 	tween(bg, 0.4, { BackgroundTransparency = 0.05 })
-	sunburst(root, Color3.fromRGB(255, 250, 200), 24)
-	label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromScale(0.6, 0.1), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = "\u{1F451} TONIGHT'S CHAMPION \u{1F451}", ZIndex = 53, Parent = root })
-	local name = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.9, 0.2), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(120, 40, 20), Text = data.title or "", ZIndex = 53, Parent = root })
+	sunburst(root, Color3.fromRGB(255, 236, 190), 24)
+	label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromScale(0.6, 0.1), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = "TONIGHT'S CHAMPION", ZIndex = 53, Parent = root })
+	local name = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.9, 0.2), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(246, 238, 220), TextStrokeTransparency = 0.35, TextStrokeColor3 = Color3.fromRGB(20, 14, 18), Text = data.title or "", ZIndex = 53, Parent = root })
 	slam(name, 0.35)
 	-- Confetti rain
-	local palette = { Color3.fromRGB(255, 70, 110), Color3.fromRGB(60, 140, 255), Color3.fromRGB(80, 220, 90), Color3.fromRGB(255, 240, 80), Color3.fromRGB(170, 90, 255), Color3.new(1, 1, 1) }
+	local palette = { Color3.fromRGB(214, 178, 96), Color3.fromRGB(242, 234, 219), Color3.fromRGB(160, 42, 46), Color3.fromRGB(236, 206, 130), Color3.fromRGB(62, 120, 172), Color3.new(1, 1, 1) }
 	for i = 1, 70 do
 		local x = math.random()
 		local bit = make("Frame", {

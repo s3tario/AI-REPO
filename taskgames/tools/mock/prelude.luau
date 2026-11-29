@@ -506,6 +506,13 @@ local function defaults(inst, class)
 		p.AssemblyAngularVelocity = Vector3.zero
 		p.Material = Enum.Material.Plastic
 	end
+	if class == "HumanoidDescription" then
+		for _, f in { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg", "Face", "Shirt", "Pants", "IdleAnimation", "WalkAnimation", "RunAnimation", "JumpAnimation", "FallAnimation", "ClimbAnimation", "SwimAnimation" } do
+			p[f] = 0
+		end
+		p.HeightScale, p.WidthScale, p.DepthScale, p.HeadScale, p.ProportionScale, p.BodyTypeScale = 1, 1, 1, 1, 0, 0
+		p.HairAccessory, p.HatAccessory, p.FaceAccessory, p.NeckAccessory = "", "", "", ""
+	end
 	if class == "Humanoid" then
 		p.Health = 100
 		p.WalkSpeed = 16

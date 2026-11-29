@@ -183,19 +183,49 @@ local function interior(parent: Instance)
 	gui.LightInfluence = 0
 	gui.Brightness = 1.5
 	gui.Parent = screen
+	-- Broadcast frame: deep ink gradient, a lower band, brass rules and the monogram
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BorderSizePixel = 0
+	bg.BackgroundColor3 = Color3.new(1, 1, 1)
+	bg.Parent = gui
+	local grad = Instance.new("UIGradient")
+	grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(46, 20, 30)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(18, 16, 26)), ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 16)) })
+	grad.Rotation = 90
+	grad.Parent = bg
+	for _, y in { 0.3, 0.315 } do
+		local r = Instance.new("Frame")
+		r.BorderSizePixel = 0
+		r.Position = UDim2.fromScale(0.05, y)
+		r.Size = UDim2.new(0.9, 0, 0, y == 0.3 and 4 or 2)
+		r.BackgroundColor3 = GOLD
+		r.BackgroundTransparency = y == 0.3 and 0 or 0.6
+		r.Parent = gui
+	end
+	local inset = Instance.new("Frame")
+	inset.BackgroundTransparency = 1
+	inset.Position = UDim2.fromOffset(12, 12)
+	inset.Size = UDim2.new(1, -24, 1, -24)
+	inset.Parent = gui
+	local insetStroke = Instance.new("UIStroke")
+	insetStroke.Color = GOLD
+	insetStroke.Transparency = 0.55
+	insetStroke.Thickness = 2
+	insetStroke.Parent = inset
 	local title = Instance.new("TextLabel")
-	title.Size = UDim2.fromScale(1, 0.3)
+	title.Position = UDim2.fromScale(0.05, 0.04)
+	title.Size = UDim2.fromScale(0.9, 0.24)
 	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.FredokaOne
+	title.Font = Enum.Font.Oswald
 	title.TextScaled = true
 	title.TextColor3 = GOLD
 	title.Text = "TASKGAMES"
 	title.Parent = gui
 	local body = Instance.new("TextLabel")
-	body.Position = UDim2.fromScale(0.05, 0.32)
-	body.Size = UDim2.fromScale(0.9, 0.62)
+	body.Position = UDim2.fromScale(0.07, 0.36)
+	body.Size = UDim2.fromScale(0.86, 0.56)
 	body.BackgroundTransparency = 1
-	body.Font = Enum.Font.GothamMedium
+	body.Font = Enum.Font.Merriweather
 	body.TextScaled = true
 	body.TextWrapped = true
 	body.TextColor3 = Color3.new(1, 1, 1)

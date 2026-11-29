@@ -13,6 +13,7 @@ local Places = require(script.Parent.Parent.Places)
 local Building = require(script.Parent.Building)
 local Furniture = require(script.Parent.Furniture)
 local House = require(script.Parent.House)
+local Decor = require(script.Parent.Decor)
 
 local part = Kit.part
 local F = House.FLOOR
@@ -39,7 +40,10 @@ end
 
 local function hall(parent: Instance)
 	floor(parent, -8, 8, -17, 17, OAK, Enum.Material.WoodPlanks, "HallFloor")
-	Furniture.rug(parent, at(-1.5, 6), 4.5, 18, Color3.fromRGB(150, 40, 45), Color3.fromRGB(220, 200, 150))
+	Decor.rug(Furniture.rug(parent, at(-1.5, 6), 4.5, 18, Color3.fromRGB(150, 40, 45), Color3.fromRGB(220, 200, 150)), Decor.Images.rug_terracotta, 2.9)
+	-- Seascapes: one on the back wall past the stairs, one between the doorways
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(4.2, F + 6.8, -16.98), Vector3.new(4.2, F + 6.8, -15.98)), 3, 3.6, Decor.Images.red_lighthouse)
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-7.68, F + 6.8, -0.5), Vector3.new(-6.68, F + 6.8, -0.5)), 3.2, 3.6, Decor.Images.lighthouse_storm)
 
 	-- Stairs up the right side: 16 risers from the hall floor to the attic floor.
 	local steps = 16
@@ -103,13 +107,17 @@ local function living(parent: Instance, rng: Random)
 	Places.spot("in_fireplace", CFrame.new(fx + 5, F + 1.8, 3.2), "in the log basket next to the fireplace", "living_room")
 
 	-- The portrait above the mantel
-	local frame = part({ Name = "PortraitFrame", Size = Vector3.new(4.6, 5.4, 0.3), Position = Vector3.new(fx, F + 8, 2.45), Color = Color3.fromRGB(190, 150, 70), Material = Enum.Material.Metal, Parent = parent })
-	local canvas = part({ Name = "Portrait", Size = Vector3.new(3.8, 4.6, 0.1), Position = frame.Position + Vector3.new(0, 0, 0.18), Color = Color3.fromRGB(60, 70, 90), Parent = parent })
-	Kit.surfaceText(canvas, "THE TASKMAN\n(oil on canvas,\nunflattering)", Enum.NormalId.Back, Color3.fromRGB(240, 220, 170), Enum.Font.Merriweather)
+	local portrait, canvas = Decor.frame(parent, CFrame.lookAt(Vector3.new(fx, F + 8, 2.3), Vector3.new(fx, F + 8, 3.3)), 3.8, 4.6, { name = "Portrait", moulding = 0.55 })
+	canvas.Name = "Portrait"
+	Decor.portrait(canvas, Enum.NormalId.Front)
+	local _ = portrait
 	Places.spot("behind_painting", CFrame.new(fx, F + 8, 2.1), "taped behind the portrait above the fireplace", "living_room")
 
 	-- Seating
-	Furniture.rug(parent, at(-19.5, 9), 15, 10, Color3.fromRGB(70, 90, 120), Color3.fromRGB(220, 210, 180))
+	Decor.rug(Furniture.rug(parent, at(-19.5, 9), 15, 10, Color3.fromRGB(70, 90, 120), Color3.fromRGB(220, 210, 180)), Decor.Images.rug_medallion)
+	-- Landscapes: between the front windows over the sofa, and on the side wall
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-19, F + 6.9, 16.98), Vector3.new(-19, F + 6.9, 15.98)), 4, 3, Decor.Images.river_landscape)
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-30.98, F + 7, 9.2), Vector3.new(-29.98, F + 7, 9.2)), 3.6, 2.8, Decor.Images.field_path)
 	Furniture.sofa(parent, at(-19.5, 13.5, -19.5, 0), 10, Color3.fromRGB(215, 205, 185), Color3.fromRGB(205, 195, 172))
 	Places.spot("behind_sofa", CFrame.new(-19.5, F + 0.3, 15.9), "on the floor behind the living-room sofa", "living_room")
 	Furniture.armchair(parent, at(-28, 7, -19.5, 7), Color3.fromRGB(40, 70, 60))
@@ -127,7 +135,8 @@ end
 
 local function dining(parent: Instance)
 	floor(parent, -31, -8, -17, 0, OAK, Enum.Material.WoodPlanks, "DiningFloor")
-	Furniture.rug(parent, at(-19.5, -8.5), 16, 10, Color3.fromRGB(150, 120, 80), Color3.fromRGB(90, 40, 40))
+	Decor.rug(Furniture.rug(parent, at(-19.5, -8.5), 16, 10, Color3.fromRGB(150, 120, 80), Color3.fromRGB(90, 40, 40)), Decor.Images.rug_red)
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-19, F + 7, -16.98), Vector3.new(-19, F + 7, -15.98)), 3.4, 2.8, Decor.Images.mountain_autumn)
 	Furniture.table(parent, at(-19.5, -8.5), 12, 4.6, 3.1, WALNUT)
 	local chairs = 0
 	for _, x in { -23.5, -19.5, -15.5 } do
@@ -148,14 +157,15 @@ local function dining(parent: Instance)
 	Kit.light(hub, "PointLight", { Range = 22, Brightness = 1.2, Color = Color3.fromRGB(255, 220, 180), Shadows = true })
 	-- Sideboard and painting on the left wall
 	Furniture.cabinetRun(parent, at(-29.6, -8.5, -20, -8.5), 8, WALNUT, WALNUT)
-	part({ Name = "Painting", Size = Vector3.new(0.2, 4, 7), Position = Vector3.new(-30.8, F + 7.5, -8.5), Color = Color3.fromRGB(110, 150, 170), Parent = parent })
-	part({ Name = "PaintingFrame", Size = Vector3.new(0.15, 4.6, 7.6), Position = Vector3.new(-30.9, F + 7.5, -8.5), Color = Color3.fromRGB(190, 150, 70), Material = Enum.Material.Metal, Parent = parent })
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-30.98, F + 7.5, -8.5), Vector3.new(-29.98, F + 7.5, -8.5)), 6.4, 3.8, Decor.Images.hay_wain, { moulding = 0.55 })
 	Places.add("dining_room", CFrame.new(-19.5, F, -2.5), Vector3.new(18, 1, 4), true)
 end
 
 local function study(parent: Instance, rng: Random)
 	floor(parent, 8, 31, 0, 17, WALNUT, Enum.Material.WoodPlanks, "StudyFloor")
-	Furniture.rug(parent, at(19.5, 9), 12, 9, Color3.fromRGB(120, 40, 40), Color3.fromRGB(200, 170, 110))
+	Decor.rug(Furniture.rug(parent, at(19.5, 9), 12, 9, Color3.fromRGB(120, 40, 40), Color3.fromRGB(200, 170, 110)), Decor.Images.rug_green)
+	-- An old map of the world on the wall opposite the shelves
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(8.32, F + 7, 8.5), Vector3.new(9.32, F + 7, 8.5)), 6, 4, Decor.Images.world_map, { gilt = Color3.fromRGB(92, 60, 40), moulding = 0.35 })
 	-- Partner desk with a green banker's lamp
 	Furniture.table(parent, at(19.5, 9, 19.5, 17), 7, 3.4, 3.1, WALNUT)
 	part({ Name = "DeskModesty", Size = Vector3.new(6.4, 2.2, 0.2), Position = Vector3.new(19.5, F + 1.7, 10.5), Color = WALNUT, Material = Enum.Material.Wood, Parent = parent })
@@ -177,6 +187,8 @@ local function study(parent: Instance, rng: Random)
 end
 
 local function kitchen(parent: Instance)
+	-- Chalkboard menu by the breakfast table
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(8.32, F + 6.6, -4.6), Vector3.new(9.32, F + 6.6, -4.6)), 3.2, 4, Decor.Images.chalk_menu, { name = "Chalkboard", gilt = Color3.fromRGB(120, 84, 52), liner = false, light = false, moulding = 0.3 })
 	-- Checkerboard tile floor
 	for i = 0, 11 do
 		for j = 0, 8 do

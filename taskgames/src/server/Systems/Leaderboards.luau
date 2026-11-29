@@ -352,26 +352,47 @@ local function buildBoard(parent: Instance, cf: CFrame)
 	post(5.6)
 	Kit.part({ Name = "BoardRoof", Size = Vector3.new(13.4, 0.5, 2.4), CFrame = cf * CFrame.new(0, 12.2, 0.2) * CFrame.Angles(math.rad(-12), 0, 0), Color = Color3.fromRGB(70, 72, 76), Material = Enum.Material.RoofShingles, Parent = parent })
 	Kit.part({ Name = "BoardFrame", Size = Vector3.new(11.6, 9, 0.4), CFrame = cf * CFrame.new(0, 6.8, 0.25), Color = Color3.fromRGB(214, 170, 70), Material = Enum.Material.Metal, Parent = parent })
-	local face = Kit.part({ Name = "WallOfFame", Size = Vector3.new(11, 8.4, 0.3), CFrame = cf * CFrame.new(0, 6.8, 0), Color = Color3.fromRGB(24, 32, 52), Parent = parent })
+	local face = Kit.part({ Name = "WallOfFame", Size = Vector3.new(11, 8.4, 0.3), CFrame = cf * CFrame.new(0, 6.8, 0), Color = Color3.fromRGB(22, 21, 28), Material = Enum.Material.Fabric, Parent = parent })
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = 40
 	gui.LightInfluence = 0.1
 	gui.Parent = face
+	-- brass double rule under the title and a hairline inset
+	for i, y in { 0.175, 0.188 } do
+		local r = Instance.new("Frame")
+		r.BorderSizePixel = 0
+		r.Position = UDim2.fromScale(0.06, y)
+		r.Size = UDim2.new(0.88, 0, 0, i == 1 and 4 or 2)
+		r.BackgroundColor3 = Color3.fromRGB(214, 178, 96)
+		r.BackgroundTransparency = i == 1 and 0 or 0.6
+		r.Parent = gui
+	end
+	local inset = Instance.new("Frame")
+	inset.BackgroundTransparency = 1
+	inset.Position = UDim2.fromOffset(10, 10)
+	inset.Size = UDim2.new(1, -20, 1, -20)
+	inset.Parent = gui
+	local insetStroke = Instance.new("UIStroke")
+	insetStroke.Color = Color3.fromRGB(214, 178, 96)
+	insetStroke.Transparency = 0.6
+	insetStroke.Thickness = 2
+	insetStroke.Parent = inset
 	local title = Instance.new("TextLabel")
-	title.Size = UDim2.fromScale(1, 0.16)
+	title.Position = UDim2.fromScale(0, 0.02)
+	title.Size = UDim2.fromScale(1, 0.14)
 	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.FredokaOne
+	title.Font = Enum.Font.Oswald
 	title.TextScaled = true
 	title.TextColor3 = Color3.fromRGB(230, 185, 70)
 	title.Text = "WALL OF FAME"
 	title.Parent = gui
 	local rows = Instance.new("TextLabel")
-	rows.Position = UDim2.fromScale(0.06, 0.18)
-	rows.Size = UDim2.fromScale(0.88, 0.78)
+	rows.Position = UDim2.fromScale(0.08, 0.22)
+	rows.Size = UDim2.fromScale(0.84, 0.72)
 	rows.BackgroundTransparency = 1
-	rows.Font = Enum.Font.GothamMedium
+	rows.Font = Enum.Font.RobotoMono
 	rows.TextScaled = true
 	rows.TextXAlignment = Enum.TextXAlignment.Left
 	rows.TextYAlignment = Enum.TextYAlignment.Top

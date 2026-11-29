@@ -14,7 +14,6 @@ local Controls = {}
 
 function Controls.init(gui: ScreenGui)
 	local drop = Theme.button({ Name = "Drop", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -100), Size = UDim2.fromOffset(150, 56), TextSize = 22, Text = "DROP (F)", Visible = false, Parent = gui })
-	Theme.stroke(Theme.Gold, 2).Parent = drop
 
 	local function sendDrop()
 		if player:GetAttribute("Carrying") then

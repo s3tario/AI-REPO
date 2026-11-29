@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="ReplicatedStorage" referent="RBX00000050"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX00000005"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">Assets</string><ProtectedString name="Source"><![CDATA[--!strict
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="ReplicatedStorage" referent="RBX00000051"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX00000005"><Properties><string name="Name">Shared</string></Properties><Item class="ModuleScript" referent="RBX00000001"><Properties><string name="Name">Assets</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Roblox asset IDs used by Taskgames. Every ID here was checked against the
 -- Roblox catalog / Creator Store (name, creator, on sale) when it was added.
 --
@@ -137,7 +137,7 @@ Config.PassInfo = {
 	{ key = "Season", name = "Season Pass", price = 250, perks = { "This season's cool chairs", "This season's hats, trail and pet" } },
 	{ key = "Gold", name = "GOLD PASS", price = 1000, perks = { "Everything in VIP", "Golden throne in the studio", "GOLD tag in chat", "Gold name" } },
 	{ key = "Star", name = "STAR PASS", price = 5000, perks = { "Everything in GOLD PASS", "STAR tag in chat", "Unlocks everything forever: every shop item, every season, Custom Outfit and Custom Games" } },
-	{ key = "CustomOutfit", name = "Custom Outfit", price = 200, perks = { "Play in your own avatar's clothes instead of your random character's" } },
+	{ key = "CustomOutfit", name = "Custom Outfit", price = 200, perks = { "Play in your own avatar's clothes instead of the wardrobe's outfit" } },
 }
 
 -- Who may do what. "free" = anyone; otherwise the pass that unlocks it
@@ -372,7 +372,7 @@ function Quips.format(list: { string }, name: string): string
 end
 
 return Quips
-]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX00000051"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000043"><Properties><string name="Name">Server</string><ProtectedString name="Source"><![CDATA[-- Taskgames: server entry point.
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX00000052"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000044"><Properties><string name="Name">Server</string><ProtectedString name="Source"><![CDATA[-- Taskgames: server entry point.
 
 local World = require(script.World)
 local PlayerData = require(script.Systems.PlayerData)
@@ -528,7 +528,7 @@ function Kit.surfaceText(part: BasePart, text: string, face: Enum.NormalId?, col
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = font or Enum.Font.FredokaOne
+	label.Font = font or Enum.Font.Oswald
 	label.TextScaled = true
 	label.TextColor3 = color or Color3.new(1, 1, 1)
 	label.Text = text
@@ -547,10 +547,10 @@ function Kit.billboard(adornee: Instance, text: string, offset: Vector3?, color:
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.FredokaOne
+	label.Font = Enum.Font.Oswald
 	label.TextScaled = true
 	label.TextColor3 = color or Color3.new(1, 1, 1)
-	label.TextStrokeTransparency = 0.3
+	label.TextStrokeTransparency = 0.45
 	label.Text = text
 	label.Parent = gui
 	return label
@@ -589,8 +589,7 @@ end
 -- The name shown in-game: the player's assigned character during an episode
 -- (e.g. "Angela Black"), otherwise their Roblox display name.
 function Kit.nameOf(player: Player): string
-	local c = player:GetAttribute("CharacterName")
-	return type(c) == "string" and c or player.DisplayName
+	return player.DisplayName
 end
 
 function Kit.getCharacter(player: Player): Model?
@@ -3875,7 +3874,7 @@ return Props
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001F"><Properties><string name="Name">RoundManager</string><ProtectedString name="Source"><![CDATA[-- Episode flow:
 --   lobby in the studio barn (intermission)
 --   -> pick the Taskman / Pip (gamepass volunteers, a Custom Game party's
---      choice, or the AI) and up to five contestants; deal characters
+--      choice, or the AI) and up to five contestants; wardrobe hands out outfits
 --   -> four field tasks, each played solo at the house or off site and filmed
 --   -> back in the studio, live: the prize task ("bring in the best...")
 --   -> the tapes: each field task replayed person by person, then rated
@@ -3902,7 +3901,7 @@ local Filter = require(script.Parent.Systems.Filter)
 local Studio = require(script.Parent.World.Studio)
 local Leaderboards = require(script.Parent.Systems.Leaderboards)
 local Cosmetics = require(script.Parent.Systems.Cosmetics)
-local Characters = require(script.Parent.Systems.Characters)
+local Wardrobe = require(script.Parent.Systems.Wardrobe)
 local Replay = require(script.Parent.Systems.Replay)
 local PrizeTask = require(script.Parent.PrizeTask)
 local LiveTasks = require(script.Parent.LiveTasks)
@@ -4880,13 +4879,13 @@ local function runEpisode()
 	for _, p in Players:GetPlayers() do
 		PlayerData.resetPoints(p)
 	end
-	-- Deal each contestant a random character for this episode
-	local dealt = Characters.deal(cast.contestants)
+	-- Wardrobe: each contestant is put in a game-designed outfit for the episode
+	local dealt = Wardrobe.deal(cast.contestants)
 	local castList = {}
 	for _, p in cast.contestants do
 		Cosmetics.apply(p)
 		local c = dealt[p]
-		table.insert(castList, { userId = p.UserId, player = p.DisplayName, name = c.name, blurb = c.blurb, ownOutfit = p:GetAttribute("KeepOutfit") == true })
+		table.insert(castList, { userId = p.UserId, player = p.DisplayName, outfit = c.name, ownOutfit = p:GetAttribute("KeepOutfit") == true })
 	end
 	broadcast("Transition", {
 		kind = "episode",
@@ -5014,7 +5013,7 @@ local function runEpisode()
 	task.wait(Config.EpisodeEndSeconds)
 	for _, p in cast.contestants do
 		if p.Parent then
-			Characters.release(p)
+			Wardrobe.release(p)
 		end
 	end
 	cast = nil
@@ -5168,7 +5167,7 @@ function RoundManager.start()
 				cast = nil
 				judging = nil
 				for _, p in Players:GetPlayers() do
-					Characters.release(p)
+					Wardrobe.release(p)
 				end
 				toLobby(Players:GetPlayers())
 				task.wait(3)
@@ -5181,7 +5180,7 @@ return RoundManager
 ]]></ProtectedString></Properties></Item><Item class="Folder" referent="RBX0000002D"><Properties><string name="Name">Systems</string></Properties><Item class="ModuleScript" referent="RBX00000020"><Properties><string name="Name">Avatars</string><ProtectedString name="Source"><![CDATA[-- Real Roblox avatars built from catalog items (HumanoidDescription):
 --   * the AI Taskman, sitting on his throne in the studio
 --   * Pip, a human assistant with glasses and a clipboard
---   * the 20 contestant characters (see Characters.luau)
+--   * the 20 contestant outfits (see Wardrobe.luau)
 -- Item IDs live in Shared/Assets.
 
 local Players = game:GetService("Players")
@@ -5555,388 +5554,14 @@ function Carry:freeze()
 end
 
 return Carry
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000022"><Properties><string name="Name">Characters</string><ProtectedString name="Source"><![CDATA[-- The cast. At the start of every episode each contestant is dealt one of
--- these 20 characters at random (no two the same), like drawing a suspect in
--- a murder-mystery board game. You're shown by the character's name all
--- episode and dressed in their look. Custom Outfit owners keep their own
--- clothes but still play as the character.
-
-local Kit = require(script.Parent.Parent.Kit)
-local Avatars = require(script.Parent.Avatars)
-
-local Characters = {}
-
-local function rgb(r, g, b)
-	return Color3.fromRGB(r, g, b)
-end
-
--- Skin tones
-local S1, S2, S3, S4, S5, S6 = rgb(255, 224, 196), rgb(241, 194, 160), rgb(224, 172, 128), rgb(198, 134, 88), rgb(141, 85, 54), rgb(96, 58, 38)
--- Hair colours
-local BLACK, BROWN, AUBURN, BLONDE, RED, GREY, WHITE = rgb(30, 26, 24), rgb(95, 60, 35), rgb(140, 60, 35), rgb(235, 200, 120), rgb(190, 75, 40), rgb(150, 150, 150), rgb(235, 235, 235)
-
--- look fields:
---   skin, hair = { style, color }, shirt, pants, shoes, sleeves = "long"|"short",
---   legs = "pants"|"shorts"|"dress"|"skirt", extras = { ... }, accent (extra colour)
--- hair styles: short, slick, side_part, bob, long, ponytail, pigtails, bun,
---   beehive, curly, spiky, buzz, bald
--- extras: glasses, sunglasses, mustache, beard, bowtie, tie, earrings, pearls,
---   headphones, chain, bandana, headband, cap, trucker, cowboy, beret, wide_hat,
---   beanie, overalls, stripes, blazer
-Characters.List = {
-	{ id = "william_scott", name = "William Scott", blurb = "Retired dentist. Very calm. Suspiciously calm.",
-		avatar = { shirt = "grey_suit", pants = "black_slacks", hair = "stylish_brown", acc = { "horn_rimmed", "blue_tie" } }, look = { skin = S2, hair = { "side_part", BROWN }, shirt = rgb(35, 50, 90), pants = rgb(200, 180, 140), shoes = rgb(70, 45, 30), sleeves = "long", extras = {  }, accent = rgb(170, 40, 45) } },
-	{ id = "jake_turner", name = "Jake Turner", blurb = "Builds decks. Has opinions about decks.",
-		avatar = { shirt = "blue_plaid", pants = "jeans", hair = "brown", acc = { "red_cap", "beard" } }, look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(170, 40, 40), pants = rgb(60, 85, 130), shoes = rgb(110, 75, 40), sleeves = "long", extras = {  }, accent = rgb(240, 240, 240) } },
-	{ id = "angela_black", name = "Angela Black", blurb = "Mystery novelist. Writing about you right now.",
-		avatar = { shirt = "guitar_black_jacket", pants = "black_jeans", hair = nil, acc = {  } }, look = { skin = S4, hair = { "bob", BLACK }, shirt = rgb(25, 25, 28), pants = rgb(25, 25, 28), shoes = rgb(140, 20, 30), sleeves = "long", extras = { "earrings" }, accent = rgb(230, 185, 70) } },
-	{ id = "rosa_martinez", name = "Rosa Martinez", blurb = "Runs the best taco truck in three counties.",
-		avatar = { shirt = nil, pants = nil, hair = "straw_hat", acc = { "sunglasses" } }, look = { skin = S3, hair = { "long", BLACK }, shirt = rgb(245, 200, 50), pants = rgb(245, 200, 50), shoes = rgb(240, 240, 240), sleeves = "short", legs = "dress", extras = {  } } },
-	{ id = "harold_greene", name = "Harold Greene", blurb = "Grows prize-winning zucchini. Will tell you about them.",
-		avatar = { shirt = "green_jersey", pants = "black_slacks", hair = nil, acc = { "white_mustache", "bow_tie" } }, look = { skin = S1, hair = { "bald", GREY }, shirt = rgb(60, 110, 60), pants = rgb(120, 120, 125), shoes = rgb(60, 40, 30), sleeves = "long", extras = {  }, accent = rgb(190, 40, 45) } },
-	{ id = "betty_lou_parker", name = "Betty Lou Parker", blurb = "Bake-sale champion, 1987 to present.",
-		avatar = { shirt = nil, pants = "white_skirt", hair = nil, acc = { "jade_necklace" } }, look = { skin = S1, hair = { "beehive", BLONDE }, shirt = rgb(245, 150, 190), pants = rgb(250, 250, 250), shoes = rgb(245, 150, 190), sleeves = "long", legs = "skirt", extras = {  } } },
-	{ id = "marcus_bell", name = "Marcus Bell", blurb = "Podcaster. Episode 400 is about this.",
-		avatar = { shirt = "denim_hoodie", pants = "black_jeans_white_shoes", hair = "trecky", acc = { "headphones" } }, look = { skin = S5, hair = { "short", BLACK }, shirt = rgb(240, 130, 40), pants = rgb(110, 110, 115), shoes = rgb(240, 240, 240), sleeves = "long", extras = {  }, accent = rgb(30, 30, 30) } },
-	{ id = "diane_foster", name = "Diane Foster", blurb = "Real-estate agent. Already valued the house.",
-		avatar = { shirt = nil, pants = nil, hair = nil, acc = { "reading_glasses" } }, look = { skin = S2, hair = { "bob", AUBURN }, shirt = rgb(110, 60, 150), pants = rgb(110, 60, 150), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "blazer" }, accent = rgb(240, 240, 240) } },
-	{ id = "tommy_rivers", name = "Tommy Rivers", blurb = "Surf instructor from a state with no ocean.",
-		avatar = { shirt = "teal", pants = "jean_shorts", hair = "pal", acc = { "sunglasses" } }, look = { skin = S2, hair = { "spiky", BLONDE }, shirt = rgb(30, 170, 160), pants = rgb(245, 245, 240), shoes = rgb(200, 160, 110), sleeves = "short", legs = "shorts", extras = {  } } },
-	{ id = "evelyn_hart", name = "Evelyn Hart", blurb = "Former lounge singer. Still dressed for it.",
-		avatar = { shirt = nil, pants = nil, hair = "sun_hat_brown", acc = { "jade_necklace" } }, look = { skin = S1, hair = { "curly", BROWN }, shirt = rgb(180, 25, 40), pants = rgb(180, 25, 40), shoes = rgb(180, 25, 40), sleeves = "short", legs = "dress", extras = { "pearls" }, accent = rgb(180, 25, 40) } },
-	{ id = "frank_mason", name = "Frank Mason", blurb = "Mechanic. Has already looked at Doris.",
-		avatar = { shirt = nil, pants = "jeans", hair = nil, acc = { "red_cap", "beard" } }, look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(240, 240, 240), pants = rgb(50, 80, 140), shoes = rgb(90, 60, 35), sleeves = "short", extras = { "overalls" }, accent = rgb(50, 80, 140) } },
-	{ id = "grace_kim", name = "Grace Kim", blurb = "Violinist. Practises at 6am. The neighbours know.",
-		avatar = { shirt = "purple_teal", pants = nil, hair = nil, acc = {  } }, look = { skin = S1, hair = { "long", BLACK }, shirt = rgb(170, 230, 200), pants = rgb(245, 245, 240), shoes = rgb(250, 250, 250), sleeves = "long", extras = { "headband" }, accent = rgb(240, 120, 150) } },
-	{ id = "leo_castillo", name = "Leo Castillo", blurb = "Owns a vintage motorbike. Mentions it.",
-		avatar = { shirt = "motorcycle", pants = "black_jeans", hair = "scene", acc = {  } }, look = { skin = S3, hair = { "slick", BLACK }, shirt = rgb(110, 70, 40), pants = rgb(30, 30, 32), shoes = rgb(30, 30, 32), sleeves = "long", extras = { "mustache" } } },
-	{ id = "molly_quinn", name = "Molly Quinn", blurb = "Art student. Paints everything orange.",
-		avatar = { shirt = "striped_denim", pants = "beautiful_you_jeans", hair = nil, acc = { "red_beret" } }, look = { skin = S1, hair = { "pigtails", RED }, shirt = rgb(60, 140, 80), pants = rgb(70, 100, 160), shoes = rgb(150, 40, 40), sleeves = "short", legs = "skirt", extras = {  }, accent = rgb(150, 40, 40) } },
-	{ id = "walter_brooks", name = "Walter Brooks", blurb = "Small-town mayor. Has never lost a ribbon-cutting.",
-		avatar = { shirt = "white_suit", pants = "white_suit", hair = nil, acc = { "nerd_glasses", "blue_tie" } }, look = { skin = S4, hair = { "short", WHITE }, shirt = rgb(110, 112, 118), pants = rgb(110, 112, 118), shoes = rgb(30, 30, 30), sleeves = "long", extras = {  }, accent = rgb(180, 30, 40) } },
-	{ id = "priya_patel", name = "Priya Patel", blurb = "Pediatrician and undefeated trivia captain.",
-		avatar = { shirt = nil, pants = "dark_green_jeans", hair = nil, acc = {  } }, look = { skin = S4, hair = { "ponytail", BLACK }, shirt = rgb(30, 140, 140), pants = rgb(30, 40, 80), shoes = rgb(30, 30, 30), sleeves = "long", extras = { "blazer" }, accent = rgb(240, 240, 240) } },
-	{ id = "dwayne_carter", name = "Dwayne Carter", blurb = "High-school football coach. Blows a whistle at birds.",
-		avatar = { shirt = "roblox_jacket", pants = "black_jeans_white_shoes", hair = nil, acc = {  } }, look = { skin = S6, hair = { "buzz", BLACK }, shirt = rgb(180, 30, 40), pants = rgb(60, 85, 130), shoes = rgb(240, 240, 240), sleeves = "long", extras = { "chain" }, accent = rgb(240, 240, 240) } },
-	{ id = "nora_fitzgerald", name = "Nora Fitzgerald", blurb = "Librarian. Has shushed a thunderstorm.",
-		avatar = { shirt = nil, pants = nil, hair = nil, acc = { "reading_glasses", "jade_necklace" } }, look = { skin = S1, hair = { "bun", GREY }, shirt = rgb(190, 170, 220), pants = rgb(100, 40, 90), shoes = rgb(60, 40, 30), sleeves = "long", legs = "skirt", extras = {  } } },
-	{ id = "buck_wilson", name = "Buck Wilson", blurb = "Rancher. Says 'well I'll be' a lot.",
-		avatar = { shirt = nil, pants = "jeans", hair = nil, acc = { "cowboy_hat" } }, look = { skin = S3, hair = { "short", BROWN }, shirt = rgb(200, 170, 120), pants = rgb(60, 85, 130), shoes = rgb(110, 70, 35), sleeves = "long", extras = { "mustache", "bandana" }, accent = rgb(170, 30, 40) } },
-	{ id = "sophie_laurent", name = "Sophie Laurent", blurb = "Pastry chef. Judges your croissant silently.",
-		avatar = { shirt = "pastel_gray_jacket", pants = nil, hair = "messy", acc = { "red_beret" } }, look = { skin = S1, hair = { "bob", BLONDE }, shirt = rgb(240, 240, 240), pants = rgb(190, 35, 45), shoes = rgb(30, 30, 30), sleeves = "long", extras = {  }, accent = rgb(30, 40, 90) } },
-}
-
-Characters.ById = {}
-for _, c in Characters.List do
-	Characters.ById[c.id] = c
-end
-
----------------------------------------------------------------------------
--- Dressing a character
----------------------------------------------------------------------------
-
-local SHIRT_PARTS = { UpperTorso = true, Torso = true }
-local ARM_UPPER = { LeftUpperArm = true, RightUpperArm = true, ["Left Arm"] = true, ["Right Arm"] = true }
-local ARM_LOWER = { LeftLowerArm = true, RightLowerArm = true }
-local HANDS = { LeftHand = true, RightHand = true }
-local LEG_UPPER = { LeftUpperLeg = true, RightUpperLeg = true, ["Left Leg"] = true, ["Right Leg"] = true }
-local LEG_LOWER = { LeftLowerLeg = true, RightLowerLeg = true }
-local FEET = { LeftFoot = true, RightFoot = true }
-
-local function isClothing(inst: Instance): boolean
-	return inst:IsA("Accessory") or inst:IsA("Shirt") or inst:IsA("Pants") or inst:IsA("ShirtGraphic") or inst:IsA("BodyColors") or inst:IsA("CharacterMesh")
-end
-
-local function addPart(model: Model, anchor: BasePart, props: { [string]: any }, offset: CFrame): BasePart
-	props.Anchored = false
-	props.CanCollide = false
-	props.CanTouch = false
-	props.CanQuery = false
-	props.Massless = true
-	props.CFrame = anchor.CFrame * offset
-	props.Parent = model
-	local p = Kit.part(props)
-	Kit.weld(anchor, p)
-	return p
-end
-
-local function hair(model: Model, head: BasePart, style: string, color: Color3)
-	local h = head.Size
-	local top = h.Y / 2
-	local w, d = h.X * 1.04, h.Z * 1.04
-	local function slab(size: Vector3, offset: Vector3)
-		return addPart(model, head, { Name = "Hair", Size = size, Color = color, Material = Enum.Material.Sand }, CFrame.new(offset))
-	end
-	if style == "bald" then
-		slab(Vector3.new(0.15, h.Y * 0.35, d * 0.7), Vector3.new(-w / 2, 0.05, 0.1))
-		slab(Vector3.new(0.15, h.Y * 0.35, d * 0.7), Vector3.new(w / 2, 0.05, 0.1))
-		slab(Vector3.new(w, h.Y * 0.35, 0.15), Vector3.new(0, 0.05, d / 2))
-		return
-	end
-	if style == "buzz" then
-		slab(Vector3.new(w, 0.12, d), Vector3.new(0, top + 0.02, 0))
-		return
-	end
-	-- crown of the head for every other style
-	local crown = (style == "spiky" or style == "beehive" or style == "curly") and 0.2 or 0.28
-	slab(Vector3.new(w, crown, d), Vector3.new(0, top + crown / 2 - 0.05, 0))
-	slab(Vector3.new(w, h.Y * 0.45, 0.18), Vector3.new(0, top - h.Y * 0.2, d / 2))
-	if style ~= "slick" and style ~= "short" and style ~= "side_part" and style ~= "spiky" then
-		slab(Vector3.new(0.18, h.Y * 0.45, d), Vector3.new(-w / 2, top - h.Y * 0.2, 0))
-		slab(Vector3.new(0.18, h.Y * 0.45, d), Vector3.new(w / 2, top - h.Y * 0.2, 0))
-	end
-	if style == "side_part" then
-		slab(Vector3.new(w * 0.6, 0.18, d * 0.3), Vector3.new(w * 0.15, top + 0.1, -d * 0.35))
-	elseif style == "slick" then
-		addPart(model, head, { Name = "Hair", Size = Vector3.new(w, 0.12, d), Color = color, Material = Enum.Material.Glass, Reflectance = 0.15 }, CFrame.new(0, top + 0.15, 0))
-	elseif style == "bob" then
-		slab(Vector3.new(w + 0.1, h.Y * 0.75, 0.25), Vector3.new(0, top - h.Y * 0.4, d / 2))
-		slab(Vector3.new(0.25, h.Y * 0.75, d), Vector3.new(-w / 2 - 0.05, top - h.Y * 0.4, 0.05))
-		slab(Vector3.new(0.25, h.Y * 0.75, d), Vector3.new(w / 2 + 0.05, top - h.Y * 0.4, 0.05))
-		slab(Vector3.new(w, 0.2, d * 0.35), Vector3.new(0, top - 0.05, -d * 0.35))
-	elseif style == "long" then
-		slab(Vector3.new(w + 0.1, h.Y * 1.9, 0.3), Vector3.new(0, top - h.Y * 0.9, d / 2 + 0.05))
-		slab(Vector3.new(0.25, h.Y * 1.2, d * 0.6), Vector3.new(-w / 2 - 0.05, top - h.Y * 0.6, 0.15))
-		slab(Vector3.new(0.25, h.Y * 1.2, d * 0.6), Vector3.new(w / 2 + 0.05, top - h.Y * 0.6, 0.15))
-	elseif style == "ponytail" then
-		addPart(model, head, { Name = "Hair", Size = Vector3.new(0.45, 1.5, 0.45), Color = color, Material = Enum.Material.Sand }, CFrame.new(0, top - 0.6, d / 2 + 0.3) * CFrame.Angles(math.rad(15), 0, 0))
-	elseif style == "pigtails" then
-		for _, side in { -1, 1 } do
-			addPart(model, head, { Name = "Hair", Size = Vector3.new(0.4, 1.2, 0.4), Color = color, Material = Enum.Material.Sand }, CFrame.new(side * (w / 2 + 0.25), top - 0.8, 0.2) * CFrame.Angles(0, 0, side * math.rad(-20)))
-		end
-	elseif style == "bun" then
-		addPart(model, head, { Name = "Hair", Shape = Enum.PartType.Ball, Size = Vector3.new(0.75, 0.75, 0.75), Color = color, Material = Enum.Material.Sand }, CFrame.new(0, top + 0.25, d * 0.35))
-	elseif style == "beehive" then
-		addPart(model, head, { Name = "Hair", Shape = Enum.PartType.Ball, Size = Vector3.new(w, 1.7, d), Color = color, Material = Enum.Material.Sand }, CFrame.new(0, top + 0.55, 0.05))
-	elseif style == "curly" then
-		for i = 0, 7 do
-			local a = i / 8 * math.pi * 2
-			addPart(model, head, { Name = "Hair", Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), Color = color, Material = Enum.Material.Sand }, CFrame.new(math.cos(a) * w * 0.48, top - 0.05 + (math.sin(a) > 0 and -0.35 or 0.05), math.sin(a) * d * 0.48))
-		end
-	elseif style == "spiky" then
-		for x = -1, 1 do
-			for z = -1, 1 do
-				addPart(model, head, { Name = "Hair", Size = Vector3.new(0.25, 0.45, 0.25), Color = color, Material = Enum.Material.Sand }, CFrame.new(x * w * 0.3, top + 0.3, z * d * 0.3) * CFrame.Angles(math.rad(z * 15), 0, math.rad(-x * 15)))
-			end
-		end
-	end
-end
-
-local function extras(model: Model, character: Model, head: BasePart, look: { [string]: any })
-	local h = head.Size
-	local top = h.Y / 2
-	local front = -h.Z / 2
-	local accent = look.accent or Color3.new(1, 1, 1)
-	local torso = (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")) :: BasePart?
-	for _, e in look.extras or {} do
-		if e == "glasses" or e == "sunglasses" then
-			local frame = e == "sunglasses" and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(40, 30, 25)
-			for _, x in { -0.28, 0.28 } do
-				local lens = addPart(model, head, { Name = "Glasses", Size = Vector3.new(0.4, 0.28, 0.05), Color = e == "sunglasses" and Color3.fromRGB(15, 15, 20) or Color3.fromRGB(200, 225, 235), Material = Enum.Material.Glass, Transparency = e == "sunglasses" and 0 or 0.5 }, CFrame.new(x * h.X, 0.12, front - 0.05))
-				lens.Name = "Lens"
-				addPart(model, head, { Name = "Glasses", Size = Vector3.new(0.46, 0.05, 0.06), Color = frame }, CFrame.new(x * h.X, 0.28, front - 0.06))
-			end
-			addPart(model, head, { Name = "Glasses", Size = Vector3.new(0.2, 0.05, 0.06), Color = frame }, CFrame.new(0, 0.2, front - 0.06))
-		elseif e == "mustache" then
-			addPart(model, head, { Name = "Mustache", Size = Vector3.new(h.X * 0.45, 0.14, 0.08), Color = look.hair[2], Material = Enum.Material.Sand }, CFrame.new(0, -0.18, front - 0.04))
-		elseif e == "beard" then
-			addPart(model, head, { Name = "Beard", Size = Vector3.new(h.X * 0.9, h.Y * 0.45, 0.25), Color = look.hair[2], Material = Enum.Material.Sand }, CFrame.new(0, -h.Y * 0.32, front + 0.05))
-		elseif e == "earrings" then
-			for _, x in { -1, 1 } do
-				addPart(model, head, { Name = "Earring", Shape = Enum.PartType.Ball, Size = Vector3.new(0.18, 0.18, 0.18), Color = Color3.fromRGB(230, 185, 70), Material = Enum.Material.Metal }, CFrame.new(x * h.X * 0.52, -0.25, 0))
-			end
-		elseif e == "headphones" then
-			addPart(model, head, { Name = "Headphones", Size = Vector3.new(h.X * 1.15, 0.14, 0.2), Color = accent }, CFrame.new(0, top + 0.08, 0))
-			for _, x in { -1, 1 } do
-				addPart(model, head, { Name = "Headphones", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 0.6, 0.6), Color = accent }, CFrame.new(x * h.X * 0.55, 0, 0))
-			end
-		elseif e == "headband" then
-			addPart(model, head, { Name = "Headband", Size = Vector3.new(h.X * 1.08, 0.14, h.Z * 1.08), Color = accent }, CFrame.new(0, top - 0.15, 0))
-		elseif e == "cap" or e == "trucker" then
-			local c = e == "trucker" and accent or look.pants
-			addPart(model, head, { Name = "Cap", Shape = Enum.PartType.Ball, Size = Vector3.new(h.X * 1.1, h.X * 1.1, h.Z * 1.1), Color = c, Material = Enum.Material.Fabric }, CFrame.new(0, top - 0.15, 0))
-			addPart(model, head, { Name = "CapBill", Size = Vector3.new(h.X * 0.8, 0.08, 0.6), Color = e == "trucker" and look.shirt or c, Material = Enum.Material.Fabric }, CFrame.new(0, top - 0.05, front - 0.25))
-		elseif e == "cowboy" then
-			local brown = Color3.fromRGB(150, 105, 60)
-			addPart(model, head, { Name = "Hat", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.12, h.X * 2.1, h.X * 2.1), Color = brown, Material = Enum.Material.Leather }, CFrame.new(0, top + 0.05, 0) * CFrame.Angles(0, 0, math.rad(90)))
-			addPart(model, head, { Name = "Hat", Size = Vector3.new(h.X * 0.85, 0.75, h.Z * 0.8), Color = brown, Material = Enum.Material.Leather }, CFrame.new(0, top + 0.4, 0))
-		elseif e == "beret" then
-			addPart(model, head, { Name = "Beret", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.25, h.X * 1.25, h.X * 1.25), Color = accent, Material = Enum.Material.Fabric }, CFrame.new(0.1, top + 0.12, 0) * CFrame.Angles(0, 0, math.rad(80)))
-		elseif e == "wide_hat" then
-			addPart(model, head, { Name = "Hat", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, h.X * 2.4, h.X * 2.4), Color = accent, Material = Enum.Material.Fabric }, CFrame.new(0, top + 0.05, 0) * CFrame.Angles(0, 0, math.rad(90)))
-			addPart(model, head, { Name = "Hat", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, h.X * 1.05, h.X * 1.05), Color = accent, Material = Enum.Material.Fabric }, CFrame.new(0, top + 0.3, 0) * CFrame.Angles(0, 0, math.rad(90)))
-		elseif torso then
-			local t = torso.Size
-			local chest = -t.Z / 2 - 0.03
-			if e == "tie" then
-				addPart(model, torso, { Name = "Tie", Size = Vector3.new(0.25, t.Y * 0.75, 0.05), Color = accent }, CFrame.new(0, t.Y * 0.08, chest))
-			elseif e == "bowtie" then
-				addPart(model, torso, { Name = "BowTie", Size = Vector3.new(0.6, 0.25, 0.08), Color = accent }, CFrame.new(0, t.Y / 2 - 0.15, chest))
-			elseif e == "pearls" or e == "chain" then
-				for i = 0, 6 do
-					local x = (i - 3) * t.X * 0.1
-					local y = t.Y / 2 - 0.2 - (3 - math.abs(i - 3)) * 0.06
-					addPart(model, torso, { Name = "Necklace", Shape = Enum.PartType.Ball, Size = Vector3.new(0.17, 0.17, 0.17), Color = e == "pearls" and Color3.fromRGB(250, 248, 240) or Color3.fromRGB(230, 185, 70), Material = e == "pearls" and Enum.Material.SmoothPlastic or Enum.Material.Metal }, CFrame.new(x, y, chest))
-				end
-			elseif e == "bandana" then
-				addPart(model, torso, { Name = "Bandana", Size = Vector3.new(t.X * 0.6, 0.35, 0.08), Color = accent, Material = Enum.Material.Fabric }, CFrame.new(0, t.Y / 2 - 0.2, chest))
-			elseif e == "blazer" then
-				for _, x in { -1, 1 } do
-					addPart(model, torso, { Name = "Lapel", Size = Vector3.new(t.X * 0.22, t.Y * 0.9, 0.05), Color = look.shirt:Lerp(Color3.new(0, 0, 0), 0.25), Material = Enum.Material.Fabric }, CFrame.new(x * t.X * 0.3, 0, chest - 0.01))
-				end
-				addPart(model, torso, { Name = "ShirtFront", Size = Vector3.new(t.X * 0.36, t.Y * 0.9, 0.04), Color = look.accent and Color3.fromRGB(245, 245, 245) or Color3.new(1, 1, 1), Material = Enum.Material.Fabric }, CFrame.new(0, 0, chest + 0.005))
-			elseif e == "overalls" then
-				addPart(model, torso, { Name = "Bib", Size = Vector3.new(t.X * 0.6, t.Y * 0.55, 0.05), Color = accent, Material = Enum.Material.Fabric }, CFrame.new(0, -t.Y * 0.2, chest))
-				for _, x in { -1, 1 } do
-					addPart(model, torso, { Name = "Strap", Size = Vector3.new(0.18, t.Y * 0.5, 0.05), Color = accent, Material = Enum.Material.Fabric }, CFrame.new(x * t.X * 0.25, t.Y * 0.25, chest))
-				end
-			elseif e == "stripes" then
-				for i = 0, 3 do
-					addPart(model, torso, { Name = "Stripe", Size = Vector3.new(t.X * 1.02, 0.14, t.Z * 1.02), Color = accent, Material = Enum.Material.Fabric }, CFrame.new(0, t.Y * 0.35 - i * t.Y * 0.22, 0))
-				end
-			end
-		end
-	end
-end
-
--- Dress `player`'s current body as character `c`. With keepOutfit (Custom
--- Outfit pass) only the name changes.
-function Characters.dress(player: Player, c: { [string]: any }, keepOutfit: boolean)
-	local character = player.Character
-	if not character then
-		return
-	end
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.DisplayName = c.name
-	end
-	local old = character:FindFirstChild("CastLook")
-	if old then
-		old:Destroy()
-	end
-	if keepOutfit then
-		return
-	end
-	local look = c.look
-	local avatar = c.avatar or {}
-	-- Let the player's own avatar finish loading, then swap in the character's
-	-- catalog outfit (shirt, pants, hair, accessories, skin tone).
-	if not player:HasAppearanceLoaded() then
-		local loaded = false
-		local conn = player.CharacterAppearanceLoaded:Connect(function()
-			loaded = true
-		end)
-		local t0 = os.clock()
-		while not loaded and os.clock() - t0 < 5 do
-			task.wait(0.1)
-		end
-		conn:Disconnect()
-	end
-	local applied = false
-	if humanoid then
-		applied = pcall(function()
-			humanoid:ApplyDescription(Avatars.describe({ skin = look.skin, shirt = avatar.shirt, pants = avatar.pants, hair = avatar.hair, acc = avatar.acc }))
-		end)
-	end
-	if not applied then
-		-- No catalog access: strip the player's own items and use painted colours only.
-		for _, d in character:GetChildren() do
-			if isClothing(d) then
-				d:Destroy()
-			end
-		end
-		avatar = {}
-	end
-	local legs = look.legs or "pants"
-	for _, part in character:GetChildren() do
-		if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-			local n = part.Name
-			local color = look.skin
-			if SHIRT_PARTS[n] then
-				color = look.shirt
-			elseif n == "LowerTorso" then
-				color = (legs == "dress") and look.shirt or look.pants
-			elseif ARM_UPPER[n] then
-				color = look.shirt
-			elseif ARM_LOWER[n] then
-				color = look.sleeves == "long" and look.shirt or look.skin
-			elseif HANDS[n] then
-				color = look.skin
-			elseif LEG_UPPER[n] then
-				color = (legs == "dress") and look.shirt or look.pants
-			elseif LEG_LOWER[n] then
-				color = (legs == "pants") and look.pants or look.skin
-			elseif FEET[n] then
-				color = look.shoes
-			end
-			-- Catalog clothing covers its own parts; only paint what it doesn't
-			local covered = (avatar.shirt and (SHIRT_PARTS[n] or ARM_UPPER[n] or ARM_LOWER[n]))
-				or (avatar.pants and (n == "LowerTorso" or LEG_UPPER[n] or LEG_LOWER[n] or FEET[n]))
-			if not covered then
-				part.Color = color
-			end
-		end
-	end
-	local head = character:FindFirstChild("Head") :: BasePart?
-	if not head then
-		return
-	end
-	local model = Instance.new("Model")
-	model.Name = "CastLook"
-	if not avatar.hair then
-		hair(model, head, look.hair[1], look.hair[2])
-	end
-	extras(model, character, head, look)
-	model.Parent = character
-end
-
--- Deal a different random character to each player. Returns player -> character.
-function Characters.deal(players: { Player }, rng: Random?): { [Player]: { [string]: any } }
-	local r = rng or Random.new()
-	local pool = table.clone(Characters.List)
-	for i = #pool, 2, -1 do
-		local j = r:NextInteger(1, i)
-		pool[i], pool[j] = pool[j], pool[i]
-	end
-	local dealt = {}
-	for i, p in players do
-		local c = pool[(i - 1) % #pool + 1]
-		dealt[p] = c
-		p:SetAttribute("CharacterId", c.id)
-		p:SetAttribute("CharacterName", c.name)
-	end
-	return dealt
-end
-
--- Re-dress after a respawn, if the player has a character this episode.
-function Characters.reapply(player: Player)
-	local id = player:GetAttribute("CharacterId")
-	local c = id and Characters.ById[id]
-	if c then
-		Characters.dress(player, c, player:GetAttribute("KeepOutfit") == true)
-	end
-end
-
--- End of episode: drop the character and give the player their own avatar back.
-function Characters.release(player: Player)
-	if player:GetAttribute("CharacterId") then
-		player:SetAttribute("CharacterId", nil)
-		player:SetAttribute("CharacterName", nil)
-		pcall(function()
-			player:LoadCharacter()
-		end)
-	end
-end
-
-return Characters
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000023"><Properties><string name="Name">Cosmetics</string><ProtectedString name="Source"><![CDATA[-- Passes, the Envelope shop and everything you wear.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000022"><Properties><string name="Name">Cosmetics</string><ProtectedString name="Source"><![CDATA[-- Passes, the Envelope shop and everything you wear.
 --
 -- Pass perks (Config.PassInfo):
 --   VIP      seat choice, custom seat color, 5,000 Envelopes (once), crown chat tag
 --   Season   this season's chairs, hats, trail and pet
 --   GOLD     VIP + golden throne + GOLD chat tag + gold name
 --   STAR     GOLD + STAR chat tag + every item and season forever + Custom Outfit
---   Custom Outfit  keep your own clothes instead of your random character's look
+--   Custom Outfit  keep your own clothes instead of the wardrobe outfit
 -- Shop items (Config.ShopItems) are bought with Envelopes, or unlocked by the
 -- Season Pass for season items. Choices are saved in the player's profile.
 
@@ -5949,7 +5574,7 @@ local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Kit = require(script.Parent.Parent.Kit)
 local PlayerData = require(script.Parent.PlayerData)
 local Roles = require(script.Parent.Roles)
-local Characters = require(script.Parent.Characters)
+local Wardrobe = require(script.Parent.Wardrobe)
 
 local Cosmetics = {}
 
@@ -6218,7 +5843,7 @@ function Cosmetics.apply(player: Player)
 	end
 	local profile = PlayerData.get(player)
 	player:SetAttribute("KeepOutfit", (Roles.has(player, "CustomOutfit") and (not profile or profile.cosmetics.ownOutfit ~= false)) or nil)
-	Characters.reapply(player)
+	Wardrobe.reapply(player)
 	applyHat(player, character)
 	applyPet(player, character)
 	applyTrail(player, character)
@@ -6335,8 +5960,8 @@ function Cosmetics.handle(player: Player, kind: string, payload: any): boolean
 		if Roles.has(player, "CustomOutfit") then
 			profile.cosmetics.ownOutfit = payload
 			PlayerData.markDirty(player)
-			if player:GetAttribute("CharacterId") then
-				-- reload so their own clothes come back, or the character's look goes on
+			if player:GetAttribute("OutfitId") then
+				-- reload so their own clothes come back, or the outfit goes on
 				pcall(function()
 					player:LoadCharacter()
 				end)
@@ -6384,7 +6009,7 @@ function Cosmetics.init()
 end
 
 return Cosmetics
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000024"><Properties><string name="Name">Filter</string><ProtectedString name="Source"><![CDATA[-- Roblox text filtering for anything a player types that others will see
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000023"><Properties><string name="Name">Filter</string><ProtectedString name="Source"><![CDATA[-- Roblox text filtering for anything a player types that others will see
 -- (written answers, Taskman shout-outs). Required by Roblox's community rules.
 
 local TextService = game:GetService("TextService")
@@ -6414,7 +6039,7 @@ function Filter.broadcast(player: Player, text: string): string
 end
 
 return Filter
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000025"><Properties><string name="Name">Judge</string><ProtectedString name="Source"><![CDATA[-- The AI judge for opinion-based tasks (writing, drawing, building), used
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000024"><Properties><string name="Name">Judge</string><ProtectedString name="Source"><![CDATA[-- The AI judge for opinion-based tasks (writing, drawing, building), used
 -- whenever no player is the Taskman (or the human Taskman runs out of time).
 --
 -- Built-in heuristics score every entry type. If Config.AIJudge.UseClaude is
@@ -6749,7 +6374,7 @@ function Judge.scoreAll(taskId: string, prompt: string, entries: { [Player]: { [
 end
 
 return Judge
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000026"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Global leaderboards and task records.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000025"><Properties><string name="Name">Leaderboards</string><ProtectedString name="Source"><![CDATA[-- Global leaderboards and task records.
 --
 --   * Top-10 boards (OrderedDataStores): task wins, game wins, lifetime
 --     points, hidden notes found. Refreshed every two minutes.
@@ -7103,26 +6728,47 @@ local function buildBoard(parent: Instance, cf: CFrame)
 	post(5.6)
 	Kit.part({ Name = "BoardRoof", Size = Vector3.new(13.4, 0.5, 2.4), CFrame = cf * CFrame.new(0, 12.2, 0.2) * CFrame.Angles(math.rad(-12), 0, 0), Color = Color3.fromRGB(70, 72, 76), Material = Enum.Material.RoofShingles, Parent = parent })
 	Kit.part({ Name = "BoardFrame", Size = Vector3.new(11.6, 9, 0.4), CFrame = cf * CFrame.new(0, 6.8, 0.25), Color = Color3.fromRGB(214, 170, 70), Material = Enum.Material.Metal, Parent = parent })
-	local face = Kit.part({ Name = "WallOfFame", Size = Vector3.new(11, 8.4, 0.3), CFrame = cf * CFrame.new(0, 6.8, 0), Color = Color3.fromRGB(24, 32, 52), Parent = parent })
+	local face = Kit.part({ Name = "WallOfFame", Size = Vector3.new(11, 8.4, 0.3), CFrame = cf * CFrame.new(0, 6.8, 0), Color = Color3.fromRGB(22, 21, 28), Material = Enum.Material.Fabric, Parent = parent })
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = 40
 	gui.LightInfluence = 0.1
 	gui.Parent = face
+	-- brass double rule under the title and a hairline inset
+	for i, y in { 0.175, 0.188 } do
+		local r = Instance.new("Frame")
+		r.BorderSizePixel = 0
+		r.Position = UDim2.fromScale(0.06, y)
+		r.Size = UDim2.new(0.88, 0, 0, i == 1 and 4 or 2)
+		r.BackgroundColor3 = Color3.fromRGB(214, 178, 96)
+		r.BackgroundTransparency = i == 1 and 0 or 0.6
+		r.Parent = gui
+	end
+	local inset = Instance.new("Frame")
+	inset.BackgroundTransparency = 1
+	inset.Position = UDim2.fromOffset(10, 10)
+	inset.Size = UDim2.new(1, -20, 1, -20)
+	inset.Parent = gui
+	local insetStroke = Instance.new("UIStroke")
+	insetStroke.Color = Color3.fromRGB(214, 178, 96)
+	insetStroke.Transparency = 0.6
+	insetStroke.Thickness = 2
+	insetStroke.Parent = inset
 	local title = Instance.new("TextLabel")
-	title.Size = UDim2.fromScale(1, 0.16)
+	title.Position = UDim2.fromScale(0, 0.02)
+	title.Size = UDim2.fromScale(1, 0.14)
 	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.FredokaOne
+	title.Font = Enum.Font.Oswald
 	title.TextScaled = true
 	title.TextColor3 = Color3.fromRGB(230, 185, 70)
 	title.Text = "WALL OF FAME"
 	title.Parent = gui
 	local rows = Instance.new("TextLabel")
-	rows.Position = UDim2.fromScale(0.06, 0.18)
-	rows.Size = UDim2.fromScale(0.88, 0.78)
+	rows.Position = UDim2.fromScale(0.08, 0.22)
+	rows.Size = UDim2.fromScale(0.84, 0.72)
 	rows.BackgroundTransparency = 1
-	rows.Font = Enum.Font.GothamMedium
+	rows.Font = Enum.Font.RobotoMono
 	rows.TextScaled = true
 	rows.TextXAlignment = Enum.TextXAlignment.Left
 	rows.TextYAlignment = Enum.TextYAlignment.Top
@@ -7185,7 +6831,7 @@ function Leaderboards.init(parent: Instance, defs: { any }, format: (any, number
 end
 
 return Leaderboards
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000027"><Properties><string name="Name">MaterialPacks</string><ProtectedString name="Source"><![CDATA[-- Loads the free PBR material packs listed in Shared/Assets and uses them to
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000026"><Properties><string name="Name">MaterialPacks</string><ProtectedString name="Source"><![CDATA[-- Loads the free PBR material packs listed in Shared/Assets and uses them to
 -- override Roblox's base materials (grass, brick, wood, plaster...), which
 -- upgrades the whole house, grounds and studio at once. Runs in the
 -- background; anything that fails to load is skipped with a warning.
@@ -7245,7 +6891,7 @@ function MaterialPacks.start()
 end
 
 return MaterialPacks
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000028"><Properties><string name="Name">Party</string><ProtectedString name="Source"><![CDATA[-- Parties and private games.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000027"><Properties><string name="Name">Party</string><ProtectedString name="Source"><![CDATA[-- Parties and private games.
 --
 -- Anyone can start a party and invite FRIENDS who are in the same server.
 -- The leader can then take the party to a private (reserved) server where
@@ -7602,7 +7248,7 @@ function Party.init()
 end
 
 return Party
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000029"><Properties><string name="Name">PlayerData</string><ProtectedString name="Source"><![CDATA[-- Player profiles: lifetime stats, personal bests and cosmetic choices,
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000028"><Properties><string name="Name">PlayerData</string><ProtectedString name="Source"><![CDATA[-- Player profiles: lifetime stats, personal bests and cosmetic choices,
 -- saved in a DataStore. Also owns leaderstats (Points this episode, lifetime
 -- Wins and Task Wins).
 --
@@ -7873,7 +7519,7 @@ function PlayerData.addWin(player: Player)
 end
 
 return PlayerData
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002A"><Properties><string name="Name">PropModels</string><ProtectedString name="Source"><![CDATA[-- Loads the detailed prop models listed in Shared/Assets.PropModels and hands
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000029"><Properties><string name="Name">PropModels</string><ProtectedString name="Source"><![CDATA[-- Loads the detailed prop models listed in Shared/Assets.PropModels and hands
 -- them to Props as templates. Runs in the background; anything that fails to
 -- load (or has scripts in it) is skipped and the built-in prop is used.
 
@@ -7929,7 +7575,7 @@ function PropModels.start()
 end
 
 return PropModels
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002B"><Properties><string name="Name">Replay</string><ProtectedString name="Source"><![CDATA[-- Replays: field tasks are played solo and filmed. Back in the studio each
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002A"><Properties><string name="Name">Replay</string><ProtectedString name="Source"><![CDATA[-- Replays: field tasks are played solo and filmed. Back in the studio each
 -- contestant's run is played back, person by person, before the Taskman
 -- rates the task.
 --
@@ -8135,7 +7781,7 @@ function Replay.clear()
 end
 
 return Replay
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002C"><Properties><string name="Name">Roles</string><ProtectedString name="Source"><![CDATA[-- Gamepasses and the Taskman / Pip roles.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002B"><Properties><string name="Name">Roles</string><ProtectedString name="Source"><![CDATA[-- Gamepasses and the Taskman / Pip roles.
 --
 -- Five passes (Config.PassInfo): VIP, Season, Gold, Star, CustomOutfit.
 -- They stack: Star includes Gold, Gold includes VIP, and Star also includes
@@ -8332,6 +7978,186 @@ function Roles.init()
 end
 
 return Roles
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000002C"><Properties><string name="Name">Wardrobe</string><ProtectedString name="Source"><![CDATA[-- The wardrobe department. Every contestant is put in a game-designed outfit
+-- for the episode. There are no characters: everyone keeps their own name,
+-- it's just clothes, chosen so avatars behave the same in every task.
+--
+-- Dressing replaces the whole avatar description:
+--   * standard blocky body, standard proportions (no giant, tiny or
+--     oddly-shaped bodies that clip through props or doorways)
+--   * no player accessories, layered clothing, emotes or animation packs
+--   * the outfit's catalog shirt, pants, hair and accessories
+--   * the player's own skin tone and classic face are kept
+-- Custom Outfit owners keep their own clothes and accessories, but their
+-- body is still normalised.
+
+local Avatars = require(script.Parent.Avatars)
+
+local Wardrobe = {}
+
+export type Outfit = { id: string, name: string, shirt: string, pants: string, hair: string?, acc: { string } }
+
+Wardrobe.List = {
+	{ id = "sunday_best", name = "Sunday Best", shirt = "grey_suit", pants = "grey_suit", hair = "stylish_brown", acc = { "blue_tie" } },
+	{ id = "weekend_plaid", name = "Weekend Plaid", shirt = "blue_plaid", pants = "jeans", hair = "brown", acc = { "red_cap" } },
+	{ id = "gig_night", name = "Gig Night", shirt = "guitar_black_jacket", pants = "black_jeans", hair = "black_spiky", acc = {} },
+	{ id = "beach_day", name = "Beach Day", shirt = "teal", pants = "jean_shorts", hair = "straw_hat", acc = { "sunglasses" } },
+	{ id = "garden_club", name = "Garden Club", shirt = "green_jersey", pants = "black_slacks", hair = "sun_hat_brown", acc = {} },
+	{ id = "denim_hoodie", name = "Denim & Hoodie", shirt = "denim_hoodie", pants = "black_jeans_white_shoes", hair = "trecky", acc = { "headphones" } },
+	{ id = "starburst", name = "Starburst", shirt = "pastel_gray_jacket", pants = "beautiful_you_jeans", hair = "lavender_updo", acc = {} },
+	{ id = "road_trip", name = "Road Trip", shirt = "motorcycle", pants = "black_jeans", hair = "scene", acc = { "sunglasses" } },
+	{ id = "varsity", name = "Varsity", shirt = "roblox_jacket", pants = "black_jeans_white_shoes", hair = "down_to_earth", acc = {} },
+	{ id = "purple_pop", name = "Purple Pop", shirt = "purple_teal", pants = "white_skirt", hair = "true_blue", acc = {} },
+	{ id = "art_school", name = "Art School", shirt = "striped_denim", pants = "dark_green_jeans", hair = "messy", acc = { "red_beret" } },
+	{ id = "white_tie", name = "White Tie", shirt = "white_suit", pants = "white_suit", hair = "charming_fellow", acc = { "bow_tie" } },
+	{ id = "ranch_hand", name = "Ranch Hand", shirt = "blue_plaid", pants = "jeans", hair = "brown", acc = { "cowboy_hat" } },
+	{ id = "stage_crew", name = "Stage Crew", shirt = "guitar_black_jacket", pants = "jeans", hair = "pal", acc = { "headphones" } },
+	{ id = "library_day", name = "Library Day", shirt = "pastel_gray_jacket", pants = "black_slacks", hair = "brown_charmer", acc = { "nerd_glasses" } },
+	{ id = "game_day", name = "Game Day", shirt = "green_jersey", pants = "jeans", hair = "down_to_earth", acc = { "red_cap" } },
+	{ id = "coffee_run", name = "Coffee Run", shirt = "striped_denim", pants = "black_slacks", hair = "stylish_brown", acc = { "horn_rimmed" } },
+	{ id = "summer_fete", name = "Summer Fete", shirt = "teal", pants = "white_skirt", hair = "sun_hat_brown", acc = { "jade_necklace" } },
+	{ id = "night_out", name = "Night Out", shirt = "white_suit", pants = "black_slacks", hair = "black_spiky", acc = { "sunglasses" } },
+	{ id = "easy_sunday", name = "Easy Sunday", shirt = "denim_hoodie", pants = "jean_shorts", hair = "true_blue", acc = {} },
+} :: { Outfit }
+
+Wardrobe.ById = {} :: { [string]: Outfit }
+for _, o in Wardrobe.List do
+	Wardrobe.ById[o.id] = o
+end
+
+local BODY_FIELDS = { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }
+local SCALE_FIELDS = { "HeightScale", "WidthScale", "DepthScale", "HeadScale", "ProportionScale", "BodyTypeScale" }
+local ANIM_FIELDS = { "IdleAnimation", "WalkAnimation", "RunAnimation", "JumpAnimation", "FallAnimation", "ClimbAnimation", "SwimAnimation" }
+local COLOR_FIELDS = { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" }
+
+-- Standard body and proportions, default animations.
+local function normalise(d: HumanoidDescription)
+	local fresh = Instance.new("HumanoidDescription")
+	for _, f in BODY_FIELDS do
+		(d :: any)[f] = 0
+	end
+	for _, f in SCALE_FIELDS do
+		(d :: any)[f] = (fresh :: any)[f]
+	end
+	for _, f in ANIM_FIELDS do
+		(d :: any)[f] = 0
+	end
+	fresh:Destroy()
+end
+
+local function current(humanoid: Humanoid): HumanoidDescription?
+	local ok, d = pcall(function()
+		return humanoid:GetAppliedDescription()
+	end)
+	return ok and d or nil
+end
+
+-- The description an outfit puts on this player.
+function Wardrobe.describe(outfit: Outfit, own: HumanoidDescription?): HumanoidDescription
+	local d = Avatars.describe({ shirt = outfit.shirt, pants = outfit.pants, hair = outfit.hair, acc = outfit.acc })
+	if own then
+		for _, f in COLOR_FIELDS do
+			(d :: any)[f] = (own :: any)[f]
+		end
+		-- classic (decal) faces only; animated faces belong to custom heads
+		if own.Head == 0 and own.Face ~= 0 then
+			d.Face = own.Face
+		end
+	end
+	normalise(d)
+	return d
+end
+
+local function waitForAppearance(player: Player)
+	if player:HasAppearanceLoaded() then
+		return
+	end
+	local loaded = false
+	local conn = player.CharacterAppearanceLoaded:Connect(function()
+		loaded = true
+	end)
+	local t0 = os.clock()
+	while not loaded and os.clock() - t0 < 5 do
+		task.wait(0.1)
+	end
+	conn:Disconnect()
+end
+
+-- Put `player` in `outfit`. With keepOutfit (Custom Outfit pass) their own
+-- clothes stay on and only the body is normalised.
+function Wardrobe.dress(player: Player, outfit: Outfit, keepOutfit: boolean): boolean
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return false
+	end
+	humanoid.DisplayName = player.DisplayName
+	waitForAppearance(player)
+	if not humanoid.Parent then
+		return false
+	end
+	local own = current(humanoid)
+	local d
+	if keepOutfit then
+		if not own then
+			return false
+		end
+		d = own:Clone()
+		normalise(d)
+	else
+		d = Wardrobe.describe(outfit, own)
+	end
+	for attempt = 1, 3 do
+		local ok = pcall(function()
+			humanoid:ApplyDescription(d)
+		end)
+		if ok then
+			character:SetAttribute("Outfit", outfit.id)
+			return true
+		end
+		task.wait(0.5 * attempt)
+	end
+	warn("[Taskgames] Couldn't dress " .. player.Name .. " in " .. outfit.name)
+	return false
+end
+
+-- Hand out a different outfit to each player. Returns player -> outfit.
+function Wardrobe.deal(players: { Player }, rng: Random?): { [Player]: Outfit }
+	local r = rng or Random.new()
+	local pool = table.clone(Wardrobe.List)
+	for i = #pool, 2, -1 do
+		local j = r:NextInteger(1, i)
+		pool[i], pool[j] = pool[j], pool[i]
+	end
+	local dealt = {}
+	for i, p in players do
+		local o = pool[(i - 1) % #pool + 1]
+		dealt[p] = o
+		p:SetAttribute("OutfitId", o.id)
+	end
+	return dealt
+end
+
+-- Re-dress after a respawn, if the player has an outfit this episode.
+function Wardrobe.reapply(player: Player)
+	local id = player:GetAttribute("OutfitId")
+	local o = id and Wardrobe.ById[id]
+	if o then
+		task.spawn(Wardrobe.dress, player, o, player:GetAttribute("KeepOutfit") == true)
+	end
+end
+
+-- End of episode: give the player their own avatar back.
+function Wardrobe.release(player: Player)
+	if player:GetAttribute("OutfitId") then
+		player:SetAttribute("OutfitId", nil)
+		pcall(function()
+			player:LoadCharacter()
+		end)
+	end
+end
+
+return Wardrobe
 ]]></ProtectedString></Properties></Item></Item><Item class="ModuleScript" referent="RBX00000039"><Properties><string name="Name">TaskList</string><ProtectedString name="Source"><![CDATA[-- Gathers every task definition from the modules in this folder.
 -- Each module returns an array of task tables (see TaskRunner for the fields).
 
@@ -10501,7 +10327,7 @@ function TaskRunner.cleanup(ctx)
 end
 
 return TaskRunner
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000042"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- Builds the whole world: lighting, the house, its interior, grounds and the
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000043"><Properties><string name="Name">World</string><ProtectedString name="Source"><![CDATA[-- Builds the whole world: lighting, the house, its interior, grounds and the
 -- studio barn. Call World.build() once on server start.
 
 local Lighting = game:GetService("Lighting")
@@ -10512,6 +10338,7 @@ local House = require(script.House)
 local Interior = require(script.Interior)
 local Grounds = require(script.Grounds)
 local Studio = require(script.Studio)
+local Decor = require(script.Decor)
 
 local World = {}
 
@@ -10619,6 +10446,8 @@ function World.build()
 	Grounds.build(root)
 	House.build(root)
 	Interior.build(root)
+	Decor.wallpaper(root)
+	Decor.flagpole(root, Vector3.new(22, 0.2, 40), Vector3.new(1, 0, 0))
 	Studio.build(root)
 	lobby(root)
 	return root
@@ -10996,7 +10825,384 @@ function Building.partition(parent: Instance, a: Vector3, b: Vector3, height: nu
 end
 
 return Building
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003C"><Properties><string name="Name">Furniture</string><ProtectedString name="Source"><![CDATA[-- Furniture built from parts. Every function takes a CFrame at floor level
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003C"><Properties><string name="Name">Decor</string><ProtectedString name="Source"><![CDATA[-- Decor: real images on the walls and floors of the house.
+--   * wallpaper per room (tiled and aligned across wall segments, so the
+--     pattern lines up around windows and doors), with painted wainscoting
+--     and a chair rail where a room has one
+--   * framed paintings with a gilded moulding, linen liner and picture light
+--   * patterned rugs, a kitchen chalkboard and the Taskman's portrait
+-- Images are Creator Store decals shown through rbxthumb, so nothing has to
+-- be uploaded. If an image can't be fetched the surface just shows its
+-- painted colour underneath.
+
+local Kit = require(script.Parent.Parent.Kit)
+local House = require(script.Parent.House)
+
+local part = Kit.part
+local F = House.FLOOR
+local EAVE = House.EAVE
+
+local Decor = {}
+
+Decor.Images = {
+	-- wallpaper
+	cream_stripe = 2182184289,
+	blue_floral = 5164239736,
+	floral_stripe = 11558104728,
+	green_stripe = 14368374206,
+	-- paintings (public-domain landscapes and seascapes)
+	hay_wain = 1349450620,
+	river_landscape = 1349450074,
+	field_path = 7186903515,
+	mountain_autumn = 7186927398,
+	red_lighthouse = 1555480928,
+	lighthouse_storm = 1555480418,
+	world_map = 11623938114,
+	-- rugs
+	rug_medallion = 7039400451,
+	rug_green = 730059326,
+	rug_red = 95917023201767,
+	rug_terracotta = 140984187,
+	-- other
+	chalk_menu = 3256195117,
+	flag = 34968646,
+}
+
+function Decor.url(id: number, size: number?): string
+	local s = size or 420
+	return string.format("rbxthumb://type=Asset&id=%d&w=%d&h=%d", id, s, s)
+end
+
+local FACE_NORMAL = {
+	[Enum.NormalId.Front] = function(cf: CFrame)
+		return cf.LookVector
+	end,
+	[Enum.NormalId.Back] = function(cf: CFrame)
+		return -cf.LookVector
+	end,
+	[Enum.NormalId.Top] = function(cf: CFrame)
+		return cf.UpVector
+	end,
+	[Enum.NormalId.Bottom] = function(cf: CFrame)
+		return -cf.UpVector
+	end,
+	[Enum.NormalId.Right] = function(cf: CFrame)
+		return cf.RightVector
+	end,
+	[Enum.NormalId.Left] = function(cf: CFrame)
+		return -cf.RightVector
+	end,
+}
+
+-- A lit SurfaceGui on one face of a part.
+function Decor.surface(p: BasePart, face: Enum.NormalId, pixelsPerStud: number?): SurfaceGui
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Decor_" .. face.Name
+	gui.Face = face
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = pixelsPerStud or 24
+	gui.LightInfluence = 1
+	gui.Brightness = 1
+	gui.MaxDistance = 260
+	gui.ClipsDescendants = true
+	gui.Parent = p
+	return gui
+end
+
+-- One image filling (or tiling) a face.
+function Decor.image(p: BasePart, face: Enum.NormalId, id: number, opts: { [string]: any }?): ImageLabel
+	local o = opts or {}
+	local gui = Decor.surface(p, face, o.pixelsPerStud)
+	local img = Instance.new("ImageLabel")
+	img.Name = "Image"
+	img.BackgroundTransparency = 1
+	img.Size = UDim2.fromScale(1, 1)
+	img.Image = Decor.url(id)
+	img.ImageColor3 = o.tint or Color3.new(1, 1, 1)
+	img.ImageTransparency = o.transparency or 0
+	if o.tileStuds then
+		local px = o.tileStuds * gui.PixelsPerStud
+		img.ScaleType = Enum.ScaleType.Tile
+		img.TileSize = UDim2.fromOffset(px, px)
+	else
+		img.ScaleType = o.fit and Enum.ScaleType.Fit or (o.stretch and Enum.ScaleType.Stretch or Enum.ScaleType.Crop)
+	end
+	img.Parent = gui
+	return img
+end
+
+---------------------------------------------------------------------------
+-- Wallpaper
+---------------------------------------------------------------------------
+
+export type Room = { name: string, x0: number, x1: number, z0: number, z1: number, paper: number, tile: number, tint: Color3?, wainscot: Color3?, rail: Color3? }
+
+Decor.Rooms = {
+	{ name = "living_room", x0 = -31, x1 = -8, z0 = 0, z1 = 17, paper = Decor.Images.cream_stripe, tile = 7 },
+	{ name = "dining_room", x0 = -31, x1 = -8, z0 = -17, z1 = 0, paper = Decor.Images.blue_floral, tile = 6, wainscot = Color3.fromRGB(236, 232, 222), rail = Color3.fromRGB(220, 214, 200) },
+	{ name = "front_hall", x0 = -8, x1 = 8, z0 = -17, z1 = 17, paper = Decor.Images.floral_stripe, tile = 7, wainscot = Color3.fromRGB(240, 236, 226), rail = Color3.fromRGB(224, 218, 204) },
+	{ name = "study", x0 = 8, x1 = 31, z0 = 0, z1 = 17, paper = Decor.Images.green_stripe, tile = 6, wainscot = Color3.fromRGB(92, 60, 40), rail = Color3.fromRGB(70, 45, 30) },
+} :: { Room }
+
+local WAINSCOT_HEIGHT = 3.4
+local PPS = 16
+
+local function roomAt(p: Vector3): Room?
+	if p.Y < F or p.Y > EAVE then
+		return nil
+	end
+	for _, r in Decor.Rooms do
+		if p.X > r.x0 and p.X < r.x1 and p.Z > r.z0 and p.Z < r.z1 then
+			return r
+		end
+	end
+	return nil
+end
+
+-- Paper one face of a wall segment, pattern phase-aligned to world coordinates.
+local function paperFace(p: BasePart, face: Enum.NormalId, room: Room)
+	local cf, size = p.CFrame, p.Size
+	local gui = Decor.surface(p, face, PPS)
+	local tilePx = room.tile * PPS
+	-- Which way is "right" for someone looking at this face?
+	local right = face == Enum.NormalId.Front and -cf.RightVector or cf.RightVector
+	local leftEdge = cf.Position - right * (size.X / 2)
+	local u0 = leftEdge:Dot(right)
+	local topY = cf.Position.Y + size.Y / 2
+	local phaseX = (u0 % room.tile) * PPS
+	local phaseY = ((EAVE - topY) % room.tile) * PPS
+	local img = Instance.new("ImageLabel")
+	img.Name = "Wallpaper"
+	img.BackgroundTransparency = 1
+	img.Image = Decor.url(room.paper)
+	img.ImageColor3 = room.tint or Color3.new(1, 1, 1)
+	img.ScaleType = Enum.ScaleType.Tile
+	img.TileSize = UDim2.fromOffset(tilePx, tilePx)
+	img.Position = UDim2.fromOffset(-phaseX, -phaseY)
+	img.Size = UDim2.new(1, tilePx, 1, tilePx)
+	img.Parent = gui
+	if room.wainscot then
+		local railY = F + WAINSCOT_HEIGHT
+		local bottomY = cf.Position.Y - size.Y / 2
+		if bottomY < railY then
+			local fromTop = math.max(0, (topY - railY) * PPS)
+			local panel = Instance.new("Frame")
+			panel.Name = "Wainscot"
+			panel.BorderSizePixel = 0
+			panel.BackgroundColor3 = room.wainscot
+			panel.Position = UDim2.fromOffset(0, fromTop)
+			panel.Size = UDim2.new(1, 0, 1, -fromTop)
+			panel.ZIndex = 2
+			panel.Parent = gui
+			-- raised panels: a slightly darker outline every 3 studs
+			local count = math.max(1, math.floor(size.X / 3))
+			for i = 0, count - 1 do
+				local inset = Instance.new("Frame")
+				inset.Name = "Panel"
+				inset.BackgroundTransparency = 1
+				inset.AnchorPoint = Vector2.new(0, 1)
+				inset.Position = UDim2.new(i / count, 6, 1, -14)
+				inset.Size = UDim2.new(1 / count, -12, 0, math.max(0, (railY - math.max(bottomY, F)) * PPS - 34))
+				inset.ZIndex = 3
+				local stroke = Instance.new("UIStroke")
+				stroke.Color = room.wainscot:Lerp(Color3.new(0, 0, 0), 0.18)
+				stroke.Thickness = 2
+				stroke.Parent = inset
+				inset.Parent = panel
+			end
+			if fromTop > 0 then
+				local rail = Instance.new("Frame")
+				rail.Name = "ChairRail"
+				rail.BorderSizePixel = 0
+				rail.BackgroundColor3 = room.rail or room.wainscot
+				rail.Position = UDim2.fromOffset(0, fromTop - 4)
+				rail.Size = UDim2.new(1, 0, 0, 8)
+				rail.ZIndex = 4
+				rail.Parent = gui
+			end
+		end
+	end
+end
+
+-- Paper every interior wall face that looks into one of Decor.Rooms.
+function Decor.wallpaper(root: Instance): number
+	local count = 0
+	for _, d in root:GetDescendants() do
+		if d:IsA("BasePart") and (d.Name == "WallCore" or d.Name == "Partition") then
+			for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+				local n = FACE_NORMAL[face](d.CFrame)
+				local probe = d.Position + n * (d.Size.Z / 2 + 0.6)
+				local room = roomAt(probe)
+				if room and d.Size.X > 0.5 and d.Size.Y > 0.5 then
+					paperFace(d, face, room)
+					count += 1
+				end
+			end
+		end
+	end
+	return count
+end
+
+---------------------------------------------------------------------------
+-- Paintings
+---------------------------------------------------------------------------
+
+local GILT = Color3.fromRGB(196, 158, 84)
+local GILT_DARK = Color3.fromRGB(128, 96, 44)
+local LINEN = Color3.fromRGB(226, 216, 190)
+
+-- `cf` is the centre of the picture on the wall surface, LookVector pointing
+-- into the room. w, h = canvas size in studs.
+function Decor.frame(parent: Instance, cf: CFrame, w: number, h: number, opts: { [string]: any }?): (Model, BasePart)
+	local o = opts or {}
+	local m = Instance.new("Model")
+	m.Name = o.name or "Painting"
+	local mould = o.moulding or 0.45
+	local liner = o.liner == false and 0 or 0.22
+	local gilt = o.gilt or GILT
+	-- backing board
+	part({ Name = "FrameBack", Size = Vector3.new(w + 2 * (mould + liner), h + 2 * (mould + liner), 0.12), CFrame = cf * CFrame.new(0, 0, -0.06), Color = GILT_DARK, Material = Enum.Material.Wood, CanCollide = false, Parent = m })
+	-- moulding: four bevelled rails, a raised lip and a darker inner step
+	local outerW, outerH = w + 2 * (mould + liner), h + 2 * (mould + liner)
+	for _, side in { -1, 1 } do
+		part({ Name = "Moulding", Size = Vector3.new(outerW, mould, 0.28), CFrame = cf * CFrame.new(0, side * (outerH - mould) / 2, -0.14 + 0.28), Color = gilt, Material = Enum.Material.Metal, CanCollide = false, Parent = m })
+		part({ Name = "Moulding", Size = Vector3.new(mould, outerH, 0.28), CFrame = cf * CFrame.new(side * (outerW - mould) / 2, 0, -0.14 + 0.28), Color = gilt, Material = Enum.Material.Metal, CanCollide = false, Parent = m })
+		part({ Name = "Lip", Size = Vector3.new(outerW, 0.09, 0.08), CFrame = cf * CFrame.new(0, side * (outerH / 2 - 0.05), 0.32), Color = gilt:Lerp(Color3.new(1, 1, 1), 0.25), Material = Enum.Material.Metal, CanCollide = false, Parent = m })
+		part({ Name = "Lip", Size = Vector3.new(0.09, outerH, 0.08), CFrame = cf * CFrame.new(side * (outerW / 2 - 0.05), 0, 0.32), Color = gilt:Lerp(Color3.new(1, 1, 1), 0.25), Material = Enum.Material.Metal, CanCollide = false, Parent = m })
+		part({ Name = "Step", Size = Vector3.new(w + 2 * liner + 0.1, 0.07, 0.2), CFrame = cf * CFrame.new(0, side * (h / 2 + liner + 0.03), 0.12), Color = GILT_DARK, Material = Enum.Material.Metal, CanCollide = false, Parent = m })
+		part({ Name = "Step", Size = Vector3.new(0.07, h + 2 * liner + 0.1, 0.2), CFrame = cf * CFrame.new(side * (w / 2 + liner + 0.03), 0, 0.12), Color = GILT_DARK, Material = Enum.Material.Metal, CanCollide = false, Parent = m })
+	end
+	if liner > 0 then
+		part({ Name = "Liner", Size = Vector3.new(w + 2 * liner, h + 2 * liner, 0.06), CFrame = cf * CFrame.new(0, 0, 0.03), Color = LINEN, Material = Enum.Material.Fabric, CanCollide = false, Parent = m })
+	end
+	local canvas = part({ Name = "Canvas", Size = Vector3.new(w, h, 0.05), CFrame = cf * CFrame.new(0, 0, 0.08), Color = o.canvasColor or Color3.fromRGB(70, 80, 70), Material = Enum.Material.Fabric, CanCollide = false, Parent = m })
+	-- brass picture light above
+	if o.light ~= false then
+		local arm = part({ Name = "PictureLightArm", Size = Vector3.new(0.12, 0.12, 0.7), CFrame = cf * CFrame.new(0, outerH / 2 + 0.25, 0.35), Color = Color3.fromRGB(190, 150, 80), Material = Enum.Material.Metal, CanCollide = false, Parent = m })
+		local hood = part({ Name = "PictureLight", Shape = Enum.PartType.Cylinder, Size = Vector3.new(math.min(w * 0.6, 3), 0.32, 0.32), CFrame = cf * CFrame.new(0, outerH / 2 + 0.2, 0.75), Color = Color3.fromRGB(190, 150, 80), Material = Enum.Material.Metal, CanCollide = false, Parent = m })
+		local glow = Kit.light(hood, "SpotLight", { Range = h + 3, Brightness = 1.2, Angle = 80, Face = Enum.NormalId.Bottom, Color = Color3.fromRGB(255, 226, 180), Shadows = false })
+		local _ = arm and glow
+	end
+	m.Parent = parent
+	return m, canvas
+end
+
+function Decor.painting(parent: Instance, cf: CFrame, w: number, h: number, imageId: number, opts: { [string]: any }?): Model
+	local m, canvas = Decor.frame(parent, cf, w, h, opts)
+	-- the canvas's front face points into the room (same as cf)
+	Decor.image(canvas, Enum.NormalId.Front, imageId, { pixelsPerStud = 60 })
+	return m
+end
+
+-- The Taskman's portrait, painted with shapes: a dark varnished background,
+-- the man himself in a grey suit and bow tie, and a brass name plate.
+function Decor.portrait(canvas: BasePart, face: Enum.NormalId)
+	for _, c in canvas:GetChildren() do
+		if c:IsA("SurfaceGui") then
+			c:Destroy()
+		end
+	end
+	local gui = Decor.surface(canvas, face, 60)
+	local function shape(props: { [string]: any }, radius: number?): Frame
+		local f = Instance.new("Frame")
+		f.BorderSizePixel = 0
+		for k, v in props do
+			(f :: any)[k] = v
+		end
+		if radius then
+			local c = Instance.new("UICorner")
+			c.CornerRadius = UDim.new(radius, 0)
+			c.Parent = f
+		end
+		return f
+	end
+	local bg = shape({ Name = "Varnish", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(40, 52, 44), Parent = gui })
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new(Color3.fromRGB(150, 150, 120), Color3.fromRGB(40, 40, 36))
+	g.Rotation = 90
+	g.Parent = bg
+	-- shoulders and suit
+	shape({ Name = "Suit", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1.08), Size = UDim2.fromScale(0.86, 0.42), BackgroundColor3 = Color3.fromRGB(78, 80, 86), Parent = gui }, 0.45)
+	shape({ Name = "Shirt", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1.02), Size = UDim2.fromScale(0.2, 0.34), BackgroundColor3 = Color3.fromRGB(236, 232, 222), Rotation = 0, Parent = gui }, 0.1)
+	shape({ Name = "Lapel", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.41, 1), Size = UDim2.fromScale(0.1, 0.32), BackgroundColor3 = Color3.fromRGB(62, 64, 70), Rotation = -14, Parent = gui })
+	shape({ Name = "Lapel", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.59, 1), Size = UDim2.fromScale(0.1, 0.32), BackgroundColor3 = Color3.fromRGB(62, 64, 70), Rotation = 14, Parent = gui })
+	shape({ Name = "BowTie", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.7), Size = UDim2.fromScale(0.16, 0.05), BackgroundColor3 = Color3.fromRGB(20, 20, 24), Parent = gui }, 0.4)
+	-- head
+	shape({ Name = "Neck", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.7), Size = UDim2.fromScale(0.14, 0.12), BackgroundColor3 = Color3.fromRGB(214, 170, 136), Parent = gui })
+	shape({ Name = "Head", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.fromScale(0.34, 0.3), BackgroundColor3 = Color3.fromRGB(232, 190, 154), Parent = gui }, 0.48)
+	shape({ Name = "Hair", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.32), Size = UDim2.fromScale(0.36, 0.1), BackgroundColor3 = Color3.fromRGB(92, 62, 40), Parent = gui }, 0.5)
+	for _, x in { 0.43, 0.57 } do
+		shape({ Name = "Eye", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, 0.43), Size = UDim2.fromScale(0.035, 0.022), BackgroundColor3 = Color3.fromRGB(30, 26, 24), Parent = gui }, 0.5)
+		shape({ Name = "Brow", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, 0.395), Size = UDim2.fromScale(0.07, 0.012), BackgroundColor3 = Color3.fromRGB(80, 56, 36), Rotation = x < 0.5 and 8 or -8, Parent = gui })
+	end
+	shape({ Name = "Mustache", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.16, 0.03), BackgroundColor3 = Color3.fromRGB(235, 232, 225), Parent = gui }, 0.5)
+	-- a bit of varnish shine and the brass name plate
+	shape({ Name = "Shine", Position = UDim2.fromScale(0.06, 0.05), Size = UDim2.fromScale(0.3, 0.12), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.88, Rotation = -18, Parent = gui }, 0.5)
+	local plate = shape({ Name = "NamePlate", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.97), Size = UDim2.fromScale(0.5, 0.07), BackgroundColor3 = Color3.fromRGB(196, 158, 84), Parent = gui }, 0.1)
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Size = UDim2.fromScale(1, 1)
+	t.Font = Enum.Font.Merriweather
+	t.TextScaled = true
+	t.TextColor3 = Color3.fromRGB(50, 36, 20)
+	t.Text = "THE TASKMAN"
+	t.Parent = plate
+end
+
+---------------------------------------------------------------------------
+-- Rugs
+---------------------------------------------------------------------------
+
+-- Put a patterned image on top of a rug part (see Furniture.rug).
+function Decor.rug(rugPart: BasePart, imageId: number, tileStuds: number?)
+	Decor.image(rugPart, Enum.NormalId.Top, imageId, { pixelsPerStud = 24, tileStuds = tileStuds, stretch = tileStuds == nil })
+end
+
+---------------------------------------------------------------------------
+-- Flag
+---------------------------------------------------------------------------
+
+-- A white flagpole with a gold ball and a flag that ripples: the flag is cut
+-- into strips, each showing its slice of the image at a slightly different angle.
+function Decor.flagpole(parent: Instance, base: Vector3, facing: Vector3)
+	local m = Instance.new("Model")
+	m.Name = "Flagpole"
+	local height = 24
+	part({ Name = "PoleBase", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, 2.4, 2.4), CFrame = CFrame.new(base + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(150, 150, 150), Material = Enum.Material.Concrete, Parent = m })
+	part({ Name = "Pole", Shape = Enum.PartType.Cylinder, Size = Vector3.new(height, 0.45, 0.45), CFrame = CFrame.new(base + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(240, 240, 236), Material = Enum.Material.Metal, Parent = m })
+	part({ Name = "Finial", Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 0.9, 0.9), Position = base + Vector3.new(0, height + 0.4, 0), Color = Color3.fromRGB(214, 178, 96), Material = Enum.Material.Metal, Parent = m })
+	local dir = Vector3.new(facing.X, 0, facing.Z).Unit
+	local w, h, strips = 8, 4.4, 8
+	local top = base + Vector3.new(0, height - 0.6 - h / 2, 0)
+	local stripW = w / strips
+	local x = 0
+	local prev = top + dir * 0.25
+	for i = 0, strips - 1 do
+		local angle = math.sin(i * 1.1) * math.rad(14)
+		local d = (CFrame.Angles(0, angle, 0) * CFrame.new(Vector3.zero, dir)).LookVector
+		local centre = prev + d * (stripW / 2) - Vector3.new(0, i * 0.05, 0)
+		local strip = part({ Name = "FlagStrip", Size = Vector3.new(stripW + 0.02, h, 0.05), CFrame = CFrame.lookAt(centre, centre + d) * CFrame.Angles(0, math.rad(90), 0), Color = Color3.fromRGB(200, 200, 205), Material = Enum.Material.Fabric, CanCollide = false, Parent = m })
+		for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+			local gui = Decor.surface(strip, face, 40)
+			local img = Instance.new("ImageLabel")
+			img.BackgroundTransparency = 1
+			img.Image = Decor.url(Decor.Images.flag)
+			img.ScaleType = Enum.ScaleType.Stretch
+			img.Size = UDim2.new(strips, 0, 1, 0)
+			-- the back face sees the image mirrored, as a real flag would be
+			local slice = face == Enum.NormalId.Front and i or (strips - 1 - i)
+			img.Position = UDim2.new(-slice, 0, 0, 0)
+			img.Parent = gui
+		end
+		prev = centre + d * (stripW / 2)
+		x += stripW
+	end
+	m.Parent = parent
+	return m
+end
+
+return Decor
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003D"><Properties><string name="Name">Furniture</string><ProtectedString name="Source"><![CDATA[-- Furniture built from parts. Every function takes a CFrame at floor level
 -- (the piece's footprint centre) facing the direction the piece "faces"
 -- (a chair faces where you look when sitting in it; LookVector = -Z local).
 
@@ -11110,12 +11316,14 @@ function Furniture.armchair(parent: Instance, cf: CFrame, fabric: Color3)
 	return Furniture.sofa(parent, cf, 4, fabric)
 end
 
-function Furniture.rug(parent: Instance, cf: CFrame, w: number, d: number, color: Color3, border: Color3?)
-	p(parent, "Rug", Vector3.new(w, 0.08, d), cf * CFrame.new(0, 0.04, 0), color, Enum.Material.Fabric, { CanCollide = false })
+-- Returns the top surface (for a pattern, see Decor.rug).
+function Furniture.rug(parent: Instance, cf: CFrame, w: number, d: number, color: Color3, border: Color3?): BasePart
+	local top = p(parent, "Rug", Vector3.new(w, 0.08, d), cf * CFrame.new(0, 0.04, 0), color, Enum.Material.Fabric, { CanCollide = false })
 	if border then
 		p(parent, "RugBorder", Vector3.new(w - 1, 0.1, d - 1), cf * CFrame.new(0, 0.05, 0), border, Enum.Material.Fabric, { CanCollide = false })
-		p(parent, "RugField", Vector3.new(w - 1.6, 0.12, d - 1.6), cf * CFrame.new(0, 0.06, 0), color, Enum.Material.Fabric, { CanCollide = false })
+		top = p(parent, "RugField", Vector3.new(w - 1.6, 0.12, d - 1.6), cf * CFrame.new(0, 0.06, 0), color, Enum.Material.Fabric, { CanCollide = false })
 	end
+	return top
 end
 
 function Furniture.lamp(parent: Instance, cf: CFrame, height: number, shade: Color3?)
@@ -11202,7 +11410,7 @@ function Furniture.cabinetRun(parent: Instance, cf: CFrame, w: number, body: Col
 end
 
 return Furniture
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003D"><Properties><string name="Name">Grounds</string><ProtectedString name="Source"><![CDATA[-- Terrain, street, front yard (picket fence, brick walk, boxwoods, driveway),
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003E"><Properties><string name="Name">Grounds</string><ProtectedString name="Source"><![CDATA[-- Terrain, street, front yard (picket fence, brick walk, boxwoods, driveway),
 -- back yard (patio, vegetable garden, pond and dock, shed, orchard) and the
 -- back field used for the big outdoor tasks.
 
@@ -11588,7 +11796,7 @@ function Grounds.build(parent: Instance)
 end
 
 return Grounds
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003E"><Properties><string name="Name">House</string><ProtectedString name="Source"><![CDATA[-- The Taskman's house: a 1.5-storey Cape Cod.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003F"><Properties><string name="Name">House</string><ProtectedString name="Source"><![CDATA[-- The Taskman's house: a 1.5-storey Cape Cod.
 --   Main block: white clapboard, black louvered shutters, two gabled dormers,
 --               red brick chimney, cedar-shingle roof, columned portico.
 --   Left wing:  grey cedar-shake sunroom with big windows.
@@ -11876,7 +12084,7 @@ function House.build(parent: Instance)
 end
 
 return House
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000003F"><Properties><string name="Name">Interior</string><ProtectedString name="Source"><![CDATA[-- Ground floor, attic, sunroom, mudroom and garage interiors.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000040"><Properties><string name="Name">Interior</string><ProtectedString name="Source"><![CDATA[-- Ground floor, attic, sunroom, mudroom and garage interiors.
 --
 -- Floor plan (main block, x -31..31, z -17..17, front door at +Z):
 --   front hall + stairs   x  -8..8   (stairs up the right side, x 4..8)
@@ -11891,6 +12099,7 @@ local Places = require(script.Parent.Parent.Places)
 local Building = require(script.Parent.Building)
 local Furniture = require(script.Parent.Furniture)
 local House = require(script.Parent.House)
+local Decor = require(script.Parent.Decor)
 
 local part = Kit.part
 local F = House.FLOOR
@@ -11917,7 +12126,10 @@ end
 
 local function hall(parent: Instance)
 	floor(parent, -8, 8, -17, 17, OAK, Enum.Material.WoodPlanks, "HallFloor")
-	Furniture.rug(parent, at(-1.5, 6), 4.5, 18, Color3.fromRGB(150, 40, 45), Color3.fromRGB(220, 200, 150))
+	Decor.rug(Furniture.rug(parent, at(-1.5, 6), 4.5, 18, Color3.fromRGB(150, 40, 45), Color3.fromRGB(220, 200, 150)), Decor.Images.rug_terracotta, 2.9)
+	-- Seascapes: one on the back wall past the stairs, one between the doorways
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(4.2, F + 6.8, -16.98), Vector3.new(4.2, F + 6.8, -15.98)), 3, 3.6, Decor.Images.red_lighthouse)
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-7.68, F + 6.8, -0.5), Vector3.new(-6.68, F + 6.8, -0.5)), 3.2, 3.6, Decor.Images.lighthouse_storm)
 
 	-- Stairs up the right side: 16 risers from the hall floor to the attic floor.
 	local steps = 16
@@ -11981,13 +12193,17 @@ local function living(parent: Instance, rng: Random)
 	Places.spot("in_fireplace", CFrame.new(fx + 5, F + 1.8, 3.2), "in the log basket next to the fireplace", "living_room")
 
 	-- The portrait above the mantel
-	local frame = part({ Name = "PortraitFrame", Size = Vector3.new(4.6, 5.4, 0.3), Position = Vector3.new(fx, F + 8, 2.45), Color = Color3.fromRGB(190, 150, 70), Material = Enum.Material.Metal, Parent = parent })
-	local canvas = part({ Name = "Portrait", Size = Vector3.new(3.8, 4.6, 0.1), Position = frame.Position + Vector3.new(0, 0, 0.18), Color = Color3.fromRGB(60, 70, 90), Parent = parent })
-	Kit.surfaceText(canvas, "THE TASKMAN\n(oil on canvas,\nunflattering)", Enum.NormalId.Back, Color3.fromRGB(240, 220, 170), Enum.Font.Merriweather)
+	local portrait, canvas = Decor.frame(parent, CFrame.lookAt(Vector3.new(fx, F + 8, 2.3), Vector3.new(fx, F + 8, 3.3)), 3.8, 4.6, { name = "Portrait", moulding = 0.55 })
+	canvas.Name = "Portrait"
+	Decor.portrait(canvas, Enum.NormalId.Front)
+	local _ = portrait
 	Places.spot("behind_painting", CFrame.new(fx, F + 8, 2.1), "taped behind the portrait above the fireplace", "living_room")
 
 	-- Seating
-	Furniture.rug(parent, at(-19.5, 9), 15, 10, Color3.fromRGB(70, 90, 120), Color3.fromRGB(220, 210, 180))
+	Decor.rug(Furniture.rug(parent, at(-19.5, 9), 15, 10, Color3.fromRGB(70, 90, 120), Color3.fromRGB(220, 210, 180)), Decor.Images.rug_medallion)
+	-- Landscapes: between the front windows over the sofa, and on the side wall
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-19, F + 6.9, 16.98), Vector3.new(-19, F + 6.9, 15.98)), 4, 3, Decor.Images.river_landscape)
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-30.98, F + 7, 9.2), Vector3.new(-29.98, F + 7, 9.2)), 3.6, 2.8, Decor.Images.field_path)
 	Furniture.sofa(parent, at(-19.5, 13.5, -19.5, 0), 10, Color3.fromRGB(215, 205, 185), Color3.fromRGB(205, 195, 172))
 	Places.spot("behind_sofa", CFrame.new(-19.5, F + 0.3, 15.9), "on the floor behind the living-room sofa", "living_room")
 	Furniture.armchair(parent, at(-28, 7, -19.5, 7), Color3.fromRGB(40, 70, 60))
@@ -12005,7 +12221,8 @@ end
 
 local function dining(parent: Instance)
 	floor(parent, -31, -8, -17, 0, OAK, Enum.Material.WoodPlanks, "DiningFloor")
-	Furniture.rug(parent, at(-19.5, -8.5), 16, 10, Color3.fromRGB(150, 120, 80), Color3.fromRGB(90, 40, 40))
+	Decor.rug(Furniture.rug(parent, at(-19.5, -8.5), 16, 10, Color3.fromRGB(150, 120, 80), Color3.fromRGB(90, 40, 40)), Decor.Images.rug_red)
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-19, F + 7, -16.98), Vector3.new(-19, F + 7, -15.98)), 3.4, 2.8, Decor.Images.mountain_autumn)
 	Furniture.table(parent, at(-19.5, -8.5), 12, 4.6, 3.1, WALNUT)
 	local chairs = 0
 	for _, x in { -23.5, -19.5, -15.5 } do
@@ -12026,14 +12243,15 @@ local function dining(parent: Instance)
 	Kit.light(hub, "PointLight", { Range = 22, Brightness = 1.2, Color = Color3.fromRGB(255, 220, 180), Shadows = true })
 	-- Sideboard and painting on the left wall
 	Furniture.cabinetRun(parent, at(-29.6, -8.5, -20, -8.5), 8, WALNUT, WALNUT)
-	part({ Name = "Painting", Size = Vector3.new(0.2, 4, 7), Position = Vector3.new(-30.8, F + 7.5, -8.5), Color = Color3.fromRGB(110, 150, 170), Parent = parent })
-	part({ Name = "PaintingFrame", Size = Vector3.new(0.15, 4.6, 7.6), Position = Vector3.new(-30.9, F + 7.5, -8.5), Color = Color3.fromRGB(190, 150, 70), Material = Enum.Material.Metal, Parent = parent })
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(-30.98, F + 7.5, -8.5), Vector3.new(-29.98, F + 7.5, -8.5)), 6.4, 3.8, Decor.Images.hay_wain, { moulding = 0.55 })
 	Places.add("dining_room", CFrame.new(-19.5, F, -2.5), Vector3.new(18, 1, 4), true)
 end
 
 local function study(parent: Instance, rng: Random)
 	floor(parent, 8, 31, 0, 17, WALNUT, Enum.Material.WoodPlanks, "StudyFloor")
-	Furniture.rug(parent, at(19.5, 9), 12, 9, Color3.fromRGB(120, 40, 40), Color3.fromRGB(200, 170, 110))
+	Decor.rug(Furniture.rug(parent, at(19.5, 9), 12, 9, Color3.fromRGB(120, 40, 40), Color3.fromRGB(200, 170, 110)), Decor.Images.rug_green)
+	-- An old map of the world on the wall opposite the shelves
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(8.32, F + 7, 8.5), Vector3.new(9.32, F + 7, 8.5)), 6, 4, Decor.Images.world_map, { gilt = Color3.fromRGB(92, 60, 40), moulding = 0.35 })
 	-- Partner desk with a green banker's lamp
 	Furniture.table(parent, at(19.5, 9, 19.5, 17), 7, 3.4, 3.1, WALNUT)
 	part({ Name = "DeskModesty", Size = Vector3.new(6.4, 2.2, 0.2), Position = Vector3.new(19.5, F + 1.7, 10.5), Color = WALNUT, Material = Enum.Material.Wood, Parent = parent })
@@ -12055,6 +12273,8 @@ local function study(parent: Instance, rng: Random)
 end
 
 local function kitchen(parent: Instance)
+	-- Chalkboard menu by the breakfast table
+	Decor.painting(parent, CFrame.lookAt(Vector3.new(8.32, F + 6.6, -4.6), Vector3.new(9.32, F + 6.6, -4.6)), 3.2, 4, Decor.Images.chalk_menu, { name = "Chalkboard", gilt = Color3.fromRGB(120, 84, 52), liner = false, light = false, moulding = 0.3 })
 	-- Checkerboard tile floor
 	for i = 0, 11 do
 		for j = 0, 8 do
@@ -12297,7 +12517,7 @@ function Interior.build(parent: Instance)
 end
 
 return Interior
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000040"><Properties><string name="Name">Nature</string><ProtectedString name="Source"><![CDATA[-- Trees, shrubs and flowers from layered parts with natural colour variation.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000041"><Properties><string name="Name">Nature</string><ProtectedString name="Source"><![CDATA[-- Trees, shrubs and flowers from layered parts with natural colour variation.
 
 local Kit = require(script.Parent.Parent.Kit)
 
@@ -12402,7 +12622,7 @@ function Nature.flowers(parent: Instance, from: Vector3, to: Vector3, count: num
 end
 
 return Nature
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000041"><Properties><string name="Name">Studio</string><ProtectedString name="Source"><![CDATA[-- The studio: a big red barn behind the house where tasks are judged.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000042"><Properties><string name="Name">Studio</string><ProtectedString name="Source"><![CDATA[-- The studio: a big red barn behind the house where tasks are judged.
 -- Inside: the Taskman's throne and Pip's desk on the left, contestants'
 -- armchairs on the right, a huge screen in the middle and audience benches.
 
@@ -12587,19 +12807,49 @@ local function interior(parent: Instance)
 	gui.LightInfluence = 0
 	gui.Brightness = 1.5
 	gui.Parent = screen
+	-- Broadcast frame: deep ink gradient, a lower band, brass rules and the monogram
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BorderSizePixel = 0
+	bg.BackgroundColor3 = Color3.new(1, 1, 1)
+	bg.Parent = gui
+	local grad = Instance.new("UIGradient")
+	grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(46, 20, 30)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(18, 16, 26)), ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 16)) })
+	grad.Rotation = 90
+	grad.Parent = bg
+	for _, y in { 0.3, 0.315 } do
+		local r = Instance.new("Frame")
+		r.BorderSizePixel = 0
+		r.Position = UDim2.fromScale(0.05, y)
+		r.Size = UDim2.new(0.9, 0, 0, y == 0.3 and 4 or 2)
+		r.BackgroundColor3 = GOLD
+		r.BackgroundTransparency = y == 0.3 and 0 or 0.6
+		r.Parent = gui
+	end
+	local inset = Instance.new("Frame")
+	inset.BackgroundTransparency = 1
+	inset.Position = UDim2.fromOffset(12, 12)
+	inset.Size = UDim2.new(1, -24, 1, -24)
+	inset.Parent = gui
+	local insetStroke = Instance.new("UIStroke")
+	insetStroke.Color = GOLD
+	insetStroke.Transparency = 0.55
+	insetStroke.Thickness = 2
+	insetStroke.Parent = inset
 	local title = Instance.new("TextLabel")
-	title.Size = UDim2.fromScale(1, 0.3)
+	title.Position = UDim2.fromScale(0.05, 0.04)
+	title.Size = UDim2.fromScale(0.9, 0.24)
 	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.FredokaOne
+	title.Font = Enum.Font.Oswald
 	title.TextScaled = true
 	title.TextColor3 = GOLD
 	title.Text = "TASKGAMES"
 	title.Parent = gui
 	local body = Instance.new("TextLabel")
-	body.Position = UDim2.fromScale(0.05, 0.32)
-	body.Size = UDim2.fromScale(0.9, 0.62)
+	body.Position = UDim2.fromScale(0.07, 0.36)
+	body.Size = UDim2.fromScale(0.86, 0.56)
 	body.BackgroundTransparency = 1
-	body.Font = Enum.Font.GothamMedium
+	body.Font = Enum.Font.Merriweather
 	body.TextScaled = true
 	body.TextWrapped = true
 	body.TextColor3 = Color3.new(1, 1, 1)
@@ -13055,7 +13305,7 @@ function Studio.useAvatars()
 end
 
 return Studio
-]]></ProtectedString></Properties></Item></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000053"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000052"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX0000004F"><Properties><string name="Name">Client</string><ProtectedString name="Source"><![CDATA[-- Taskgames client: builds the UI and routes server events to it.
+]]></ProtectedString></Properties></Item></Item></Item></Item><Item class="StarterPlayer" referent="RBX00000054"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000053"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX00000050"><Properties><string name="Name">Client</string><ProtectedString name="Source"><![CDATA[-- Taskgames client: builds the UI and routes server events to it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13257,19 +13507,21 @@ TextChatService.OnIncomingMessage = function(message)
 	return props
 end
 
--- "Tonight's cast" card: who everyone is playing this episode.
-local castPanel, castContent = Theme.panel(gui, "Cast", UDim2.fromOffset(520, 440), "TONIGHT'S CAST")
-local castList = Theme.make("ScrollingFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = castContent }, { Theme.list(6) })
+-- "Tonight's contestants": the line-up and what wardrobe put everyone in.
+local castPanel, castContent = Theme.panel(gui, "Cast", UDim2.fromOffset(520, 440), "Tonight's contestants")
+local castList = Theme.make("ScrollingFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = Theme.Gold, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = castContent }, { Theme.list(6) })
 
 function handlers.Cast(d)
 	Theme.clear(castList, true)
 	for i, c in d.cast or {} do
 		local me = c.userId == player.UserId
-		local row = Theme.make("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = me and Color3.fromRGB(80, 64, 32) or Theme.PanelLight, LayoutOrder = me and 0 or i, Parent = castList }, { Theme.corner(8), Theme.pad(8), Theme.list(2) })
-		Theme.label({ Size = UDim2.new(1, 0, 0, 24), Font = Theme.Title, TextSize = 20, TextColor3 = me and Theme.Gold or Theme.White, TextXAlignment = Enum.TextXAlignment.Left, Text = (me and "YOU ARE " or "") .. string.upper(c.name) .. "   (" .. c.player .. ")", Parent = row })
-		Theme.label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 14, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, Text = c.blurb .. (c.ownOutfit and "  (wearing their own outfit)" or ""), Parent = row })
-		if me then
-			Hud.splash("You are " .. c.name, 3, 54)
+		local row = Theme.make("Frame", { Size = UDim2.new(1, -8, 0, 50), BackgroundColor3 = me and Color3.fromRGB(58, 48, 34) or Theme.PanelLight, BackgroundTransparency = 0.1, LayoutOrder = i, Parent = castList }, { Theme.corner(3), Theme.stroke(me and Theme.Gold or Theme.Line, 1, me and 0.2 or 0.5) })
+		local num = Theme.make("Frame", { Size = UDim2.new(0, 44, 1, 0), BackgroundColor3 = Color3.fromRGB(28, 27, 36), Parent = row }, { Theme.corner(3) })
+		Theme.label({ Size = UDim2.fromScale(1, 1), Font = Theme.Mono, TextSize = 20, TextColor3 = Theme.Gold, Text = string.format("%02d", i), Parent = num })
+		Theme.label({ Position = UDim2.fromOffset(56, 5), Size = UDim2.new(1, -66, 0, 22), Font = Theme.Title, TextSize = 20, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, Text = string.upper(c.player) .. (me and "  (YOU)" or ""), Parent = row })
+		Theme.label({ Position = UDim2.fromOffset(56, 28), Size = UDim2.new(1, -66, 0, 16), TextSize = 13, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, Text = c.ownOutfit and "Wearing their own outfit" or ("Wardrobe: " .. (c.outfit or "studio outfit")), Parent = row })
+		if me and not c.ownOutfit and c.outfit then
+			Hud.toast("Wardrobe has dressed you in: " .. c.outfit)
 		end
 	end
 	Theme.pop(castPanel)
@@ -13289,7 +13541,8 @@ Net.GameEvent.OnClientEvent:Connect(function(kind: string, data)
 end)
 
 Net.Request:FireServer("Hello")
-]]></ProtectedString></Properties><Item class="Folder" referent="RBX0000004E"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX00000044"><Properties><string name="Name">Card</string><ProtectedString name="Source"><![CDATA[-- The task card: cream card stock with a gold border. FLIP to read the back.
+]]></ProtectedString></Properties><Item class="Folder" referent="RBX0000004F"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX00000045"><Properties><string name="Name">Card</string><ProtectedString name="Source"><![CDATA[-- The task card: real paper stock, typewritten rules, a printed border and a
+-- wax seal. FLIP to read the back.
 -- Notes found in hiding places are pinned underneath.
 
 local TweenService = game:GetService("TweenService")
@@ -13332,7 +13585,7 @@ local function render()
 		local back = data.back or ""
 		if back == "" then
 			bodyLabel.Text = "(This side is blank.)"
-			bodyLabel.TextColor3 = Color3.fromRGB(150, 135, 115)
+			bodyLabel.TextColor3 = Color3.fromRGB(160, 140, 120)
 		else
 			bodyLabel.Text = back
 			bodyLabel.TextColor3 = Theme.Ink
@@ -13346,7 +13599,11 @@ local function render()
 		flipButton.Text = "FLIP CARD"
 	end
 	local t = tonumber(data.duration) or 0
-	footer.Text = string.format("Location: %s   |   Time limit: %d:%02d", PLACE_NAMES[data.place] or "the house", math.floor(t / 60), t % 60)
+	if t > 0 then
+		footer.Text = string.upper(string.format("Location: %s    Time limit: %d:%02d", PLACE_NAMES[data.place] or "the house", math.floor(t / 60), t % 60))
+	else
+		footer.Text = string.upper("Location: " .. (PLACE_NAMES[data.place] or "the house"))
+	end
 end
 
 local function flip()
@@ -13364,49 +13621,75 @@ end
 local function renderNotes()
 	Theme.clear(notesFrame, true)
 	for i, n in notes do
-		local sticky = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(255, 236, 140), LayoutOrder = i, Parent = notesFrame }, { Theme.corner(6), Theme.pad(8) })
-		label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Theme.Serif, TextSize = 14, TextColor3 = Theme.Ink, TextXAlignment = Enum.TextXAlignment.Left, Text = "Note found " .. n.where .. ":\n" .. n.text, Parent = sticky })
+		-- a scrap of yellow notepaper, slightly askew, pinned on
+		local sticky = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(248, 228, 140), Rotation = (i % 2 == 0) and 1.2 or -1.4, LayoutOrder = i, Parent = notesFrame }, {
+			Theme.corner(1),
+			Theme.stroke(Color3.fromRGB(150, 120, 50), 1, 0.6),
+			make("UIPadding", { PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+		})
+		Theme.texture(sticky, Theme.Textures.AgedPaper, { transparency = 0.7, tile = 160 })
+		make("Frame", { Name = "Pin", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, -8), Size = UDim2.fromOffset(12, 12), BackgroundColor3 = Theme.Red, ZIndex = 3, Parent = sticky }, { Theme.corner(6), Theme.stroke(Color3.fromRGB(60, 10, 10), 1, 0.3) })
+		label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Theme.Hand, TextSize = 19, TextColor3 = Color3.fromRGB(40, 40, 90), TextXAlignment = Enum.TextXAlignment.Left, Text = "Found " .. n.where .. ":\n" .. n.text, Parent = sticky })
 	end
 	notesFrame.Visible = #notes > 0
 end
 
+-- A red wax seal with the monogram, edged with little drips.
+local function waxSeal(parent: Instance)
+	local seal = make("Frame", { Name = "WaxSeal", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 6, 0, -8), Size = UDim2.fromOffset(58, 58), BackgroundTransparency = 1, ZIndex = 3, Parent = parent })
+	for i = 0, 9 do
+		local a = i / 10 * math.pi * 2
+		make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, math.cos(a) * 24, 0.5, math.sin(a) * 24), Size = UDim2.fromOffset(16, 16), BackgroundColor3 = Color3.fromRGB(128, 22, 30), Rotation = i * 23, ZIndex = 3, Parent = seal }, { Theme.corner(8) })
+	end
+	local disc = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(50, 50), BackgroundColor3 = Color3.fromRGB(150, 28, 36), ZIndex = 4, Parent = seal }, { Theme.corner(25) })
+	make("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 200, 200), Color3.fromRGB(150, 150, 150)), Rotation = 60, Parent = disc })
+	make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(38, 38), BackgroundTransparency = 1, ZIndex = 5, Parent = disc }, { Theme.corner(19), Theme.stroke(Color3.fromRGB(90, 10, 16), 1.5, 0.2) })
+	label({ Size = UDim2.fromScale(1, 1), Font = Theme.Serif, TextSize = 17, TextColor3 = Color3.fromRGB(95, 12, 18), Text = "TG", ZIndex = 6, Parent = disc })
+end
+
 function Card.init(gui: ScreenGui)
+	-- Card stock: a thin brass edge round real paper
 	card = make("Frame", {
 		Name = "TaskCard",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.46),
-		Size = UDim2.fromOffset(560, 380),
-		BackgroundColor3 = Theme.Gold,
+		Size = UDim2.fromOffset(580, 400),
+		BackgroundColor3 = Theme.GoldDeep,
 		Visible = false,
-		ClipsDescendants = true,
+		ClipsDescendants = false,
 		Parent = gui,
-	}, { Theme.corner(14) })
-	inner = make("Frame", { Name = "Inner", Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), BackgroundColor3 = Theme.Cream, Parent = card }, { Theme.corner(10), Theme.pad(20) })
-	-- Gold star emblem
-	local emblem = make("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -4), Size = UDim2.fromOffset(42, 42), BackgroundColor3 = Theme.Gold, Rotation = 45, Parent = inner }, { Theme.corner(4) })
-	make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Gold, Rotation = -45, Parent = emblem })
-	label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Rotation = -45, Font = Theme.Title, TextSize = 16, TextColor3 = Theme.Red, Text = "TG", Parent = emblem })
+	}, { Theme.corner(4), Theme.stroke(Color3.fromRGB(60, 40, 20), 1, 0.3) })
+	inner = make("Frame", { Name = "Inner", Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8), BackgroundColor3 = Theme.Cream, ClipsDescendants = true, Parent = card }, { Theme.corner(2), make("UIPadding", { PaddingTop = UDim.new(0, 22), PaddingBottom = UDim.new(0, 18), PaddingLeft = UDim.new(0, 28), PaddingRight = UDim.new(0, 28) }) })
+	local paper = Theme.texture(inner, Theme.Textures.Paper, { stretch = true })
+	paper.Position = UDim2.fromOffset(-28, -22)
+	paper.Size = UDim2.new(1, 56, 1, 40)
+	-- printed double rule just inside the edge
+	make("Frame", { Name = "PrintedBorder", Position = UDim2.fromOffset(-18, -12), Size = UDim2.new(1, 36, 1, 22), BackgroundTransparency = 1, ZIndex = 1, Parent = inner }, { Theme.stroke(Color3.fromRGB(150, 40, 46), 1, 0.35) })
+	make("Frame", { Name = "PrintedBorder", Position = UDim2.fromOffset(-14, -8), Size = UDim2.new(1, 28, 1, 14), BackgroundTransparency = 1, ZIndex = 1, Parent = inner }, { Theme.stroke(Color3.fromRGB(150, 40, 46), 1, 0.7) })
+	waxSeal(card)
 
-	sideLabel = label({ Size = UDim2.new(1, -60, 0, 20), Font = Theme.Bold, TextSize = 14, TextColor3 = Theme.Red, TextXAlignment = Enum.TextXAlignment.Left, Text = "TASK", Parent = inner })
-	titleLabel = label({ Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, -60, 0, 40), Font = Theme.Title, TextSize = 30, TextColor3 = Theme.Navy, TextXAlignment = Enum.TextXAlignment.Left, Text = "", Parent = inner })
-	bodyLabel = label({ Position = UDim2.fromOffset(0, 70), Size = UDim2.new(1, 0, 1, -140), Font = Theme.Serif, TextSize = 19, TextColor3 = Theme.Ink, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = "", Parent = inner })
-	footer = label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -44), Size = UDim2.new(1, 0, 0, 20), Font = Theme.Bold, TextSize = 13, TextColor3 = Color3.fromRGB(130, 100, 70), TextXAlignment = Enum.TextXAlignment.Left, Text = "", Parent = inner })
-	flipButton = Theme.button({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(170, 38), Text = "FLIP CARD", BackgroundColor3 = Theme.Navy, Parent = inner })
-	local close = Theme.button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(130, 38), Text = "GOT IT", Parent = inner })
+	sideLabel = label({ Size = UDim2.new(1, -60, 0, 18), Font = Theme.Title, TextSize = 15, TextColor3 = Color3.fromRGB(150, 40, 46), TextXAlignment = Enum.TextXAlignment.Left, Text = "TASK", Parent = inner })
+	titleLabel = label({ Position = UDim2.fromOffset(0, 20), Size = UDim2.new(1, -60, 0, 40), Font = Theme.Serif, TextSize = 28, TextColor3 = Theme.Ink, TextXAlignment = Enum.TextXAlignment.Left, Text = "", Parent = inner })
+	Theme.rule(inner, UDim2.fromOffset(0, 64), UDim2.new(1, 0, 0, 1), Color3.fromRGB(150, 40, 46), 0.4)
+	bodyLabel = label({ Position = UDim2.fromOffset(0, 76), Size = UDim2.new(1, 0, 1, -150), Font = Theme.Type, TextSize = 19, LineHeight = 1.12, TextColor3 = Theme.Ink, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = "", Parent = inner })
+	Theme.rule(inner, UDim2.new(0, 0, 1, -66), UDim2.new(1, 0, 0, 1), Color3.fromRGB(150, 40, 46), 0.6)
+	footer = label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -44), Size = UDim2.new(1, 0, 0, 18), Font = Theme.Mono, TextSize = 12, TextColor3 = Color3.fromRGB(120, 90, 70), TextXAlignment = Enum.TextXAlignment.Left, Text = "", Parent = inner })
+	flipButton = Theme.button({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(160, 36), Text = "FLIP CARD", BackgroundColor3 = Color3.fromRGB(46, 40, 48), Parent = inner })
+	local close = Theme.button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(130, 36), Text = "GOT IT", Parent = inner })
 	flipButton.Activated:Connect(flip)
 	close.Activated:Connect(function()
 		card.Visible = false
 		reopen.Visible = data ~= nil
 	end)
 
-	reopen = Theme.button({ Name = "ReopenCard", AnchorPoint = Vector2.new(0, 0), Position = UDim2.fromOffset(12, 120), Size = UDim2.fromOffset(120, 40), Text = "TASK CARD", BackgroundColor3 = Theme.Gold, TextColor3 = Theme.Navy, Visible = false, Parent = gui })
+	reopen = Theme.button({ Name = "ReopenCard", AnchorPoint = Vector2.new(0, 0), Position = UDim2.fromOffset(12, 122), Size = UDim2.fromOffset(156, 38), Text = "TASK CARD", BackgroundColor3 = Color3.fromRGB(232, 222, 200), TextColor3 = Theme.Ink, Visible = false, Parent = gui })
 	reopen.Activated:Connect(function()
 		if data then
 			Theme.pop(card)
 		end
 	end)
 
-	notesFrame = make("Frame", { Name = "FoundNotes", Position = UDim2.fromOffset(12, 168), Size = UDim2.fromOffset(260, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false, Parent = gui }, { Theme.list(6) })
+	notesFrame = make("Frame", { Name = "FoundNotes", Position = UDim2.fromOffset(14, 176), Size = UDim2.fromOffset(250, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false, Parent = gui }, { Theme.list(14) })
 end
 
 function Card.show(d: { [string]: any })
@@ -13433,7 +13716,7 @@ function Card.hide()
 end
 
 return Card
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000045"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- In-task controls: the DROP button / F key while carrying, and aiming
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000046"><Properties><string name="Name">Controls</string><ProtectedString name="Source"><![CDATA[-- In-task controls: the DROP button / F key while carrying, and aiming
 -- throwable tools at where you click or tap.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -13449,7 +13732,6 @@ local Controls = {}
 
 function Controls.init(gui: ScreenGui)
 	local drop = Theme.button({ Name = "Drop", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -24, 1, -100), Size = UDim2.fromOffset(150, 56), TextSize = 22, Text = "DROP (F)", Visible = false, Parent = gui })
-	Theme.stroke(Theme.Gold, 2).Parent = drop
 
 	local function sendDrop()
 		if player:GetAttribute("Carrying") then
@@ -13514,7 +13796,7 @@ function Controls.init(gui: ScreenGui)
 end
 
 return Controls
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000046"><Properties><string name="Name">EntryView</string><ProtectedString name="Source"><![CDATA[-- Renders a judged entry (text, drawing or build) into a frame.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000047"><Properties><string name="Name">EntryView</string><ProtectedString name="Source"><![CDATA[-- Renders a judged entry (text, drawing or build) into a frame.
 
 local Theme = require(script.Parent.Theme)
 
@@ -13609,8 +13891,12 @@ function EntryView.render(parent: GuiObject, entry: { [string]: any }?)
 end
 
 return EntryView
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000047"><Properties><string name="Name">Hud</string><ProtectedString name="Source"><![CDATA[-- Always-on HUD: status bar with timer, task hint line, countdown splash,
--- host speech bubble and toasts.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000048"><Properties><string name="Name">Hud</string><ProtectedString name="Source"><![CDATA[-- Always-on HUD, styled like broadcast graphics:
+--   * status strip (top centre): monogram, what's happening, a recessed
+--     clock that turns signal-red and pulses in the last ten seconds
+--   * hint line (task progress), countdown splash
+--   * lower third for whoever is speaking (name plate + text)
+--   * toasts with a coloured edge (bottom right)
 
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -13623,8 +13909,10 @@ local Hud = {}
 
 local gui: ScreenGui
 local statusText: TextLabel
+local timerBox: Frame
 local timerText: TextLabel
-local hint: TextLabel
+local hint: Frame
+local hintText: TextLabel
 local splash: TextLabel
 local speech: Frame
 local speechName: TextLabel
@@ -13639,80 +13927,95 @@ local toastOrder = 0
 
 function Hud.init(screen: ScreenGui)
 	gui = screen
+	-- Status strip
 	local bar = make("Frame", {
 		Name = "Status",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 8),
-		Size = UDim2.fromOffset(460, 46),
-		BackgroundColor3 = Theme.Navy,
-		BackgroundTransparency = 0.1,
+		Size = UDim2.fromOffset(500, 50),
+		BackgroundColor3 = Theme.Panel,
+		BackgroundTransparency = 0.04,
 		Parent = gui,
-	}, { Theme.corner(14), Theme.stroke(Theme.Gold, 2) })
-	statusText = label({ Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -110, 1, 0), Font = Theme.Title, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = "TASKGAMES", Parent = bar })
-	timerText = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 0), Size = UDim2.new(0, 84, 1, 0), Font = Theme.Title, TextSize = 26, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Right, Text = "", Parent = bar })
+	}, { Theme.corner(4), Theme.stroke(Color3.new(0, 0, 0), 1, 0.3) })
+	Theme.surface(bar, { corner = 4, hairline = false })
+	Theme.rule(bar, UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 2), Theme.Gold, 0.1)
+	Theme.monogram(bar, 34, { Position = UDim2.new(0, 9, 0.5, 1) })
+	statusText = label({ Position = UDim2.fromOffset(52, 1), Size = UDim2.new(1, -160, 1, 0), Font = Theme.Title, TextSize = 21, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = "TASKGAMES", Parent = bar })
+	timerBox = make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 1), Size = UDim2.fromOffset(92, 36), BackgroundColor3 = Color3.fromRGB(10, 10, 14), Parent = bar }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.55) })
+	timerText = label({ Size = UDim2.fromScale(1, 1), Font = Theme.Mono, TextSize = 24, TextColor3 = Theme.Gold, Text = "", Parent = timerBox })
 
-	roleBadge = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 58), Size = UDim2.fromOffset(260, 22), Font = Theme.Bold, TextSize = 14, TextColor3 = Theme.Gold, Text = "", Parent = gui })
+	roleBadge = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 62), Size = UDim2.fromOffset(320, 20), Font = Theme.Title, TextSize = 15, TextColor3 = Theme.Gold, Text = "", Parent = gui })
 
-	hint = label({
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -130),
-		Size = UDim2.fromOffset(620, 34),
-		BackgroundColor3 = Theme.Navy,
-		BackgroundTransparency = 0.25,
-		Font = Theme.Bold,
-		TextSize = 17,
-		Text = "",
-		Visible = false,
-		Parent = gui,
+	-- Hint line: dark strip with brass ends
+	hint = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -132), Size = UDim2.fromOffset(640, 36), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.15, Visible = false, Parent = gui }, { Theme.corner(3) })
+	Theme.rule(hint, UDim2.fromOffset(0, 0), UDim2.new(0, 3, 1, 0), Theme.Gold)
+	Theme.rule(hint, UDim2.new(1, -3, 0, 0), UDim2.new(0, 3, 1, 0), Theme.Gold)
+	hintText = label({ Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -28, 1, 0), Font = Theme.Title, TextSize = 18, TextColor3 = Theme.Cream, Text = "", Parent = hint })
+
+	splash = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(900, 170), Font = Theme.Title, TextSize = 120, TextColor3 = Theme.Cream, TextStrokeTransparency = 0.2, TextStrokeColor3 = Color3.fromRGB(20, 12, 14), Visible = false, Parent = gui })
+	make("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 240, 200), Theme.Gold), Rotation = 90, Parent = splash })
+
+	-- Lower third
+	speech = make("Frame", { Name = "Speech", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -22), Size = UDim2.new(0.6, 0, 0, 92), BackgroundTransparency = 1, Visible = false, Parent = gui })
+	make("UISizeConstraint", { MinSize = Vector2.new(360, 0), MaxSize = Vector2.new(780, 200), Parent = speech })
+	local plate = make("Frame", { Name = "NamePlate", Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Red, ZIndex = 2, Parent = speech }, {
+		Theme.corner(2),
+		make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 14) }),
 	})
-	Theme.corner(10).Parent = hint
-
-	splash = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(800, 160), Font = Theme.Title, TextSize = 110, TextColor3 = Theme.Gold, TextStrokeTransparency = 0, TextStrokeColor3 = Theme.Red, Visible = false, Parent = gui })
-
-	speech = make("Frame", { Name = "Speech", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -20), Size = UDim2.new(0.62, 0, 0, 98), BackgroundColor3 = Theme.Navy, BackgroundTransparency = 0.05, Visible = false, Parent = gui }, { Theme.corner(16), Theme.stroke(Theme.Gold, 2), Theme.pad(12) })
-	make("UISizeConstraint", { MinSize = Vector2.new(320, 0), MaxSize = Vector2.new(760, 200), Parent = speech })
-	speechName = label({ Size = UDim2.new(1, 0, 0, 20), Font = Theme.Title, TextSize = 18, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Left, Text = "", Parent = speech })
-	speechText = label({ Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 1, -24), TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = "", Parent = speech })
+	speechName = label({ Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, Font = Theme.Title, TextSize = 18, TextColor3 = Theme.White, TextWrapped = false, Text = "", ZIndex = 3, Parent = plate })
+	local strip = make("Frame", { Name = "Strip", Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 1, -26), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.04, Parent = speech }, { Theme.corner(3) })
+	Theme.surface(strip, { corner = 3, hairline = false })
+	Theme.rule(strip, UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 2), Theme.Gold, 0.1)
+	speechText = label({ Position = UDim2.fromOffset(16, 12), Size = UDim2.new(1, -32, 1, -18), Font = Theme.Body, TextSize = 18, TextColor3 = Theme.White, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = "", Parent = strip })
 
 	toasts = make("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -170), Size = UDim2.fromOffset(330, 320), BackgroundTransparency = 1, Parent = gui }, {
 		make("UIListLayout", { Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Bottom, HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 
+	local lastPulse = -1
 	RunService.RenderStepped:Connect(function()
 		if hideTimer then
-			timerText.Text = "??"
-			timerText.TextColor3 = Theme.Gold
+			timerText.Text = "--:--"
+			timerText.TextColor3 = Theme.Muted
 		elseif endsAt then
 			local left = math.max(0, endsAt - workspace:GetServerTimeNow())
 			timerText.Text = string.format("%d:%02d", math.floor(left / 60), math.floor(left % 60))
-			timerText.TextColor3 = left <= 10 and Color3.fromRGB(255, 100, 100) or Theme.Gold
+			local urgent = left <= 10 and left > 0
+			timerText.TextColor3 = urgent and Theme.Signal or Theme.Gold
+			local whole = math.floor(left)
+			if urgent and whole ~= lastPulse then
+				lastPulse = whole
+				timerText.TextSize = 30
+				TweenService:Create(timerText, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextSize = 24 }):Play()
+			end
 		else
 			timerText.Text = ""
 		end
+		timerBox.Visible = timerText.Text ~= ""
 	end)
 end
 
 function Hud.status(text: string, ends: number?, hidden: boolean?)
-	statusText.Text = text
+	statusText.Text = string.upper(text)
 	endsAt = ends
 	hideTimer = hidden == true
 end
 
 function Hud.hint(text: string)
-	hint.Text = text
+	hintText.Text = text
 	hint.Visible = text ~= ""
 end
 
 function Hud.role(text: string)
-	roleBadge.Text = text
+	roleBadge.Text = string.upper(text)
 end
 
 function Hud.splash(text: string, seconds: number, size: number?)
-	splash.Text = text
-	splash.TextSize = size or 110
+	splash.Text = string.upper(text)
+	splash.TextSize = size or 120
 	Theme.pop(splash)
 	task.delay(seconds, function()
-		if splash.Text == text then
+		if splash.Text == string.upper(text) then
 			splash.Visible = false
 		end
 	end)
@@ -13721,7 +14024,7 @@ end
 function Hud.speak(name: string, text: string)
 	speechToken += 1
 	local token = speechToken
-	speechName.Text = name
+	speechName.Text = string.upper(name)
 	speechText.Text = ""
 	Theme.pop(speech)
 	task.spawn(function()
@@ -13742,7 +14045,19 @@ end
 
 function Hud.toast(text: string, color: Color3?)
 	toastOrder += 1
-	local frame = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.Navy, BackgroundTransparency = 0.1, LayoutOrder = toastOrder, Parent = toasts }, { Theme.corner(10), Theme.stroke(color or Theme.Gold, 1), Theme.pad(9) })
+	-- the coloured edge is a hard stop in the background gradient
+	local accent = color or Theme.Gold
+	local frame = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.06, LayoutOrder = toastOrder, Parent = toasts }, {
+		Theme.corner(3),
+		Theme.stroke(Color3.new(0, 0, 0), 1, 0.4),
+		make("UIPadding", { PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 9), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 10) }),
+		make("UIGradient", { Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, accent),
+			ColorSequenceKeypoint.new(0.013, accent),
+			ColorSequenceKeypoint.new(0.014, Theme.Panel),
+			ColorSequenceKeypoint.new(1, Theme.Navy),
+		}) }),
+	})
 	local t = label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Text = text, Parent = frame })
 	task.delay(4.5, function()
 		local info = TweenInfo.new(0.4)
@@ -13766,7 +14081,7 @@ function Hud.toast(text: string, color: Color3?)
 end
 
 return Hud
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000048"><Properties><string name="Name">Inputs</string><ProtectedString name="Source"><![CDATA[-- Task input panels driven by the server's "TaskInput" event:
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000049"><Properties><string name="Name">Inputs</string><ProtectedString name="Source"><![CDATA[-- Task input panels driven by the server's "TaskInput" event:
 --   text, number, draw, quiz, button, kick, build, close.
 -- Unsent text/number/drawing answers are submitted automatically on close.
 
@@ -13804,15 +14119,15 @@ local function close(autoSubmit: boolean)
 		fn()
 	end
 	table.clear(cleanup)
-	Theme.clear(panel)
+	Theme.clear(panel, true)
 	panel.Visible = false
 	current = nil
 end
 
 local function frame(size: UDim2, title: string): Frame
-	Theme.clear(panel)
+	Theme.clear(panel, true)
 	panel.Size = size
-	local heading = label({ Size = UDim2.new(1, 0, 0, 28), Font = Theme.Title, TextSize = 22, TextColor3 = Theme.Gold, Text = title, Parent = panel })
+	local heading = label({ Size = UDim2.new(1, 0, 0, 28), Font = Theme.Title, TextSize = 22, TextColor3 = Theme.Gold, Text = string.upper(title), Parent = panel })
 	heading.Name = "Heading"
 	local body = make("Frame", { Name = "Body", Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 1, -34), BackgroundTransparency = 1, Parent = panel })
 	Theme.pop(panel)
@@ -13822,7 +14137,7 @@ end
 local function textMode(spec)
 	local body = frame(UDim2.fromOffset(520, 230), "YOUR ANSWER")
 	local maxLength = spec.maxLength or 150
-	local box = make("TextBox", { Size = UDim2.new(1, 0, 1, -50), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Serif, TextSize = 18, TextWrapped = true, MultiLine = true, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, PlaceholderText = spec.placeholder or "Type here...", Text = "", Parent = body }, { Theme.corner(8), Theme.pad(8) })
+	local box = make("TextBox", { Size = UDim2.new(1, 0, 1, -50), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Serif, TextSize = 18, TextWrapped = true, MultiLine = true, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, PlaceholderText = spec.placeholder or "Type here...", Text = "", Parent = body }, { Theme.corner(2), Theme.stroke(Theme.GoldDeep, 1, 0.3), Theme.pad(8) })
 	local counter = label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromOffset(200, 40), TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Theme.Muted, Text = "0 / " .. maxLength, Parent = body })
 	local send = Theme.button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(140, 40), Text = "SUBMIT", Parent = body })
 	local lastSent = nil
@@ -13845,7 +14160,7 @@ end
 
 local function numberMode(spec)
 	local body = frame(UDim2.fromOffset(380, 150), spec.prompt or "YOUR GUESS")
-	local box = make("TextBox", { Size = UDim2.new(1, -150, 0, 48), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Title, TextSize = 28, ClearTextOnFocus = false, PlaceholderText = "0", Text = "", Parent = body }, { Theme.corner(8) })
+	local box = make("TextBox", { Size = UDim2.new(1, -150, 0, 48), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Mono, TextSize = 28, ClearTextOnFocus = false, PlaceholderText = "0", Text = "", Parent = body }, { Theme.corner(2), Theme.stroke(Theme.GoldDeep, 1, 0.3) })
 	local send = Theme.button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(140, 48), Text = "SUBMIT", Parent = body })
 	local note = label({ Position = UDim2.fromOffset(0, 56), Size = UDim2.new(1, 0, 0, 40), TextColor3 = Theme.Muted, TextSize = 14, Text = "You can change your guess until time is up.", Parent = body })
 	local lastSent = nil
@@ -13973,12 +14288,12 @@ local function quizMode(spec)
 	local scroll = make("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -52), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = body }, { Theme.list(10) })
 	local answers = {}
 	for i, q in qs do
-		local block = make("Frame", { Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.PanelLight, LayoutOrder = i, Parent = scroll }, { Theme.corner(8), Theme.pad(8), Theme.list(6) })
+		local block = make("Frame", { Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.PanelLight, LayoutOrder = i, Parent = scroll }, { Theme.corner(3), Theme.stroke(Theme.Line, 1, 0.4), Theme.pad(8), Theme.list(6) })
 		label({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Font = Theme.Bold, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Text = i .. ". " .. q.q, LayoutOrder = 0, Parent = block })
 		local row = make("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, LayoutOrder = 1, Parent = block }, { make("UIGridLayout", { CellSize = UDim2.new(0.25, -6, 0, 34), CellPadding = UDim2.fromOffset(6, 0) }) })
 		local buttons = {}
 		for j, opt in q.options or {} do
-			local b = make("TextButton", { Text = tostring(opt), Font = Theme.Body, TextSize = 14, TextWrapped = true, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, Parent = row }, { Theme.corner(6) })
+			local b = make("TextButton", { Text = tostring(opt), Font = Theme.Body, TextSize = 14, TextWrapped = true, AutoButtonColor = false, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, Parent = row }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.65) })
 			buttons[j] = b
 			b.Activated:Connect(function()
 				answers[i] = j
@@ -14018,8 +14333,8 @@ end
 
 local function kickMode()
 	local body = frame(UDim2.fromOffset(300, 150), "KICK")
-	local barBack = make("Frame", { Size = UDim2.new(1, 0, 0, 18), BackgroundColor3 = Theme.PanelLight, Parent = body }, { Theme.corner(9) })
-	local bar = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Theme.Gold, Parent = barBack }, { Theme.corner(9) })
+	local barBack = make("Frame", { Size = UDim2.new(1, 0, 0, 18), BackgroundColor3 = Theme.PanelLight, Parent = body }, { Theme.corner(2) })
+	local bar = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Theme.Gold, Parent = barBack }, { Theme.corner(2) })
 	local b = Theme.button({ Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, 0, 0, 60), TextSize = 28, Text = "HOLD TO KICK (K)", Parent = body })
 	local charging, started = false, 0
 	local function power(): number
@@ -14069,7 +14384,7 @@ local function buildMode(spec)
 	local function group(names: { string }, key: string, width: number)
 		local buttons = {}
 		for i, n in names do
-			local b = make("TextButton", { Size = UDim2.fromOffset(width, 34), Text = n, Font = Theme.Bold, TextSize = 12, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = #row:GetChildren(), Parent = row }, { Theme.corner(6) })
+			local b = make("TextButton", { Size = UDim2.fromOffset(width, 34), Text = n, Font = Theme.Title, TextSize = 13, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = #row:GetChildren(), Parent = row }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.65) })
 			buttons[i] = b
 			b.Activated:Connect(function()
 				state[key] = i
@@ -14095,7 +14410,7 @@ local function buildMode(spec)
 			end
 		end)
 	end
-	local rot = make("TextButton", { Size = UDim2.fromOffset(54, 34), Text = "ROT (R)", Font = Theme.Bold, TextSize = 11, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = 200, Parent = row }, { Theme.corner(6) })
+	local rot = make("TextButton", { Size = UDim2.fromOffset(54, 34), Text = "ROT (R)", Font = Theme.Bold, TextSize = 11, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = 200, Parent = row }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.65) })
 	local rem = make("TextButton", { Size = UDim2.fromOffset(64, 34), Text = "REMOVE", Font = Theme.Bold, TextSize = 11, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = 201, Parent = row }, { Theme.corner(6) })
 	rot.Activated:Connect(function()
 		state.rot = (state.rot + 1) % 4
@@ -14154,7 +14469,9 @@ end
 
 function Inputs.init(screen: ScreenGui)
 	gui = screen
-	panel = make("Frame", { Name = "TaskInput", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -150), Size = UDim2.fromOffset(500, 220), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, Visible = false, Parent = gui }, { Theme.corner(14), Theme.stroke(Theme.Gold, 2), Theme.pad(12) })
+	panel = make("Frame", { Name = "TaskInput", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -150), Size = UDim2.fromOffset(500, 220), BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, Visible = false, Parent = gui }, { Theme.corner(5), Theme.stroke(Color3.new(0, 0, 0), 2, 0.25), Theme.pad(14) })
+	Theme.surface(panel, { corner = 5 })
+	Theme.brackets(panel, 6, 12)
 end
 
 function Inputs.handle(spec: { [string]: any })
@@ -14187,7 +14504,7 @@ function Inputs.handle(spec: { [string]: any })
 end
 
 return Inputs
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000049"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- The TASKGAMES menu: gamepasses and roles, parties and private games, help.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004A"><Properties><string name="Name">Lobby</string><ProtectedString name="Source"><![CDATA[-- The TASKGAMES menu: gamepasses and roles, parties and private games, help.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14226,9 +14543,7 @@ local function isFriend(p: Player): boolean
 end
 
 local function section(title: string, order: number): Frame
-	local f = make("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.PanelLight, LayoutOrder = order, Parent = body }, { Theme.corner(10), Theme.pad(10), Theme.list(6) })
-	label({ Size = UDim2.new(1, 0, 0, 22), Font = Theme.Title, TextSize = 18, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Left, Text = title, LayoutOrder = 0, Parent = f })
-	return f
+	return Theme.section(body, title, order)
 end
 
 local function line(parent: Instance, text: string, order: number, color: Color3?)
@@ -14477,7 +14792,7 @@ local function perksSettings(order: number)
 	if owned.CustomOutfit then
 		local s = section("CUSTOM OUTFIT", order + 1)
 		local on = cos.ownOutfit ~= false
-		line(s, "You still play as your random character (their name), but wear your own avatar's clothes.", 1)
+		line(s, "Wear your own avatar's clothes instead of the outfit wardrobe hands you. (Everyone plays on the standard body so tasks stay fair.)", 1)
 		local t = Theme.button({ Size = UDim2.fromOffset(260, 34), TextSize = 15, Text = on and "Wear my own outfit: ON" or "Wear my own outfit: OFF", BackgroundColor3 = on and Theme.Green or Theme.Navy, LayoutOrder = 2, Parent = s })
 		t.Activated:Connect(function()
 			Net.Request:FireServer("SetOutfit", not on)
@@ -14625,8 +14940,11 @@ end
 render = function()
 	Theme.clear(body, true)
 	for name, b in tabButtons do
-		b.BackgroundColor3 = name == tab and Theme.Gold or Theme.Navy
-		b.TextColor3 = name == tab and Theme.Navy or Theme.White
+		b.TextColor3 = name == tab and Theme.Cream or Theme.Muted
+		local u = b:FindFirstChild("Underline")
+		if u then
+			u.Visible = name == tab
+		end
 	end
 	if tab == "Roles" then
 		rolesTab()
@@ -14645,13 +14963,20 @@ end
 
 function Lobby.init(screen: ScreenGui)
 	gui = screen
-	local toggle = Theme.button({ Name = "MenuButton", Position = UDim2.fromOffset(12, 70), Size = UDim2.fromOffset(140, 40), Text = "TASKGAMES", BackgroundColor3 = Theme.Navy, Parent = gui })
-	Theme.stroke(Theme.Gold, 2).Parent = toggle
+	-- Menu button: a brass-edged plate with the monogram
+	local toggle = Theme.button({ Name = "MenuButton", Position = UDim2.fromOffset(12, 70), Size = UDim2.fromOffset(156, 42), Text = "", BackgroundColor3 = Theme.Panel, Parent = gui })
+	toggle:FindFirstChildOfClass("UIStroke").Color = Theme.Gold
+	toggle:FindFirstChildOfClass("UIStroke").Transparency = 0.3
+	Theme.monogram(toggle, 28, { Position = UDim2.new(0, 7, 0.5, 0) })
+	label({ Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -48, 1, 0), Font = Theme.Title, TextSize = 19, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, Text = "TASKGAMES", Parent = toggle })
 	local content
-	menu, content = Theme.panel(gui, "Menu", UDim2.fromOffset(560, 560), "TASKGAMES")
-	local tabs = make("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Parent = content }, { Theme.list(6, true) })
+	menu, content = Theme.panel(gui, "Menu", UDim2.fromOffset(600, 600), "TASKGAMES")
+	-- Tabs: text with a brass underline under the open one
+	local tabs = make("Frame", { Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Parent = content }, { Theme.list(2, true) })
+	Theme.rule(content, UDim2.fromOffset(0, 36), UDim2.new(1, 0, 0, 1), Theme.Line, 0.2)
 	for i, name in { "Roles", "Shop", "Party", "Stats", "Help" } do
-		local b = Theme.button({ Size = UDim2.fromOffset(100, 34), Text = string.upper(name), TextSize = 15, LayoutOrder = i, Parent = tabs })
+		local b = make("TextButton", { Size = UDim2.new(0.2, -2, 1, 0), BackgroundTransparency = 1, AutoButtonColor = false, Font = Theme.Title, TextSize = 17, TextColor3 = Theme.Muted, Text = string.upper(name), LayoutOrder = i, Parent = tabs })
+		make("Frame", { Name = "Underline", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.new(0.7, 0, 0, 3), BackgroundColor3 = Theme.Gold, BorderSizePixel = 0, Visible = false, Parent = b })
 		tabButtons[name] = b
 		b.Activated:Connect(function()
 			tab = name
@@ -14661,11 +14986,11 @@ function Lobby.init(screen: ScreenGui)
 			render()
 		end)
 	end
-	local close = Theme.button({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -40), Size = UDim2.fromOffset(36, 32), Text = "X", BackgroundColor3 = Theme.Navy, Parent = content })
+	local close = Theme.ghostButton({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -62), Size = UDim2.fromOffset(34, 30), Text = "X", TextSize = 16, Parent = content })
 	close.Activated:Connect(function()
 		menu.Visible = false
 	end)
-	body = make("ScrollingFrame", { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 1, -44), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = content }, { Theme.list(8) })
+	body = make("ScrollingFrame", { Position = UDim2.fromOffset(0, 48), Size = UDim2.new(1, 0, 1, -48), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = Theme.Gold, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = content }, { Theme.list(8) })
 	toggle.Activated:Connect(function()
 		if menu.Visible then
 			menu.Visible = false
@@ -14675,7 +15000,8 @@ function Lobby.init(screen: ScreenGui)
 		end
 	end)
 
-	invitePopup = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 90), Size = UDim2.fromOffset(380, 110), BackgroundColor3 = Theme.Panel, Visible = false, Parent = gui }, { Theme.corner(12), Theme.stroke(Theme.Gold, 2), Theme.pad(10) })
+	invitePopup = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 90), Size = UDim2.fromOffset(400, 116), BackgroundColor3 = Theme.Panel, Visible = false, Parent = gui }, { Theme.corner(5), Theme.stroke(Theme.Gold, 1, 0.3), Theme.pad(12) })
+	Theme.surface(invitePopup, { corner = 5, hairline = false })
 end
 
 function Lobby.passes(data: { [string]: any })
@@ -14737,7 +15063,7 @@ function Lobby.invite(data: { [string]: any })
 end
 
 return Lobby
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004A"><Properties><string name="Name">Replay</string><ProtectedString name="Source"><![CDATA[-- Studio replays, the prize reveal card, and solo mode.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004B"><Properties><string name="Name">Replay</string><ProtectedString name="Source"><![CDATA[-- Studio replays, the prize reveal card, and solo mode.
 --   Replay {ghost, frames, speed, seconds, name, title} | {close}
 --     The server creates a ghost avatar; this moves it along the recorded
 --     path locally (smooth, no network jitter) and films it with a TV-style
@@ -14792,18 +15118,27 @@ function Replay.init(screen: ScreenGui)
 	dot = make("Frame", { Position = UDim2.new(0, 28, 0.035, 0), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = Color3.fromRGB(255, 40, 60), ZIndex = 41, Parent = overlay }, { Theme.corner(9) })
 	label({ Position = UDim2.new(0, 54, 0.025, 0), Size = UDim2.fromOffset(200, 34), Font = Theme.Title, TextSize = 30, TextXAlignment = Enum.TextXAlignment.Left, Text = "REPLAY", ZIndex = 41, Parent = overlay })
 	titleLabel = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0.025, 0), Size = UDim2.fromOffset(420, 34), Font = Theme.Title, TextSize = 24, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Right, Text = "", ZIndex = 41, Parent = overlay })
-	local plate = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 28, 0.86, 0), Size = UDim2.fromOffset(0, 54), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, ZIndex = 41, Parent = overlay }, { Theme.corner(10), Theme.stroke(Theme.Gold, 2), Theme.pad(10) })
-	make("UIGradient", { Color = ColorSequence.new(Theme.PanelLight, Theme.Panel), Rotation = 90, Parent = plate })
+	local plate = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 28, 0.86, 0), Size = UDim2.fromOffset(0, 54), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Red, ZIndex = 41, Parent = overlay }, { Theme.corner(2), make("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18), PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10) }) })
 	nameLabel = label({ Size = UDim2.fromOffset(0, 34), AutomaticSize = Enum.AutomaticSize.X, Font = Theme.Title, TextSize = 30, TextWrapped = false, Text = "", ZIndex = 42, Parent = plate })
 
-	-- Prize reveal: a big cream card with the item and its value
-	prizeCard = make("Frame", { Name = "PrizeReveal", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(560, 330), BackgroundColor3 = Theme.Cream, Visible = false, ZIndex = 30, Parent = gui }, { Theme.corner(18), Theme.stroke(Theme.Gold, 4) })
-	prizeQuestion = label({ Position = UDim2.fromOffset(24, 16), Size = UDim2.new(1, -48, 0, 44), Font = Theme.Serif, TextSize = 16, TextColor3 = Theme.Ink, Text = "", ZIndex = 31, Parent = prizeCard })
-	prizeName = label({ Position = UDim2.fromOffset(24, 66), Size = UDim2.new(1, -48, 0, 34), Font = Theme.Title, TextSize = 26, TextColor3 = Color3.fromRGB(150, 40, 70), Text = "", ZIndex = 31, Parent = prizeCard })
-	prizeItem = label({ Position = UDim2.fromOffset(24, 104), Size = UDim2.new(1, -48, 0, 90), Font = Theme.Title, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 31, Parent = prizeCard })
-	prizeBadge = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 206), Size = UDim2.fromOffset(240, 100), BackgroundColor3 = Theme.Gold, ZIndex = 31, Parent = prizeCard }, { Theme.corner(50), Theme.stroke(Color3.fromRGB(150, 100, 20), 3) })
-	prizeValue = label({ Size = UDim2.fromScale(1, 1), Font = Theme.Title, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 32, Parent = prizeBadge })
-	make("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16), Parent = prizeValue })
+	-- Prize reveal: a sheet of paper stock with the item typed on it and a
+	-- brass plaque for its value
+	prizeCard = make("Frame", { Name = "PrizeReveal", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(580, 340), BackgroundColor3 = Theme.GoldDeep, Visible = false, ZIndex = 30, Parent = gui }, { Theme.corner(4), Theme.stroke(Color3.fromRGB(60, 40, 20), 1, 0.3) })
+	local sheet = make("Frame", { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8), BackgroundColor3 = Theme.Cream, ClipsDescendants = true, ZIndex = 30, Parent = prizeCard }, { Theme.corner(2) })
+	local paper = Theme.texture(sheet, Theme.Textures.Paper, { stretch = true })
+	paper.ZIndex = 30
+	make("Frame", { Position = UDim2.fromOffset(10, 10), Size = UDim2.new(1, -20, 1, -20), BackgroundTransparency = 1, ZIndex = 31, Parent = sheet }, { Theme.stroke(Color3.fromRGB(150, 40, 46), 1, 0.4) })
+	label({ Position = UDim2.fromOffset(28, 18), Size = UDim2.new(1, -56, 0, 18), Font = Theme.Title, TextSize = 15, TextColor3 = Color3.fromRGB(150, 40, 46), TextXAlignment = Enum.TextXAlignment.Left, Text = "THE PRIZE TASK", ZIndex = 32, Parent = sheet })
+	prizeQuestion = label({ Position = UDim2.fromOffset(28, 38), Size = UDim2.new(1, -56, 0, 44), Font = Theme.Type, TextSize = 15, TextColor3 = Theme.Ink, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = "", ZIndex = 32, Parent = sheet })
+	Theme.rule(sheet, UDim2.fromOffset(28, 86), UDim2.new(1, -56, 0, 1), Color3.fromRGB(150, 40, 46), 0.5).ZIndex = 32
+	prizeName = label({ Position = UDim2.fromOffset(28, 94), Size = UDim2.new(1, -56, 0, 30), Font = Theme.Title, TextSize = 24, TextColor3 = Color3.fromRGB(150, 40, 46), Text = "", ZIndex = 32, Parent = sheet })
+	prizeItem = label({ Position = UDim2.fromOffset(28, 126), Size = UDim2.new(1, -56, 0, 84), Font = Theme.Serif, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 32, Parent = sheet })
+	prizeBadge = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 222), Size = UDim2.fromOffset(280, 84), BackgroundColor3 = Theme.Gold, ZIndex = 33, Parent = sheet }, { Theme.corner(4), Theme.stroke(Color3.fromRGB(110, 80, 30), 2, 0) })
+	make("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 200)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(230, 200, 140)), ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 150, 80)) }), Rotation = 90, Parent = prizeBadge })
+	for _, x in { 0, 1 } do
+		make("Frame", { AnchorPoint = Vector2.new(x, 0.5), Position = UDim2.new(x, x == 0 and 8 or -8, 0.5, 0), Size = UDim2.fromOffset(7, 7), BackgroundColor3 = Color3.fromRGB(120, 90, 40), ZIndex = 34, Parent = prizeBadge }, { Theme.corner(4) })
+	end
+	prizeValue = label({ Position = UDim2.fromOffset(20, 10), Size = UDim2.new(1, -40, 1, -20), Font = Theme.Title, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 34, Parent = prizeBadge })
 end
 
 ---------------------------------------------------------------------------
@@ -14953,7 +15288,7 @@ function Replay.prize(d: { [string]: any })
 		return
 	end
 	prizeQuestion.Text = d.question or ""
-	prizeName.Text = string.upper(d.name or "") .. " BROUGHT IN..."
+	prizeName.Text = string.upper(d.name or "") .. " BROUGHT IN"
 	prizeItem.Text = (d.item and d.item ~= "") and d.item or "...nothing at all"
 	prizeBadge.Visible = false
 	Theme.pop(prizeCard)
@@ -14964,9 +15299,11 @@ function Replay.prize(d: { [string]: any })
 		prizeBadge.Visible = true
 		if d.onBoard then
 			prizeBadge.BackgroundColor3 = Theme.Gold
+			prizeValue.TextColor3 = Theme.Ink
 			prizeValue.Text = "WORTH " .. tostring(d.value)
 		else
-			prizeBadge.BackgroundColor3 = Color3.fromRGB(200, 200, 210)
+			prizeBadge.BackgroundColor3 = Color3.fromRGB(110, 110, 118)
+			prizeValue.TextColor3 = Color3.fromRGB(40, 36, 44)
 			prizeValue.Text = "NOT ON THE BOARD"
 		end
 		local scale = prizeBadge:FindFirstChildOfClass("UIScale") or make("UIScale", { Parent = prizeBadge })
@@ -15019,7 +15356,7 @@ function Replay.solo(d: { [string]: any })
 end
 
 return Replay
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004B"><Properties><string name="Name">Studio</string><ProtectedString name="Source"><![CDATA[-- Studio screens: entry presentations, results, final standings, the human
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004C"><Properties><string name="Name">Studio</string><ProtectedString name="Source"><![CDATA[-- Studio screens: entry presentations, results, final standings, the human
 -- Taskman's judging panel, and the role/spectator tools used during tasks.
 
 local Players = game:GetService("Players")
@@ -15063,12 +15400,19 @@ local function ordinal(n: number?): string
 	return n .. s
 end
 
+-- One scoreboard row: place block, name and detail, points in a recessed box.
 local function row(parent: Instance, order: number, place: number?, name: string, detail: string, right: string, highlight: boolean)
-	local f = make("Frame", { Size = UDim2.new(1, -8, 0, 48), BackgroundColor3 = highlight and Color3.fromRGB(80, 64, 32) or Theme.PanelLight, LayoutOrder = order, Parent = parent }, { Theme.corner(8) })
-	label({ Position = UDim2.fromOffset(8, 0), Size = UDim2.new(0, 48, 1, 0), Font = Theme.Title, TextSize = 20, TextColor3 = place == 1 and Theme.Gold or Theme.White, Text = ordinal(place), Parent = f })
-	label({ Position = UDim2.fromOffset(62, 3), Size = UDim2.new(1, -160, 0, 22), Font = Theme.Bold, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = name, Parent = f })
-	label({ Position = UDim2.fromOffset(62, 24), Size = UDim2.new(1, -160, 0, 20), TextSize = 13, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = detail, Parent = f })
-	label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Size = UDim2.new(0, 90, 1, 0), Font = Theme.Title, TextSize = 20, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Right, Text = right, Parent = f })
+	local first = place == 1
+	local f = make("Frame", { Size = UDim2.new(1, -8, 0, 52), BackgroundColor3 = highlight and Color3.fromRGB(58, 48, 34) or Theme.PanelLight, BackgroundTransparency = 0.1, LayoutOrder = order, Parent = parent }, {
+		Theme.corner(3),
+		Theme.stroke(first and Theme.Gold or Theme.Line, 1, first and 0.2 or 0.5),
+	})
+	local block = make("Frame", { Size = UDim2.new(0, 54, 1, 0), BackgroundColor3 = first and Theme.Gold or Color3.fromRGB(28, 27, 36), Parent = f }, { Theme.corner(3) })
+	label({ Size = UDim2.fromScale(1, 1), Font = Theme.Title, TextSize = 22, TextColor3 = first and Theme.Ink or Theme.Cream, Text = ordinal(place), Parent = block })
+	label({ Position = UDim2.fromOffset(66, 5), Size = UDim2.new(1, -170, 0, 22), Font = Theme.Title, TextSize = 19, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = string.upper(name), Parent = f })
+	label({ Position = UDim2.fromOffset(66, 28), Size = UDim2.new(1, -170, 0, 18), TextSize = 13, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = detail, Parent = f })
+	local box = make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(88, 36), BackgroundColor3 = Color3.fromRGB(12, 12, 16), Parent = f }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.55) })
+	label({ Size = UDim2.fromScale(1, 1), Font = Theme.Mono, TextSize = 18, TextColor3 = Theme.Gold, Text = right, Parent = box })
 end
 
 local function showResults(seconds: number)
@@ -15177,13 +15521,16 @@ function Studio.init(screen: ScreenGui)
 	present, content, presentTitle = Theme.panel(gui, "Present", UDim2.fromOffset(560, 520), "")
 	presentView = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = content })
 
-	results, content, resultsTitle = Theme.panel(gui, "Results", UDim2.fromOffset(580, 500), "")
-	resultsList = make("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -96), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = content }, { Theme.list(6) })
-	resultsFooter = label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 90), TextSize = 14, TextColor3 = Color3.fromRGB(255, 225, 150), TextYAlignment = Enum.TextYAlignment.Top, Text = "", Parent = content })
+	results, content, resultsTitle = Theme.panel(gui, "Results", UDim2.fromOffset(600, 540), "")
+	resultsList = make("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -100), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = Theme.Gold, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = content }, { Theme.list(6) })
+	-- Footer: the clue reveal, set in typewriter on a strip of card stock
+	local slip = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, -8, 0, 88), BackgroundColor3 = Theme.Cream, ClipsDescendants = true, Parent = content }, { Theme.corner(2) })
+	Theme.texture(slip, Theme.Textures.Paper, { stretch = true })
+	resultsFooter = label({ Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -24, 1, -16), Font = Theme.Type, TextSize = 14, TextColor3 = Theme.Ink, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = "", Parent = slip })
 
 	judge, judgeContent, judgeTitle = Theme.panel(gui, "Judge", UDim2.fromOffset(760, 560), "JUDGE")
 
-	tools = make("Frame", { Name = "RoleTools", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 70), Size = UDim2.fromOffset(260, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.1, Visible = false, Parent = gui }, { Theme.corner(12), Theme.stroke(Theme.Gold, 1), Theme.pad(10) })
+	tools = make("Frame", { Name = "RoleTools", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 70), Size = UDim2.fromOffset(260, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, Visible = false, Parent = gui }, { Theme.corner(4), Theme.stroke(Theme.Gold, 1, 0.4), Theme.pad(12) })
 	toolsContent = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = tools }, { Theme.list(6) })
 end
 
@@ -15203,7 +15550,7 @@ function Studio.present(data: { [string]: any })
 		return
 	end
 	results.Visible = false
-	presentTitle.Text = data.name .. "'s entry"
+	presentTitle.Text = string.upper(data.name .. "'s entry")
 	EntryView.render(presentView, data.entry)
 	Theme.pop(present)
 end
@@ -15211,7 +15558,7 @@ end
 function Studio.results(data: { [string]: any })
 	present.Visible = false
 	Theme.clear(resultsList, true)
-	resultsTitle.Text = data.title or "RESULTS"
+	resultsTitle.Text = string.upper(data.title or "Results")
 	for i, r in data.rows or {} do
 		local name = r.name .. (r.foundClue and "  (found the note)" or "")
 		row(resultsList, i, r.place, name, r.valueText or "", (r.points > 0 and "+" or "") .. r.points .. " pts", r.userId == player.UserId or r.record == true)
@@ -15245,12 +15592,12 @@ function Studio.judgePanel(data: { [string]: any })
 		return
 	end
 	Theme.clear(judgeContent)
-	judgeTitle.Text = "JUDGE: " .. (data.title or "")
+	judgeTitle.Text = string.upper("Judge: " .. (data.title or ""))
 	local scroll = make("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -100), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = judgeContent }, { Theme.list(8) })
 	local picks: { [string]: number } = {}
 	for i, r in data.rows or {} do
 		local height = r.entry and 150 or 74
-		local f = make("Frame", { Size = UDim2.new(1, -10, 0, height), BackgroundColor3 = Theme.PanelLight, LayoutOrder = i, Parent = scroll }, { Theme.corner(8), Theme.pad(8) })
+		local f = make("Frame", { Size = UDim2.new(1, -10, 0, height), BackgroundColor3 = Theme.PanelLight, LayoutOrder = i, Parent = scroll }, { Theme.corner(3), Theme.stroke(Theme.Line, 1, 0.4), Theme.pad(8) })
 		local left = r.entry and 140 or 0
 		if r.entry then
 			local view = make("Frame", { Size = UDim2.fromOffset(130, 130), BackgroundTransparency = 1, ClipsDescendants = true, Parent = f })
@@ -15261,7 +15608,7 @@ function Studio.judgePanel(data: { [string]: any })
 				end
 			end
 		end
-		label({ Position = UDim2.fromOffset(left, 0), Size = UDim2.new(1, -left - 250, 0, 22), Font = Theme.Bold, TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, Text = r.name, Parent = f })
+		label({ Position = UDim2.fromOffset(left, 0), Size = UDim2.new(1, -left - 250, 0, 22), Font = Theme.Title, TextSize = 19, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, Text = string.upper(r.name), Parent = f })
 		local detail = r.valueText or ""
 		if r.flags then
 			detail ..= "\nPip flagged: " .. table.concat(r.flags, "; ")
@@ -15272,7 +15619,7 @@ function Studio.judgePanel(data: { [string]: any })
 		local key = tostring(r.userId)
 		picks[key] = r.suggested or 0
 		for p = 0, 5 do
-			local b = make("TextButton", { Size = UDim2.fromOffset(36, 36), Text = tostring(p), Font = Theme.Title, TextSize = 18, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = p, Parent = pts }, { Theme.corner(6) })
+			local b = make("TextButton", { Size = UDim2.fromOffset(36, 36), Text = tostring(p), Font = Theme.Mono, TextSize = 18, AutoButtonColor = false, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = p, Parent = pts }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.6) })
 			buttons[p] = b
 			b.Activated:Connect(function()
 				picks[key] = p
@@ -15288,7 +15635,7 @@ function Studio.judgePanel(data: { [string]: any })
 			s.TextColor3 = Theme.Navy
 		end
 	end
-	local verdict = make("TextBox", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -48), Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Serif, TextSize = 16, ClearTextOnFocus = false, PlaceholderText = "Your verdict (optional): say something cutting but kind...", Text = "", Parent = judgeContent }, { Theme.corner(8), Theme.pad(6) })
+	local verdict = make("TextBox", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -48), Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Type, TextSize = 16, ClearTextOnFocus = false, PlaceholderText = "Your verdict (optional): say something cutting but kind...", Text = "", Parent = judgeContent }, { Theme.corner(2), Theme.stroke(Theme.GoldDeep, 1, 0.3), Theme.pad(6) })
 	label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, -200, 0, 40), TextSize = 13, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, Text = "Suggested points are pre-selected. You have " .. tostring(data.seconds or 90) .. " seconds.", Parent = judgeContent })
 	local send = Theme.button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(190, 40), Text = "AWARD POINTS", Parent = judgeContent })
 	send.Activated:Connect(function()
@@ -15299,30 +15646,55 @@ function Studio.judgePanel(data: { [string]: any })
 end
 
 return Studio
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004C"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[-- Colours, fonts and tiny helpers for building UI in code.
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004D"><Properties><string name="Name">Theme</string><ProtectedString name="Source"><![CDATA[-- The Taskgames look: a late-night TV studio. Ink-black felt panels with brass
+-- hairlines and corner brackets, oxblood buttons, broadcast headings (Oswald),
+-- typewritten task cards on real paper stock, handwritten notes.
+-- Everything here is shared by every screen.
 
 local TweenService = game:GetService("TweenService")
 
 local Theme = {}
 
-Theme.Navy = Color3.fromRGB(36, 26, 92)
-Theme.Panel = Color3.fromRGB(24, 18, 52)
-Theme.PanelLight = Color3.fromRGB(58, 42, 118)
-Theme.Gold = Color3.fromRGB(255, 204, 51)
-Theme.Red = Color3.fromRGB(255, 64, 110)
-Theme.Cream = Color3.fromRGB(255, 246, 222)
-Theme.Ink = Color3.fromRGB(52, 30, 40)
-Theme.White = Color3.new(1, 1, 1)
-Theme.Muted = Color3.fromRGB(200, 196, 235)
-Theme.Green = Color3.fromRGB(32, 205, 120)
-Theme.Pink = Color3.fromRGB(255, 92, 200)
-Theme.Blue = Color3.fromRGB(40, 160, 255)
-Theme.Purple = Color3.fromRGB(150, 80, 255)
+-- Palette ------------------------------------------------------------------
+Theme.Ink = Color3.fromRGB(43, 32, 38) -- text on paper
+Theme.Panel = Color3.fromRGB(21, 20, 27) -- panel base
+Theme.Navy = Color3.fromRGB(34, 33, 44) -- secondary buttons, bars
+Theme.PanelLight = Color3.fromRGB(40, 38, 51) -- raised rows / sections
+Theme.Line = Color3.fromRGB(74, 70, 88) -- dividers
+Theme.Gold = Color3.fromRGB(214, 178, 96) -- brass: rules, headings, numbers
+Theme.GoldDeep = Color3.fromRGB(150, 116, 52)
+Theme.Red = Color3.fromRGB(160, 42, 46) -- oxblood: primary actions
+Theme.Signal = Color3.fromRGB(226, 72, 58) -- urgent (last ten seconds)
+Theme.Cream = Color3.fromRGB(242, 234, 219)
+Theme.White = Color3.fromRGB(246, 242, 234)
+Theme.Muted = Color3.fromRGB(170, 164, 184)
+Theme.Green = Color3.fromRGB(58, 128, 96)
+Theme.Pink = Color3.fromRGB(196, 86, 120)
+Theme.Blue = Color3.fromRGB(62, 120, 172)
+Theme.Purple = Color3.fromRGB(104, 80, 156)
 
-Theme.Title = Enum.Font.FredokaOne
-Theme.Body = Enum.Font.GothamMedium
-Theme.Bold = Enum.Font.GothamBold
+-- Type ---------------------------------------------------------------------
+Theme.Title = Enum.Font.Oswald -- broadcast headings, buttons
+Theme.Body = Enum.Font.Roboto
+Theme.Bold = Enum.Font.ArimoBold
 Theme.Serif = Enum.Font.Merriweather
+Theme.Type = Enum.Font.SpecialElite -- typewriter (task cards)
+Theme.Hand = Enum.Font.PatrickHand -- handwriting (hidden notes, Pip)
+Theme.Mono = Enum.Font.RobotoMono -- timers, scores
+
+-- Textures (Creator Store decals, shown through rbxthumb so no upload is needed)
+Theme.Textures = {
+	Paper = 132770860, -- cream card stock with soft edges
+	AgedPaper = 4061980998,
+	Felt = 118921836767473, -- dark felt for panels
+	Grain = 9392437747, -- film grain overlay
+	Linen = 17363187416,
+}
+
+function Theme.image(id: number, size: number?): string
+	local s = size or 420
+	return string.format("rbxthumb://type=Asset&id=%d&w=%d&h=%d", id, s, s)
+end
 
 function Theme.make(className: string, props: { [string]: any }, children: { Instance }?): any
 	local inst = Instance.new(className)
@@ -15347,8 +15719,8 @@ function Theme.corner(r: number): UICorner
 	return make("UICorner", { CornerRadius = UDim.new(0, r) })
 end
 
-function Theme.stroke(color: Color3, thickness: number?): UIStroke
-	return make("UIStroke", { Color = color, Thickness = thickness or 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+function Theme.stroke(color: Color3, thickness: number?, transparency: number?): UIStroke
+	return make("UIStroke", { Color = color, Thickness = thickness or 1, Transparency = transparency or 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 end
 
 function Theme.pad(px: number): UIPadding
@@ -15371,38 +15743,179 @@ function Theme.label(props: { [string]: any }): TextLabel
 	return make("TextLabel", defaults)
 end
 
+-- A tiled texture behind everything else in `parent`.
+-- Offsets that undo the parent's UIPadding, so decoration covers the whole frame.
+local function unpadded(parent: Instance, inset: number): (UDim2, UDim2)
+	local pad = parent:FindFirstChildOfClass("UIPadding")
+	local l, t, r, b = 0, 0, 0, 0
+	if pad then
+		l, t, r, b = pad.PaddingLeft.Offset, pad.PaddingTop.Offset, pad.PaddingRight.Offset, pad.PaddingBottom.Offset
+	end
+	return UDim2.fromOffset(-l + inset, -t + inset), UDim2.new(1, l + r - inset * 2, 1, t + b - inset * 2)
+end
+
+function Theme.texture(parent: GuiObject, id: number, opts: { [string]: any }?): ImageLabel
+	local o = opts or {}
+	local pos, size = unpadded(parent, 0)
+	return make("ImageLabel", {
+		Name = "Texture",
+		Position = pos,
+		Size = size,
+		BackgroundTransparency = 1,
+		Image = Theme.image(id),
+		ImageColor3 = o.color or Color3.new(1, 1, 1),
+		ImageTransparency = o.transparency or 0,
+		ScaleType = o.stretch and Enum.ScaleType.Stretch or Enum.ScaleType.Tile,
+		TileSize = UDim2.fromOffset(o.tile or 210, o.tile or 210),
+		ZIndex = 0,
+		Parent = parent,
+	}, o.corner and { Theme.corner(o.corner) } or nil)
+end
+
+-- Thin brass rule (horizontal unless `vertical`).
+function Theme.rule(parent: Instance, position: UDim2, size: UDim2, color: Color3?, transparency: number?): Frame
+	return make("Frame", { Name = "Rule", Position = position, Size = size, BackgroundColor3 = color or Theme.Gold, BackgroundTransparency = transparency or 0, BorderSizePixel = 0, Parent = parent })
+end
+
+-- Little L-shaped brass brackets in the four corners of a frame.
+function Theme.brackets(parent: GuiObject, inset: number?, length: number?, color: Color3?)
+	local l = length or 14
+	local pad = parent:FindFirstChildOfClass("UIPadding")
+	local i = (inset or 6) - (pad and pad.PaddingLeft.Offset or 0)
+	local c = color or Theme.Gold
+	for _, corner in { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } } do
+		local ax, ay = corner[1], corner[2]
+		local pos = UDim2.new(ax, ax == 0 and i or -i, ay, ay == 0 and i or -i)
+		make("Frame", { Name = "Bracket", AnchorPoint = Vector2.new(ax, ay), Position = pos, Size = UDim2.fromOffset(l, 2), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 3, Parent = parent })
+		make("Frame", { Name = "Bracket", AnchorPoint = Vector2.new(ax, ay), Position = pos, Size = UDim2.fromOffset(2, l), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 3, Parent = parent })
+	end
+end
+
+-- The "TG" monogram roundel used on panels, cards and the HUD.
+function Theme.monogram(parent: Instance, size: number, props: { [string]: any }?): Frame
+	local p = props or {}
+	local seal = make("Frame", {
+		Name = "Monogram",
+		AnchorPoint = p.AnchorPoint or Vector2.new(0, 0.5),
+		Position = p.Position or UDim2.new(0, 0, 0.5, 0),
+		Size = UDim2.fromOffset(size, size),
+		BackgroundColor3 = p.color or Theme.Red,
+		ZIndex = p.ZIndex or 2,
+		Parent = parent,
+	}, { Theme.corner(size), Theme.stroke(Theme.Gold, math.max(1, size / 22)) })
+	make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -size * 0.22, 1, -size * 0.22), BackgroundTransparency = 1, ZIndex = seal.ZIndex, Parent = seal }, { Theme.corner(size), Theme.stroke(Theme.Gold, 1, 0.45) })
+	Theme.label({ Size = UDim2.fromScale(1, 1), Font = Theme.Serif, TextScaled = true, TextColor3 = Theme.Gold, Text = "TG", ZIndex = seal.ZIndex + 1, Parent = seal })
+	make("UIPadding", { PaddingTop = UDim.new(0.26, 0), PaddingBottom = UDim.new(0.26, 0), PaddingLeft = UDim.new(0.2, 0), PaddingRight = UDim.new(0.2, 0), Parent = seal:FindFirstChildOfClass("TextLabel") })
+	return seal
+end
+
+local function lighten(c: Color3, amount: number): Color3
+	return c:Lerp(Color3.new(1, 1, 1), amount)
+end
+Theme.lighten = lighten
+
+-- Flat broadcast-style button: solid fill, hairline edge, a highlight line
+-- along the top, Oswald caps. Hover lightens, press squashes slightly.
 function Theme.button(props: { [string]: any }): TextButton
 	local defaults: { [string]: any } = {
 		BackgroundColor3 = Theme.Red,
 		Font = Theme.Title,
 		TextColor3 = Theme.White,
-		TextSize = 18,
-		AutoButtonColor = true,
+		TextSize = 17,
+		AutoButtonColor = false,
 		Size = UDim2.fromOffset(120, 40),
 	}
 	for k, v in props do
 		defaults[k] = v
 	end
-	-- glossy top-to-bottom shine over whatever colour the button has
+	if type(defaults.Text) == "string" then
+		defaults.Text = string.upper(defaults.Text)
+	end
 	local b = make("TextButton", defaults, {
-		Theme.corner(10),
-		make("UIGradient", { Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 210)), Rotation = 90 }),
+		Theme.corner(3),
+		Theme.stroke(Color3.new(0, 0, 0), 1, 0.35),
+		make("UIScale", { Name = "PressScale", Scale = 1 }),
 	})
+	make("Frame", { Name = "Shine", Position = UDim2.fromOffset(2, 1), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.78, BorderSizePixel = 0, Parent = b })
+	make("Frame", { Name = "Shade", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 2, 1, -1), Size = UDim2.new(1, -4, 0, 2), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, BorderSizePixel = 0, Parent = b })
+	local base: Color3 = b.BackgroundColor3
+	local hovering = false
+	local quick = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local scale = b:FindFirstChild("PressScale") :: UIScale
+	local function alive(): boolean
+		return b.Parent ~= nil and scale ~= nil and scale.Parent ~= nil
+	end
+	b.MouseEnter:Connect(function()
+		if not alive() then
+			return
+		end
+		hovering = true
+		base = b.BackgroundColor3
+		TweenService:Create(b, quick, { BackgroundColor3 = lighten(base, 0.12) }):Play()
+	end)
+	b.MouseLeave:Connect(function()
+		if hovering and alive() then
+			hovering = false
+			TweenService:Create(b, quick, { BackgroundColor3 = base }):Play()
+		end
+	end)
+	b.MouseButton1Down:Connect(function()
+		if not alive() then
+			return
+		end
+		TweenService:Create(scale, quick, { Scale = 0.96 }):Play()
+	end)
+	b.MouseButton1Up:Connect(function()
+		if not alive() then
+			return
+		end
+		TweenService:Create(scale, quick, { Scale = 1 }):Play()
+	end)
+	return b
+end
+
+-- An outlined (secondary) button.
+function Theme.ghostButton(props: { [string]: any }): TextButton
+	props.BackgroundColor3 = props.BackgroundColor3 or Theme.Navy
+	local b = Theme.button(props)
+	local s = b:FindFirstChildOfClass("UIStroke")
+	if s then
+		s.Color = Theme.Gold
+		s.Transparency = 0.45
+	end
 	return b
 end
 
 function Theme.pop(frame: GuiObject)
 	frame.Visible = true
-	local scale = frame:FindFirstChildOfClass("UIScale") or make("UIScale", { Parent = frame })
-	scale.Scale = 0.85
-	TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	local scale = frame:FindFirstChild("PopScale") or make("UIScale", { Name = "PopScale", Parent = frame })
+	scale.Scale = 0.94
+	TweenService:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 end
+
+local DECOR = { Texture = true, Hairline = true, Bracket = true }
+local KEEP = { UIListLayout = true, UIGridLayout = true, UIPadding = true, UICorner = true, UIStroke = true, UISizeConstraint = true, UIScale = true }
 
 function Theme.clear(container: Instance, keepLayouts: boolean?)
 	for _, c in container:GetChildren() do
-		if not (keepLayouts and (c:IsA("UIListLayout") or c:IsA("UIGridLayout") or c:IsA("UIPadding") or c:IsA("UICorner") or c:IsA("UIStroke") or c:IsA("UISizeConstraint") or c:IsA("UIScale"))) then
+		if not (keepLayouts and KEEP[c.ClassName]) and not DECOR[c.Name] then
 			c:Destroy()
 		end
+	end
+end
+
+-- Dark felt surface with grain and a brass hairline inset: the base for
+-- panels, bars and cards in the studio style.
+function Theme.surface(frame: GuiObject, opts: { [string]: any }?)
+	local o = opts or {}
+	Theme.texture(frame, Theme.Textures.Felt, { transparency = o.feltTransparency or 0.55, color = Color3.fromRGB(120, 116, 140), tile = 180, corner = o.corner })
+	Theme.texture(frame, Theme.Textures.Grain, { transparency = 0.93, tile = 128, corner = o.corner })
+	if o.hairline ~= false then
+		local pos, size = unpadded(frame, 4)
+		make("Frame", { Name = "Hairline", Position = pos, Size = size, BackgroundTransparency = 1, ZIndex = 0, Parent = frame }, {
+			Theme.corner(math.max(0, (o.corner or 4) - 2)),
+			Theme.stroke(Theme.Gold, 1, 0.62),
+		})
 	end
 end
 
@@ -15414,29 +15927,42 @@ function Theme.panel(parent: Instance, name: string, size: UDim2, title: string)
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = size,
 		BackgroundColor3 = Theme.Panel,
-		BackgroundTransparency = 0.04,
+		BackgroundTransparency = 0.02,
 		Visible = false,
 		Parent = parent,
 	}, {
-		Theme.corner(16),
-		Theme.pad(14),
-		make("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 140, 200)), Rotation = 90 }),
-		make("UIStroke", { Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.new(1, 1, 1) }, {
-			make("UIGradient", { Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Theme.Gold),
-				ColorSequenceKeypoint.new(0.5, Theme.Pink),
-				ColorSequenceKeypoint.new(1, Theme.Blue),
-			}), Rotation = 45 }),
-		}),
+		Theme.corner(6),
+		Theme.stroke(Color3.new(0, 0, 0), 2, 0.25),
 	})
+	Theme.surface(panel, { corner = 6 })
+	Theme.brackets(panel, 9, 16)
 	make("UISizeConstraint", { MaxSize = Vector2.new(size.X.Offset > 0 and size.X.Offset or 900, size.Y.Offset > 0 and size.Y.Offset or 700), Parent = panel })
-	local heading = Theme.label({ Size = UDim2.new(1, 0, 0, 32), Font = Theme.Title, TextSize = 26, TextColor3 = Theme.Gold, Text = title, Parent = panel })
-	local content = make("Frame", { Name = "Content", Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 1, -40), BackgroundTransparency = 1, Parent = panel })
+	-- Header: monogram, spaced caps title, brass rule
+	local header = make("Frame", { Name = "Header", Position = UDim2.fromOffset(18, 14), Size = UDim2.new(1, -36, 0, 34), BackgroundTransparency = 1, Parent = panel })
+	Theme.monogram(header, 30)
+	local heading = Theme.label({ Position = UDim2.fromOffset(42, 0), Size = UDim2.new(1, -90, 1, 0), Font = Theme.Title, TextSize = 26, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = string.upper(title), Parent = header })
+	Theme.rule(panel, UDim2.fromOffset(18, 54), UDim2.new(1, -36, 0, 1), Theme.Gold, 0.2)
+	Theme.rule(panel, UDim2.fromOffset(18, 57), UDim2.new(1, -36, 0, 1), Theme.Gold, 0.75)
+	local content = make("Frame", { Name = "Content", Position = UDim2.fromOffset(18, 68), Size = UDim2.new(1, -36, 1, -84), BackgroundTransparency = 1, Parent = panel })
 	return panel, content, heading
 end
 
+-- A raised section inside a panel: brass accent bar on the left, caps heading.
+function Theme.section(parent: Instance, title: string, order: number): Frame
+	local f = make("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.PanelLight, BackgroundTransparency = 0.15, LayoutOrder = order, Parent = parent }, {
+		Theme.corner(3),
+		Theme.stroke(Theme.Line, 1, 0.4),
+		make("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 12) }),
+		Theme.list(7),
+	})
+	local head = make("Frame", { Name = "Head", Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 1, LayoutOrder = 0, Parent = f })
+	make("Frame", { Name = "Accent", Position = UDim2.fromOffset(-16, -2), Size = UDim2.fromOffset(3, 28), BackgroundColor3 = Theme.Gold, BorderSizePixel = 0, Parent = head })
+	Theme.label({ Size = UDim2.fromScale(1, 1), Font = Theme.Title, TextSize = 18, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Left, Text = string.upper(title), Parent = head })
+	return f
+end
+
 return Theme
-]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004D"><Properties><string name="Name">Transitions</string><ProtectedString name="Source"><![CDATA[-- Full-screen transition screens. The server sends a "Transition" event a
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000004E"><Properties><string name="Name">Transitions</string><ProtectedString name="Source"><![CDATA[-- Full-screen transition screens. The server sends a "Transition" event a
 -- moment before it teleports anyone, so the wipe covers the jump.
 --
 --   episode  : sunburst title card ("TASKGAMES", tonight's Taskman)
@@ -15459,28 +15985,32 @@ local Transitions = {}
 local gui: ScreenGui
 local token = 0
 
--- Bright colour per task mechanic so every transition feels different.
+-- A two-tone grade per task mechanic: deep, printed-ink colours so each
+-- transition feels different without turning into a rainbow.
+local function c(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
 Transitions.KindColors = {
-	Write = { Color3.fromRGB(255, 92, 141), Color3.fromRGB(255, 176, 59) },
-	Draw = { Color3.fromRGB(162, 89, 255), Color3.fromRGB(255, 92, 200) },
-	Build = { Color3.fromRGB(0, 184, 255), Color3.fromRGB(0, 230, 170) },
-	Guess = { Color3.fromRGB(255, 200, 0), Color3.fromRGB(255, 120, 40) },
-	Quiz = { Color3.fromRGB(60, 120, 255), Color3.fromRGB(162, 89, 255) },
-	Timing = { Color3.fromRGB(0, 200, 200), Color3.fromRGB(60, 120, 255) },
-	Collect = { Color3.fromRGB(255, 205, 40), Color3.fromRGB(80, 220, 90) },
-	Deliver = { Color3.fromRGB(80, 220, 90), Color3.fromRGB(0, 184, 255) },
-	Throw = { Color3.fromRGB(255, 70, 70), Color3.fromRGB(255, 176, 59) },
-	Stack = { Color3.fromRGB(255, 140, 40), Color3.fromRGB(255, 70, 110) },
-	Race = { Color3.fromRGB(255, 60, 90), Color3.fromRGB(162, 89, 255) },
-	Find = { Color3.fromRGB(0, 200, 160), Color3.fromRGB(255, 205, 40) },
-	Roll = { Color3.fromRGB(255, 120, 40), Color3.fromRGB(255, 205, 40) },
-	Arrange = { Color3.fromRGB(162, 89, 255), Color3.fromRGB(0, 184, 255) },
-	Claim = { Color3.fromRGB(255, 92, 200), Color3.fromRGB(0, 230, 170) },
-	Endure = { Color3.fromRGB(255, 70, 70), Color3.fromRGB(255, 205, 40) },
-	Hide = { Color3.fromRGB(40, 60, 140), Color3.fromRGB(162, 89, 255) },
-	Fill = { Color3.fromRGB(0, 160, 255), Color3.fromRGB(0, 230, 230) },
+	Write = { c(150, 42, 52), c(196, 120, 52) },
+	Draw = { c(92, 58, 132), c(168, 70, 98) },
+	Build = { c(34, 92, 128), c(42, 126, 110) },
+	Guess = { c(184, 132, 40), c(150, 70, 40) },
+	Quiz = { c(38, 70, 132), c(92, 58, 132) },
+	Timing = { c(30, 104, 112), c(38, 70, 132) },
+	Collect = { c(176, 136, 46), c(66, 122, 70) },
+	Deliver = { c(66, 122, 70), c(34, 92, 128) },
+	Throw = { c(166, 52, 44), c(190, 120, 48) },
+	Stack = { c(184, 98, 40), c(150, 42, 66) },
+	Race = { c(160, 40, 56), c(92, 58, 132) },
+	Find = { c(36, 110, 96), c(176, 136, 46) },
+	Roll = { c(184, 98, 40), c(176, 136, 46) },
+	Arrange = { c(92, 58, 132), c(34, 92, 128) },
+	Claim = { c(150, 52, 100), c(36, 110, 96) },
+	Endure = { c(150, 40, 40), c(176, 136, 46) },
+	Hide = { c(30, 40, 82), c(80, 54, 120) },
+	Fill = { c(30, 96, 140), c(30, 120, 128) },
 }
-local DEFAULT = { Color3.fromRGB(255, 92, 141), Color3.fromRGB(162, 89, 255) }
+local DEFAULT = { c(140, 40, 50), c(70, 48, 110) }
 
 local function tween(inst: Instance, seconds: number, goals: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?): Tween?
 	if not inst.Parent then
@@ -15497,7 +16027,10 @@ end
 
 -- A fresh full-screen layer for one transition.
 local function layer(): Frame
-	return make("Frame", { Name = "Transition", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = gui })
+	local f = make("Frame", { Name = "Transition", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = gui })
+	-- film grain over the whole wipe, like a broadcast ident
+	make("ImageLabel", { Name = "Grain", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Theme.image(Theme.Textures.Grain), ImageTransparency = 0.9, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(160, 160), ZIndex = 60, Parent = f })
+	return f
 end
 
 local blur: BlurEffect? = nil
@@ -15566,13 +16099,13 @@ local function episode(data: { [string]: any })
 	local root = layer()
 	local bg = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = root })
 	make("UIGradient", { Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(110, 40, 220)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 60, 140)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 170, 40)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 20, 32)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 28, 44)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(176, 120, 48)),
 	}), Rotation = 30, Parent = bg })
 	tween(bg, 0.35, { BackgroundTransparency = 0 })
 	sunburst(root, Color3.new(1, 1, 1), 18)
-	local title = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.9, 0.22), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(255, 225, 90), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(80, 20, 90), Text = data.title or "TASKGAMES", ZIndex = 53, Parent = root })
+	local title = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.9, 0.22), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(244, 226, 170), TextStrokeTransparency = 0.35, TextStrokeColor3 = Color3.fromRGB(20, 14, 18), Text = data.title or "TASKGAMES", ZIndex = 53, Parent = root })
 	slam(title, 0.2)
 	local sub = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.56, 0), Size = UDim2.fromScale(0.8, 0.07), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), TextTransparency = 1, Text = data.subtitle or "", ZIndex = 53, Parent = root })
 	task.delay(0.6, function()
@@ -15610,7 +16143,7 @@ local function taskWipe(data: { [string]: any })
 	end
 	local top = label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.7, 0.08), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = data.label or string.format("TASK %d OF %d", data.index or 1, data.total or 5), ZIndex = 53, Parent = root })
 	slam(top, 0.3)
-	local title = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.fromScale(0.85, 0.16), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(255, 240, 120), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(40, 20, 60), Text = string.upper(data.title or ""), ZIndex = 53, Parent = root })
+	local title = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.fromScale(0.85, 0.16), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(246, 232, 190), TextStrokeTransparency = 0.35, TextStrokeColor3 = Color3.fromRGB(20, 14, 18), Text = string.upper(data.title or ""), ZIndex = 53, Parent = root })
 	slam(title, 0.45)
 	setBlur(14, 0.4)
 	return root, function()
@@ -15637,13 +16170,13 @@ local function studio(data: { [string]: any })
 			ZIndex = 51,
 			Parent = root,
 		})
-		gradient(bar, Color3.fromRGB(220, 40, 50), Color3.fromRGB(140, 20, 40), 90)
+		gradient(bar, Color3.fromRGB(150, 36, 44), Color3.fromRGB(70, 16, 26), 90)
 		task.delay(i * 0.04, function()
 			tween(bar, 0.4, { Position = UDim2.fromScale((i - 1) / n, 0) }, Enum.EasingStyle.Back)
 		end)
 		bars[i] = bar
 	end
-	local title = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromScale(0.8, 0.15), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(255, 225, 90), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(70, 10, 20), Text = data.title or "BACK TO THE STUDIO", ZIndex = 53, Parent = root })
+	local title = label({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromScale(0.8, 0.15), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(244, 226, 170), TextStrokeTransparency = 0.35, TextStrokeColor3 = Color3.fromRGB(20, 14, 18), Text = data.title or "BACK TO THE STUDIO", ZIndex = 53, Parent = root })
 	slam(title, 0.4)
 	local sub = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.54), Size = UDim2.fromScale(0.7, 0.06), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = data.subtitle or "", ZIndex = 53, Parent = root })
 	setBlur(16, 0.4)
@@ -15682,14 +16215,14 @@ end
 local function champion(data: { [string]: any })
 	local root = layer()
 	local bg = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 50, Parent = root })
-	gradient(bg, Color3.fromRGB(255, 190, 30), Color3.fromRGB(255, 90, 60), 60)
+	gradient(bg, Color3.fromRGB(196, 150, 70), Color3.fromRGB(110, 34, 40), 60)
 	tween(bg, 0.4, { BackgroundTransparency = 0.05 })
-	sunburst(root, Color3.fromRGB(255, 250, 200), 24)
-	label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromScale(0.6, 0.1), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = "\u{1F451} TONIGHT'S CHAMPION \u{1F451}", ZIndex = 53, Parent = root })
-	local name = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.9, 0.2), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0, TextStrokeColor3 = Color3.fromRGB(120, 40, 20), Text = data.title or "", ZIndex = 53, Parent = root })
+	sunburst(root, Color3.fromRGB(255, 236, 190), 24)
+	label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromScale(0.6, 0.1), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), Text = "TONIGHT'S CHAMPION", ZIndex = 53, Parent = root })
+	local name = label({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.9, 0.2), Font = Theme.Title, TextScaled = true, TextColor3 = Color3.fromRGB(246, 238, 220), TextStrokeTransparency = 0.35, TextStrokeColor3 = Color3.fromRGB(20, 14, 18), Text = data.title or "", ZIndex = 53, Parent = root })
 	slam(name, 0.35)
 	-- Confetti rain
-	local palette = { Color3.fromRGB(255, 70, 110), Color3.fromRGB(60, 140, 255), Color3.fromRGB(80, 220, 90), Color3.fromRGB(255, 240, 80), Color3.fromRGB(170, 90, 255), Color3.new(1, 1, 1) }
+	local palette = { Color3.fromRGB(214, 178, 96), Color3.fromRGB(242, 234, 219), Color3.fromRGB(160, 42, 46), Color3.fromRGB(236, 206, 130), Color3.fromRGB(62, 120, 172), Color3.new(1, 1, 1) }
 	for i = 1, 70 do
 		local x = math.random()
 		local bit = make("Frame", {

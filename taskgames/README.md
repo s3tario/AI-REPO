@@ -4,15 +4,17 @@ A Roblox party game in the "ridiculous tasks, grumpy judge" genre, set at **the 
 
 - **174 field tasks** across 18 mechanics, **100 prize tasks** ("bring in the best...", each with a secret board of answers worth 1 to 100) and **6 live final tasks** (see [TASKS.md](TASKS.md), which contains spoilers)
 - Some cards have a **clue on the back** (flip the card), some have **notes hidden** under tables, behind the sofa, in the mailbox and so on, and most have **no clues at all**. The card always states the full rules.
-- **20 characters** (William Scott, Jake Turner, Angela Black...): every contestant is dealt a random one each episode, with their own name and look.
+- **Wardrobe:** every contestant is put in one of 20 game-designed outfits each episode, on a standard body, so no player avatar (giant bundles, huge accessories, odd animations) can glitch a task. Everyone keeps their own name.
 - Any player can volunteer to be the Taskman or Pip. Otherwise an **AI judge** steps in.
 - **Parties and private games** with friends; GOLD/STAR leaders can choose roles and tasks.
 - **Leaderboards:** lifetime stats, global top-10s (task wins, game wins, points, notes found), a house record and top 10 for every measured task, personal bests, and Wall of Fame boards in the world.
 - **Five passes** (VIP, Season Pass, GOLD, STAR, Custom Outfit) and an **Envelope** shop. None affect scoring.
 - **Replays:** every field task is filmed. In the studio each contestant's run is replayed with a TV camera, letterbox bars and a REPLAY bug, one person at a time.
-- **Real avatars:** the Taskman is a regular Roblox avatar (grey suit, bow tie, mustache) on a leather-and-gold throne, Pip is a human assistant with glasses and a clipboard, and the 20 characters wear real catalog clothes and hair.
+- **Real avatars:** the Taskman is a regular Roblox avatar (grey suit, bow tie, mustache) on a leather-and-gold throne, Pip is a human assistant with glasses and a clipboard, and the 20 wardrobe outfits are real catalog clothes and hair.
 - **Seats:** tufted wingback armchairs; **GOLD/STAR** owners get a **golden throne**; the **No.1 player on the MOST GAME WINS board** sits in a replica of the Taskman's throne.
 - **Higher-quality materials and props:** free PBR material packs (realistic grass, brick, wood, plaster, asphalt, marble) and detailed models for the duck, trophy, gnome, cone, teapot, barrel, crate, watermelon and bucket load at runtime (see [Assets](#assets-textures-and-models)).
+- **Decorated house:** real wallpaper in the hall, living room, dining room and study (aligned around windows and doors, with painted wainscoting), gilt-framed public-domain landscapes and Cape Cod lighthouses under brass picture lights, Persian rugs, an antique world map, a kitchen chalkboard, a painted portrait of the Taskman, and a rippling flag out front (`src/server/World/Decor.luau`).
+- **Menus in a TV-studio style:** dark felt panels with film grain, brass hairlines and corner brackets, Oswald broadcast headings, oxblood buttons, typewritten task cards on real paper with a wax seal, handwritten notes, a broadcast-style status strip, and a lower third for the Taskman (`src/client/UI/Theme.luau`).
 - The world is built in code with Future lighting, golden-hour color grading, bloom, sun rays, glowing light motes and a color-cycling studio light show.
 - **Transition screens** cover every teleport: a sunburst episode intro, a color-coded wipe for each task, red "back to the studio" blinds, a time's-up flash with camera shake, and a confetti champion card (`src/client/UI/Transitions.luau`).
 
@@ -49,7 +51,7 @@ Start from an empty Baseplate and delete the default baseplate. `Config.MinConte
 ## How an episode works
 
 1. **The lobby is the TV studio.** Players arrive at the back of the studio audience, by the Wall of Fame boards. A 25-second intermission follows.
-2. **Casting.** The Taskman and Pip are chosen from players who switched on *Volunteer* in the TASKGAMES menu. Anyone else competes (up to 5; extras watch from the audience). If nobody volunteers, the **AI Taskman** and **AI Pip** take over. Each contestant is dealt a character.
+2. **Casting.** The Taskman and Pip are chosen from players who switched on *Volunteer* in the TASKGAMES menu. Anyone else competes (up to 5; extras watch from the audience). If nobody volunteers, the **AI Taskman** and **AI Pip** take over. Wardrobe puts each contestant in an outfit.
 3. **Four field tasks, played solo.** For each one:
    - Contestants are placed around a small table with the **task card** on it, at the house or an off-site area (back field, pond, orchard...). They have 12 seconds to read it before the countdown. **FLIP CARD** shows the back.
    - Contestants play **by themselves**: they can't bump into each other and everyone else fades to a faint ghost. Every run is **filmed**.
@@ -80,7 +82,7 @@ Timings are in `src/shared/Config.luau` (`TasksPerEpisode`, `PrizeSeconds`, `Pri
 | Season Pass | R$250 | This season's cool chairs (porch rocker, striped lawn chair, hay bale, beanbag) and cosmetics (propeller beanie, rainbow trail, Golden Pip). Kept after the season ends |
 | GOLD PASS | R$1,000 | Everything in VIP, a golden throne in the studio, GOLD tag in chat, gold name |
 | STAR PASS | R$5,000 | Everything in GOLD, STAR tag in chat, and unlocks everything forever: every shop item, every season, Custom Outfit, Custom Games |
-| Custom Outfit | R$200 | Wear your own avatar's clothes instead of your random character's look (you keep the character's name) |
+| Custom Outfit | R$200 | Wear your own avatar's clothes instead of the wardrobe outfit (still on the standard body) |
 
 Passes stack: STAR includes GOLD, GOLD includes VIP, and STAR also includes the Season Pass and Custom Outfit. The prices in `Config.PassInfo` are only for display; set the real prices on the Creator Dashboard.
 
@@ -88,11 +90,18 @@ Passes stack: STAR includes GOLD, GOLD includes VIP, and STAR also includes the 
 
 **Roles** (`Config.Perks`): volunteering as Taskman or Pip is free. Choosing roles and tasks for a private party game needs GOLD (or STAR).
 
-### The cast
+### Wardrobe
 
-Every episode, each contestant is dealt a different random character from `src/server/Systems/Characters.luau`: William Scott, Jake Turner, Angela Black, Rosa Martinez, Harold Greene, Betty Lou Parker, Marcus Bell, Diane Foster, Tommy Rivers, Evelyn Hart, Frank Mason, Grace Kim, Leo Castillo, Molly Quinn, Walter Brooks, Priya Patel, Dwayne Carter, Nora Fitzgerald, Buck Wilson and Sophie Laurent.
+There are no characters: everyone plays as themselves. What wardrobe does is dress contestants so avatars behave the same in every task. Each episode, each contestant gets a different outfit from `src/server/Systems/Wardrobe.luau` (Sunday Best, Weekend Plaid, Gig Night, Beach Day, Garden Club, Ranch Hand, White Tie and 13 more).
 
-Each character has a one-line bio and their own look: skin tone plus real Roblox catalog clothes, hair and accessories (applied with a HumanoidDescription), topped up with a few built extras like pearls or overalls. Players are called by their character's name all episode: in the studio, in the results and on their name tag. A "Tonight's cast" card introduces everyone at the start. At the end of the episode everyone gets their own avatar back. Custom Outfit owners keep their own clothes but still play as the character.
+Dressing replaces the whole avatar description:
+
+- **Standard blocky body and proportions,** so there are no giant, tiny or oddly shaped bodies that clip through props or doorways.
+- **No player accessories, layered clothing, emotes or animation packs.**
+- **The outfit's catalog shirt, pants, hair and accessories.** Every item is checked by the tests.
+- **The player's own skin tone and classic face are kept.**
+
+A "Tonight's contestants" card shows the line-up and each outfit. At the end of the episode everyone gets their own avatar back. Custom Outfit owners keep their own clothes, but still play on the standard body.
 
 ## Leaderboards and records
 
@@ -146,11 +155,11 @@ Everything is made from parts and Roblox materials, so the place works even if n
 
 ## Assets: textures and models
 
-`src/shared/Assets.luau` lists every asset the game uses. Each ID was checked against the Roblox catalog or Creator Store.
+`src/shared/Assets.luau` lists the material packs, prop models and avatar items. Wallpapers, paintings, rugs and UI textures are Creator Store decals shown through `rbxthumb://` (listed in `World/Decor.luau` and `UI/Theme.luau`), so they need no "Get" step. Each ID was checked against the Roblox catalog or Creator Store.
 
 - **Material packs** override Roblox's base materials (grass, brick, wood planks, plaster, asphalt, marble) with high-resolution PBR textures, upgrading the whole house, grounds and studio at once.
 - **Prop models** replace the built-in duck, trophy, gnome, traffic cone, teapot, barrel, crate, watermelon and bucket. They are scaled to the same size and get an invisible hitbox, so carrying and scoring work exactly as before.
-- **Avatar items** for the Taskman, Pip and the 20 characters (clothes, hair, glasses, ties...).
+- **Avatar items** for the Taskman, Pip and the 20 wardrobe outfits (clothes, hair, glasses, ties...).
 
 **Important:** Roblox only lets a game load Creator Store assets that the experience owner has taken. Log in as the owner and press **Get** on each material pack and prop model once:
 `https://create.roblox.com/store/asset/<id>` for every ID in `Assets.MaterialPacks` and `Assets.PropModels`. (Avatar items don't need this.) Anything that can't load is skipped with a warning in the Output window, and the built-in version is used instead.
@@ -161,7 +170,7 @@ Everything is made from parts and Roblox materials, so the place works even if n
 src/shared/            Config, Net (remotes), Quips (the AI Taskman's lines), Assets (verified asset IDs)
 src/server/
   World/               House, Interior, Furniture, Grounds, Nature, Studio, Building (walls/windows/roofs)
-  Systems/             PlayerData (profiles), Characters (the cast), Avatars (catalog avatars), Cosmetics (passes + shop),
+  Systems/             PlayerData (profiles), Wardrobe (episode outfits), Avatars (catalog avatars), Cosmetics (passes + shop),
                        Leaderboards, Roles (gamepasses), Party, Judge, Filter, Carry, Replay (filming + solo mode),
                        MaterialPacks and PropModels (asset loaders)
   Mechanics/           18 task mechanics (Collect, Deliver, Throw, Stack, Build, Draw, Write, Guess,

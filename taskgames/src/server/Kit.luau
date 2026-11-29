@@ -114,7 +114,7 @@ function Kit.surfaceText(part: BasePart, text: string, face: Enum.NormalId?, col
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = font or Enum.Font.FredokaOne
+	label.Font = font or Enum.Font.Oswald
 	label.TextScaled = true
 	label.TextColor3 = color or Color3.new(1, 1, 1)
 	label.Text = text
@@ -133,10 +133,10 @@ function Kit.billboard(adornee: Instance, text: string, offset: Vector3?, color:
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.FredokaOne
+	label.Font = Enum.Font.Oswald
 	label.TextScaled = true
 	label.TextColor3 = color or Color3.new(1, 1, 1)
-	label.TextStrokeTransparency = 0.3
+	label.TextStrokeTransparency = 0.45
 	label.Text = text
 	label.Parent = gui
 	return label
@@ -175,8 +175,7 @@ end
 -- The name shown in-game: the player's assigned character during an episode
 -- (e.g. "Angela Black"), otherwise their Roblox display name.
 function Kit.nameOf(player: Player): string
-	local c = player:GetAttribute("CharacterName")
-	return type(c) == "string" and c or player.DisplayName
+	return player.DisplayName
 end
 
 function Kit.getCharacter(player: Player): Model?

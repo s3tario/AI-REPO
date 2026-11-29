@@ -5,7 +5,7 @@
 --   Season   this season's chairs, hats, trail and pet
 --   GOLD     VIP + golden throne + GOLD chat tag + gold name
 --   STAR     GOLD + STAR chat tag + every item and season forever + Custom Outfit
---   Custom Outfit  keep your own clothes instead of your random character's look
+--   Custom Outfit  keep your own clothes instead of the wardrobe outfit
 -- Shop items (Config.ShopItems) are bought with Envelopes, or unlocked by the
 -- Season Pass for season items. Choices are saved in the player's profile.
 
@@ -18,7 +18,7 @@ local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Kit = require(script.Parent.Parent.Kit)
 local PlayerData = require(script.Parent.PlayerData)
 local Roles = require(script.Parent.Roles)
-local Characters = require(script.Parent.Characters)
+local Wardrobe = require(script.Parent.Wardrobe)
 
 local Cosmetics = {}
 
@@ -287,7 +287,7 @@ function Cosmetics.apply(player: Player)
 	end
 	local profile = PlayerData.get(player)
 	player:SetAttribute("KeepOutfit", (Roles.has(player, "CustomOutfit") and (not profile or profile.cosmetics.ownOutfit ~= false)) or nil)
-	Characters.reapply(player)
+	Wardrobe.reapply(player)
 	applyHat(player, character)
 	applyPet(player, character)
 	applyTrail(player, character)
@@ -404,8 +404,8 @@ function Cosmetics.handle(player: Player, kind: string, payload: any): boolean
 		if Roles.has(player, "CustomOutfit") then
 			profile.cosmetics.ownOutfit = payload
 			PlayerData.markDirty(player)
-			if player:GetAttribute("CharacterId") then
-				-- reload so their own clothes come back, or the character's look goes on
+			if player:GetAttribute("OutfitId") then
+				-- reload so their own clothes come back, or the outfit goes on
 				pcall(function()
 					player:LoadCharacter()
 				end)

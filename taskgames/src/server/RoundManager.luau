@@ -1,7 +1,7 @@
 -- Episode flow:
 --   lobby in the studio barn (intermission)
 --   -> pick the Taskman / Pip (gamepass volunteers, a Custom Game party's
---      choice, or the AI) and up to five contestants; deal characters
+--      choice, or the AI) and up to five contestants; wardrobe hands out outfits
 --   -> four field tasks, each played solo at the house or off site and filmed
 --   -> back in the studio, live: the prize task ("bring in the best...")
 --   -> the tapes: each field task replayed person by person, then rated
@@ -28,7 +28,7 @@ local Filter = require(script.Parent.Systems.Filter)
 local Studio = require(script.Parent.World.Studio)
 local Leaderboards = require(script.Parent.Systems.Leaderboards)
 local Cosmetics = require(script.Parent.Systems.Cosmetics)
-local Characters = require(script.Parent.Systems.Characters)
+local Wardrobe = require(script.Parent.Systems.Wardrobe)
 local Replay = require(script.Parent.Systems.Replay)
 local PrizeTask = require(script.Parent.PrizeTask)
 local LiveTasks = require(script.Parent.LiveTasks)
@@ -1006,13 +1006,13 @@ local function runEpisode()
 	for _, p in Players:GetPlayers() do
 		PlayerData.resetPoints(p)
 	end
-	-- Deal each contestant a random character for this episode
-	local dealt = Characters.deal(cast.contestants)
+	-- Wardrobe: each contestant is put in a game-designed outfit for the episode
+	local dealt = Wardrobe.deal(cast.contestants)
 	local castList = {}
 	for _, p in cast.contestants do
 		Cosmetics.apply(p)
 		local c = dealt[p]
-		table.insert(castList, { userId = p.UserId, player = p.DisplayName, name = c.name, blurb = c.blurb, ownOutfit = p:GetAttribute("KeepOutfit") == true })
+		table.insert(castList, { userId = p.UserId, player = p.DisplayName, outfit = c.name, ownOutfit = p:GetAttribute("KeepOutfit") == true })
 	end
 	broadcast("Transition", {
 		kind = "episode",
@@ -1140,7 +1140,7 @@ local function runEpisode()
 	task.wait(Config.EpisodeEndSeconds)
 	for _, p in cast.contestants do
 		if p.Parent then
-			Characters.release(p)
+			Wardrobe.release(p)
 		end
 	end
 	cast = nil
@@ -1294,7 +1294,7 @@ function RoundManager.start()
 				cast = nil
 				judging = nil
 				for _, p in Players:GetPlayers() do
-					Characters.release(p)
+					Wardrobe.release(p)
 				end
 				toLobby(Players:GetPlayers())
 				task.wait(3)

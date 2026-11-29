@@ -42,12 +42,19 @@ local function ordinal(n: number?): string
 	return n .. s
 end
 
+-- One scoreboard row: place block, name and detail, points in a recessed box.
 local function row(parent: Instance, order: number, place: number?, name: string, detail: string, right: string, highlight: boolean)
-	local f = make("Frame", { Size = UDim2.new(1, -8, 0, 48), BackgroundColor3 = highlight and Color3.fromRGB(80, 64, 32) or Theme.PanelLight, LayoutOrder = order, Parent = parent }, { Theme.corner(8) })
-	label({ Position = UDim2.fromOffset(8, 0), Size = UDim2.new(0, 48, 1, 0), Font = Theme.Title, TextSize = 20, TextColor3 = place == 1 and Theme.Gold or Theme.White, Text = ordinal(place), Parent = f })
-	label({ Position = UDim2.fromOffset(62, 3), Size = UDim2.new(1, -160, 0, 22), Font = Theme.Bold, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = name, Parent = f })
-	label({ Position = UDim2.fromOffset(62, 24), Size = UDim2.new(1, -160, 0, 20), TextSize = 13, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = detail, Parent = f })
-	label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Size = UDim2.new(0, 90, 1, 0), Font = Theme.Title, TextSize = 20, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Right, Text = right, Parent = f })
+	local first = place == 1
+	local f = make("Frame", { Size = UDim2.new(1, -8, 0, 52), BackgroundColor3 = highlight and Color3.fromRGB(58, 48, 34) or Theme.PanelLight, BackgroundTransparency = 0.1, LayoutOrder = order, Parent = parent }, {
+		Theme.corner(3),
+		Theme.stroke(first and Theme.Gold or Theme.Line, 1, first and 0.2 or 0.5),
+	})
+	local block = make("Frame", { Size = UDim2.new(0, 54, 1, 0), BackgroundColor3 = first and Theme.Gold or Color3.fromRGB(28, 27, 36), Parent = f }, { Theme.corner(3) })
+	label({ Size = UDim2.fromScale(1, 1), Font = Theme.Title, TextSize = 22, TextColor3 = first and Theme.Ink or Theme.Cream, Text = ordinal(place), Parent = block })
+	label({ Position = UDim2.fromOffset(66, 5), Size = UDim2.new(1, -170, 0, 22), Font = Theme.Title, TextSize = 19, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = string.upper(name), Parent = f })
+	label({ Position = UDim2.fromOffset(66, 28), Size = UDim2.new(1, -170, 0, 18), TextSize = 13, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = detail, Parent = f })
+	local box = make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(88, 36), BackgroundColor3 = Color3.fromRGB(12, 12, 16), Parent = f }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.55) })
+	label({ Size = UDim2.fromScale(1, 1), Font = Theme.Mono, TextSize = 18, TextColor3 = Theme.Gold, Text = right, Parent = box })
 end
 
 local function showResults(seconds: number)
@@ -156,13 +163,16 @@ function Studio.init(screen: ScreenGui)
 	present, content, presentTitle = Theme.panel(gui, "Present", UDim2.fromOffset(560, 520), "")
 	presentView = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = content })
 
-	results, content, resultsTitle = Theme.panel(gui, "Results", UDim2.fromOffset(580, 500), "")
-	resultsList = make("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -96), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = content }, { Theme.list(6) })
-	resultsFooter = label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 90), TextSize = 14, TextColor3 = Color3.fromRGB(255, 225, 150), TextYAlignment = Enum.TextYAlignment.Top, Text = "", Parent = content })
+	results, content, resultsTitle = Theme.panel(gui, "Results", UDim2.fromOffset(600, 540), "")
+	resultsList = make("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -100), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = Theme.Gold, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = content }, { Theme.list(6) })
+	-- Footer: the clue reveal, set in typewriter on a strip of card stock
+	local slip = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, -8, 0, 88), BackgroundColor3 = Theme.Cream, ClipsDescendants = true, Parent = content }, { Theme.corner(2) })
+	Theme.texture(slip, Theme.Textures.Paper, { stretch = true })
+	resultsFooter = label({ Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, -24, 1, -16), Font = Theme.Type, TextSize = 14, TextColor3 = Theme.Ink, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = "", Parent = slip })
 
 	judge, judgeContent, judgeTitle = Theme.panel(gui, "Judge", UDim2.fromOffset(760, 560), "JUDGE")
 
-	tools = make("Frame", { Name = "RoleTools", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 70), Size = UDim2.fromOffset(260, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.1, Visible = false, Parent = gui }, { Theme.corner(12), Theme.stroke(Theme.Gold, 1), Theme.pad(10) })
+	tools = make("Frame", { Name = "RoleTools", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 70), Size = UDim2.fromOffset(260, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, Visible = false, Parent = gui }, { Theme.corner(4), Theme.stroke(Theme.Gold, 1, 0.4), Theme.pad(12) })
 	toolsContent = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = tools }, { Theme.list(6) })
 end
 
@@ -182,7 +192,7 @@ function Studio.present(data: { [string]: any })
 		return
 	end
 	results.Visible = false
-	presentTitle.Text = data.name .. "'s entry"
+	presentTitle.Text = string.upper(data.name .. "'s entry")
 	EntryView.render(presentView, data.entry)
 	Theme.pop(present)
 end
@@ -190,7 +200,7 @@ end
 function Studio.results(data: { [string]: any })
 	present.Visible = false
 	Theme.clear(resultsList, true)
-	resultsTitle.Text = data.title or "RESULTS"
+	resultsTitle.Text = string.upper(data.title or "Results")
 	for i, r in data.rows or {} do
 		local name = r.name .. (r.foundClue and "  (found the note)" or "")
 		row(resultsList, i, r.place, name, r.valueText or "", (r.points > 0 and "+" or "") .. r.points .. " pts", r.userId == player.UserId or r.record == true)
@@ -224,12 +234,12 @@ function Studio.judgePanel(data: { [string]: any })
 		return
 	end
 	Theme.clear(judgeContent)
-	judgeTitle.Text = "JUDGE: " .. (data.title or "")
+	judgeTitle.Text = string.upper("Judge: " .. (data.title or ""))
 	local scroll = make("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -100), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), Parent = judgeContent }, { Theme.list(8) })
 	local picks: { [string]: number } = {}
 	for i, r in data.rows or {} do
 		local height = r.entry and 150 or 74
-		local f = make("Frame", { Size = UDim2.new(1, -10, 0, height), BackgroundColor3 = Theme.PanelLight, LayoutOrder = i, Parent = scroll }, { Theme.corner(8), Theme.pad(8) })
+		local f = make("Frame", { Size = UDim2.new(1, -10, 0, height), BackgroundColor3 = Theme.PanelLight, LayoutOrder = i, Parent = scroll }, { Theme.corner(3), Theme.stroke(Theme.Line, 1, 0.4), Theme.pad(8) })
 		local left = r.entry and 140 or 0
 		if r.entry then
 			local view = make("Frame", { Size = UDim2.fromOffset(130, 130), BackgroundTransparency = 1, ClipsDescendants = true, Parent = f })
@@ -240,7 +250,7 @@ function Studio.judgePanel(data: { [string]: any })
 				end
 			end
 		end
-		label({ Position = UDim2.fromOffset(left, 0), Size = UDim2.new(1, -left - 250, 0, 22), Font = Theme.Bold, TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, Text = r.name, Parent = f })
+		label({ Position = UDim2.fromOffset(left, 0), Size = UDim2.new(1, -left - 250, 0, 22), Font = Theme.Title, TextSize = 19, TextColor3 = Theme.Cream, TextXAlignment = Enum.TextXAlignment.Left, Text = string.upper(r.name), Parent = f })
 		local detail = r.valueText or ""
 		if r.flags then
 			detail ..= "\nPip flagged: " .. table.concat(r.flags, "; ")
@@ -251,7 +261,7 @@ function Studio.judgePanel(data: { [string]: any })
 		local key = tostring(r.userId)
 		picks[key] = r.suggested or 0
 		for p = 0, 5 do
-			local b = make("TextButton", { Size = UDim2.fromOffset(36, 36), Text = tostring(p), Font = Theme.Title, TextSize = 18, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = p, Parent = pts }, { Theme.corner(6) })
+			local b = make("TextButton", { Size = UDim2.fromOffset(36, 36), Text = tostring(p), Font = Theme.Mono, TextSize = 18, AutoButtonColor = false, BackgroundColor3 = Theme.Navy, TextColor3 = Theme.White, LayoutOrder = p, Parent = pts }, { Theme.corner(3), Theme.stroke(Theme.Gold, 1, 0.6) })
 			buttons[p] = b
 			b.Activated:Connect(function()
 				picks[key] = p
@@ -267,7 +277,7 @@ function Studio.judgePanel(data: { [string]: any })
 			s.TextColor3 = Theme.Navy
 		end
 	end
-	local verdict = make("TextBox", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -48), Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Serif, TextSize = 16, ClearTextOnFocus = false, PlaceholderText = "Your verdict (optional): say something cutting but kind...", Text = "", Parent = judgeContent }, { Theme.corner(8), Theme.pad(6) })
+	local verdict = make("TextBox", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -48), Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Theme.Cream, TextColor3 = Theme.Ink, Font = Theme.Type, TextSize = 16, ClearTextOnFocus = false, PlaceholderText = "Your verdict (optional): say something cutting but kind...", Text = "", Parent = judgeContent }, { Theme.corner(2), Theme.stroke(Theme.GoldDeep, 1, 0.3), Theme.pad(6) })
 	label({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, -200, 0, 40), TextSize = 13, TextColor3 = Theme.Muted, TextXAlignment = Enum.TextXAlignment.Left, Text = "Suggested points are pre-selected. You have " .. tostring(data.seconds or 90) .. " seconds.", Parent = judgeContent })
 	local send = Theme.button({ AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1), Size = UDim2.fromOffset(190, 40), Text = "AWARD POINTS", Parent = judgeContent })
 	send.Activated:Connect(function()

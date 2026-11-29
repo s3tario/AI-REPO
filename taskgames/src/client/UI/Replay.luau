@@ -53,18 +53,27 @@ function Replay.init(screen: ScreenGui)
 	dot = make("Frame", { Position = UDim2.new(0, 28, 0.035, 0), Size = UDim2.fromOffset(18, 18), BackgroundColor3 = Color3.fromRGB(255, 40, 60), ZIndex = 41, Parent = overlay }, { Theme.corner(9) })
 	label({ Position = UDim2.new(0, 54, 0.025, 0), Size = UDim2.fromOffset(200, 34), Font = Theme.Title, TextSize = 30, TextXAlignment = Enum.TextXAlignment.Left, Text = "REPLAY", ZIndex = 41, Parent = overlay })
 	titleLabel = label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -28, 0.025, 0), Size = UDim2.fromOffset(420, 34), Font = Theme.Title, TextSize = 24, TextColor3 = Theme.Gold, TextXAlignment = Enum.TextXAlignment.Right, Text = "", ZIndex = 41, Parent = overlay })
-	local plate = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 28, 0.86, 0), Size = UDim2.fromOffset(0, 54), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Panel, BackgroundTransparency = 0.05, ZIndex = 41, Parent = overlay }, { Theme.corner(10), Theme.stroke(Theme.Gold, 2), Theme.pad(10) })
-	make("UIGradient", { Color = ColorSequence.new(Theme.PanelLight, Theme.Panel), Rotation = 90, Parent = plate })
+	local plate = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 28, 0.86, 0), Size = UDim2.fromOffset(0, 54), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Red, ZIndex = 41, Parent = overlay }, { Theme.corner(2), make("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18), PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10) }) })
 	nameLabel = label({ Size = UDim2.fromOffset(0, 34), AutomaticSize = Enum.AutomaticSize.X, Font = Theme.Title, TextSize = 30, TextWrapped = false, Text = "", ZIndex = 42, Parent = plate })
 
-	-- Prize reveal: a big cream card with the item and its value
-	prizeCard = make("Frame", { Name = "PrizeReveal", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(560, 330), BackgroundColor3 = Theme.Cream, Visible = false, ZIndex = 30, Parent = gui }, { Theme.corner(18), Theme.stroke(Theme.Gold, 4) })
-	prizeQuestion = label({ Position = UDim2.fromOffset(24, 16), Size = UDim2.new(1, -48, 0, 44), Font = Theme.Serif, TextSize = 16, TextColor3 = Theme.Ink, Text = "", ZIndex = 31, Parent = prizeCard })
-	prizeName = label({ Position = UDim2.fromOffset(24, 66), Size = UDim2.new(1, -48, 0, 34), Font = Theme.Title, TextSize = 26, TextColor3 = Color3.fromRGB(150, 40, 70), Text = "", ZIndex = 31, Parent = prizeCard })
-	prizeItem = label({ Position = UDim2.fromOffset(24, 104), Size = UDim2.new(1, -48, 0, 90), Font = Theme.Title, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 31, Parent = prizeCard })
-	prizeBadge = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 206), Size = UDim2.fromOffset(240, 100), BackgroundColor3 = Theme.Gold, ZIndex = 31, Parent = prizeCard }, { Theme.corner(50), Theme.stroke(Color3.fromRGB(150, 100, 20), 3) })
-	prizeValue = label({ Size = UDim2.fromScale(1, 1), Font = Theme.Title, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 32, Parent = prizeBadge })
-	make("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16), Parent = prizeValue })
+	-- Prize reveal: a sheet of paper stock with the item typed on it and a
+	-- brass plaque for its value
+	prizeCard = make("Frame", { Name = "PrizeReveal", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Size = UDim2.fromOffset(580, 340), BackgroundColor3 = Theme.GoldDeep, Visible = false, ZIndex = 30, Parent = gui }, { Theme.corner(4), Theme.stroke(Color3.fromRGB(60, 40, 20), 1, 0.3) })
+	local sheet = make("Frame", { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8), BackgroundColor3 = Theme.Cream, ClipsDescendants = true, ZIndex = 30, Parent = prizeCard }, { Theme.corner(2) })
+	local paper = Theme.texture(sheet, Theme.Textures.Paper, { stretch = true })
+	paper.ZIndex = 30
+	make("Frame", { Position = UDim2.fromOffset(10, 10), Size = UDim2.new(1, -20, 1, -20), BackgroundTransparency = 1, ZIndex = 31, Parent = sheet }, { Theme.stroke(Color3.fromRGB(150, 40, 46), 1, 0.4) })
+	label({ Position = UDim2.fromOffset(28, 18), Size = UDim2.new(1, -56, 0, 18), Font = Theme.Title, TextSize = 15, TextColor3 = Color3.fromRGB(150, 40, 46), TextXAlignment = Enum.TextXAlignment.Left, Text = "THE PRIZE TASK", ZIndex = 32, Parent = sheet })
+	prizeQuestion = label({ Position = UDim2.fromOffset(28, 38), Size = UDim2.new(1, -56, 0, 44), Font = Theme.Type, TextSize = 15, TextColor3 = Theme.Ink, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = "", ZIndex = 32, Parent = sheet })
+	Theme.rule(sheet, UDim2.fromOffset(28, 86), UDim2.new(1, -56, 0, 1), Color3.fromRGB(150, 40, 46), 0.5).ZIndex = 32
+	prizeName = label({ Position = UDim2.fromOffset(28, 94), Size = UDim2.new(1, -56, 0, 30), Font = Theme.Title, TextSize = 24, TextColor3 = Color3.fromRGB(150, 40, 46), Text = "", ZIndex = 32, Parent = sheet })
+	prizeItem = label({ Position = UDim2.fromOffset(28, 126), Size = UDim2.new(1, -56, 0, 84), Font = Theme.Serif, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 32, Parent = sheet })
+	prizeBadge = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 222), Size = UDim2.fromOffset(280, 84), BackgroundColor3 = Theme.Gold, ZIndex = 33, Parent = sheet }, { Theme.corner(4), Theme.stroke(Color3.fromRGB(110, 80, 30), 2, 0) })
+	make("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 200)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(230, 200, 140)), ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 150, 80)) }), Rotation = 90, Parent = prizeBadge })
+	for _, x in { 0, 1 } do
+		make("Frame", { AnchorPoint = Vector2.new(x, 0.5), Position = UDim2.new(x, x == 0 and 8 or -8, 0.5, 0), Size = UDim2.fromOffset(7, 7), BackgroundColor3 = Color3.fromRGB(120, 90, 40), ZIndex = 34, Parent = prizeBadge }, { Theme.corner(4) })
+	end
+	prizeValue = label({ Position = UDim2.fromOffset(20, 10), Size = UDim2.new(1, -40, 1, -20), Font = Theme.Title, TextScaled = true, TextColor3 = Theme.Ink, Text = "", ZIndex = 34, Parent = prizeBadge })
 end
 
 ---------------------------------------------------------------------------
@@ -214,7 +223,7 @@ function Replay.prize(d: { [string]: any })
 		return
 	end
 	prizeQuestion.Text = d.question or ""
-	prizeName.Text = string.upper(d.name or "") .. " BROUGHT IN..."
+	prizeName.Text = string.upper(d.name or "") .. " BROUGHT IN"
 	prizeItem.Text = (d.item and d.item ~= "") and d.item or "...nothing at all"
 	prizeBadge.Visible = false
 	Theme.pop(prizeCard)
@@ -225,9 +234,11 @@ function Replay.prize(d: { [string]: any })
 		prizeBadge.Visible = true
 		if d.onBoard then
 			prizeBadge.BackgroundColor3 = Theme.Gold
+			prizeValue.TextColor3 = Theme.Ink
 			prizeValue.Text = "WORTH " .. tostring(d.value)
 		else
-			prizeBadge.BackgroundColor3 = Color3.fromRGB(200, 200, 210)
+			prizeBadge.BackgroundColor3 = Color3.fromRGB(110, 110, 118)
+			prizeValue.TextColor3 = Color3.fromRGB(40, 36, 44)
 			prizeValue.Text = "NOT ON THE BOARD"
 		end
 		local scale = prizeBadge:FindFirstChildOfClass("UIScale") or make("UIScale", { Parent = prizeBadge })

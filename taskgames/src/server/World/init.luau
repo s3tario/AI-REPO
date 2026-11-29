@@ -9,6 +9,7 @@ local House = require(script.House)
 local Interior = require(script.Interior)
 local Grounds = require(script.Grounds)
 local Studio = require(script.Studio)
+local Decor = require(script.Decor)
 
 local World = {}
 
@@ -116,6 +117,8 @@ function World.build()
 	Grounds.build(root)
 	House.build(root)
 	Interior.build(root)
+	Decor.wallpaper(root)
+	Decor.flagpole(root, Vector3.new(22, 0.2, 40), Vector3.new(1, 0, 0))
 	Studio.build(root)
 	lobby(root)
 	return root
